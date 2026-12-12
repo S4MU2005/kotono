@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { ExerciseRunner, type ExerciseResult } from "@/components/exercises/exercise-runner";
 import { SoundToggle } from "@/components/learning/sound-toggle";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { VoiceNotice } from "@/components/learning/audio-button";
 import { useSound } from "@/components/learning/use-sound";
 import { completeLesson, saveLessonProgress, type CompletionStats } from "@/server/actions/learning";
@@ -195,7 +196,8 @@ export function LessonPlayer({
         )}
       </main>
 
-      <footer className="mx-auto flex w-full max-w-2xl justify-end px-5 pb-4">
+      <footer className="mx-auto flex w-full max-w-2xl items-center justify-end gap-3 px-5 pb-4">
+        <ThemeToggle />
         <SoundToggle />
       </footer>
     </div>

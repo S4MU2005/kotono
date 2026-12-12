@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 
 type ThemeChoice = "system" | "light" | "dark";
 
@@ -37,6 +37,7 @@ function subscribe(listener: () => void) {
 
 export function ThemeToggle() {
   const choice = useSyncExternalStore<ThemeChoice>(subscribe, readTheme, () => "system");
+  const name = useId();
 
   return (
     <fieldset className="flex items-center gap-1 rounded-[var(--radius-control)] border border-grid p-1">
@@ -48,7 +49,7 @@ export function ThemeToggle() {
         >
           <input
             type="radio"
-            name="theme"
+            name={name}
             value={option.value}
             checked={choice === option.value}
             onChange={() => writeTheme(option.value)}

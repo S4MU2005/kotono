@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AppNav } from "@/components/nav/app-nav";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { signOut } from "@/server/actions/auth";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -12,6 +13,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             kotono<span className="text-stamp">.</span>
           </Link>
           <div className="flex items-center gap-4 text-small">
+            <div className="lg:hidden">
+              <ThemeToggle />
+            </div>
             <Link href="/account" className="text-ink-muted hover:text-ink lg:hidden">
               Conta
             </Link>

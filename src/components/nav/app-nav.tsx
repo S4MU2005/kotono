@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const LINKS = [
   { href: "/dashboard", label: "Hoje", glyph: "今" },
@@ -34,7 +35,8 @@ export function AppNav() {
             {l.label}
           </Link>
         ))}
-        <div className="mt-auto flex flex-col gap-1">
+        <div className="mt-auto flex flex-col gap-3">
+          <ThemeToggle />
           <Link href="/account" aria-current={active("/account") ? "page" : undefined} className="min-h-11 content-center rounded-[10px] px-3 text-ink-muted hover:text-ink">
             Conta
           </Link>

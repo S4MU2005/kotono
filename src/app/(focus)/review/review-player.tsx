@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ExerciseRunner, type ExerciseResult } from "@/components/exercises/exercise-runner";
 import { VoiceNotice } from "@/components/learning/audio-button";
 import { SoundToggle } from "@/components/learning/sound-toggle";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useSound } from "@/components/learning/use-sound";
 import { When } from "@/components/dashboard/when";
 import type { ReviewSessionData } from "@/server/learning/dashboard";
@@ -75,7 +76,8 @@ export function ReviewPlayer({ session }: { session: ReviewSessionData }) {
           <ExerciseRunner key={session.exercises[index].id} exercise={session.exercises[index]} streak={streak} showPrompt={false} onDone={onDone} />
         )}
       </main>
-      <footer className="mx-auto flex w-full max-w-2xl justify-end px-5 pb-4">
+      <footer className="mx-auto flex w-full max-w-2xl items-center justify-end gap-3 px-5 pb-4">
+        <ThemeToggle />
         <SoundToggle />
       </footer>
     </div>
