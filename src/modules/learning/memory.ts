@@ -30,7 +30,7 @@ function scheduler() {
   return schedulerPromise;
 }
 
-const RATING: Record<Grade, typeof Rating.Again> = {
+const RATING: Record<Grade, number> = {
   again: Rating.Again,
   hard: Rating.Hard,
   good: Rating.Good,
