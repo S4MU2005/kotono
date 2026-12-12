@@ -10,6 +10,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             Kotono
           </Link>
           <div className="flex items-center gap-4 text-small">
+            <Link href="/learn" className="text-ai underline-offset-4 hover:underline">
+              Trilha
+            </Link>
             <Link href="/account" className="text-ai underline-offset-4 hover:underline">
               Conta
             </Link>

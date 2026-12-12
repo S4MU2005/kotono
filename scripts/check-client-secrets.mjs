@@ -5,7 +5,8 @@ import path from "node:path";
 const STATIC_DIR = path.join(process.cwd(), ".next", "static");
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
-const patterns = [/sb_secret_/, /service_role/, /\bsk-[A-Za-z0-9]{16,}/];
+// Segredos e gabaritos de exercícios: nenhum dos dois pode chegar ao navegador.
+const patterns = [/sb_secret_/, /service_role/, /\bsk-[A-Za-z0-9]{16,}/, /answerKey/, /knownErrors/];
 const secret = process.env.SUPABASE_SECRET_KEY;
 const literal = secret && secret.length > 8 ? secret : null;
 

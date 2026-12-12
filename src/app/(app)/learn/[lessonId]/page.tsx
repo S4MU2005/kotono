@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { notFound, redirect } from "next/navigation";
+import { LessonPlayer } from "@/components/lesson/lesson-player";
+import { catalog } from "@/server/content/catalog";
+import { getCurrentUserId } from "@/server/db/supabase-server";
+import { getLessonView, getProgress, isUnlocked } from "@/server/learning/queries";
+
+async function Lesson({ params }: { params: Promise<{ lessonId: string }> }) {
+  const { lessonId } = await params;
+  const entry = catalog.lesson(lessonId);
+  const view = getLessonView(lessonId);
+  if (!entry || !view) notFound();
+
+  const userId = await getCurrentUserId();
+  if (!userId) redirect("/login");
+  const progress = await getProgress();
+  const own = progress.get(lessonId);
+  if (!own && !isUnlocked(entry.lesson, progress)) {
+    return (
+      <main className="mx-auto flex max-w-xl flex-col gap-4 px-6 py-16">
+        <h1 className="text-h1 font-semibold">{view.title}</h1>
+        <p>Esta aula abre quando você concluir a anterior.</p>
+        <Link href="/learn" className="text-ai underline-offset-4 hover:underline">Voltar para a trilha</Link>
+      </main>
+    );
+  }
+  const startBlock = own?.status === "in_progress" ? own.currentBlock : 0;
+  return <LessonPlayer lesson={view} startBlock={startBlock} />;
+}
+
+export default function LessonPage({ params }: PageProps<"/learn/[lessonId]">) {
+  return (
+    <Suspense fallback={<p className="px-6 py-12 text-ink-muted">Carregando aula…</p>}>
+      <Lesson params={params} />
+    </Suspense>
+  );
+}
