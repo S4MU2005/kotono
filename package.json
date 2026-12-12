@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "postbuild": "node scripts/check-client-secrets.mjs",
     "content:build": "tsx --tsconfig tsconfig.json scripts/content-build.ts",
-    "db:seed": "tsx --tsconfig tsconfig.json scripts/db-seed.mts"
+    "db:seed": "tsx --tsconfig tsconfig.json scripts/db-seed.mts",
+    "content:lean": "tsx --tsconfig tsconfig.json scripts/content-lean.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

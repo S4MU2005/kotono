@@ -15,7 +15,7 @@ Plataforma web para aprender japonês e coreano. A interface começa em portugu�
 
 Fases 1 e 2 na branch `fase-1-fundacao`: fundação técnica; motores de aprendizagem (correção dos 12 exercícios, FSRS, domínio, plano diário); conteúdo da unidade 1 de japonês e coreano; trilha (`/learn`) e player de aula que grava tentativas e memória. Próxima: fase 3 (onboarding, dashboard, Memory Lab, Vocabulary e Writing Lab), ver `docs/ROADMAP.md`.
 
-Supabase: o código lê `.env.local` (modelo em `.env.example`). As migrações estão aplicadas no projeto `kotono`. O conteúdo vive em `/content` (fonte da verdade, lido pelo servidor) e é copiado para o banco com `npm run db:seed` (precisa de `SUPABASE_SECRET_KEY`), necessário para gravar tentativas. Os testes de RLS rodam localmente com PGlite, sem Docker.
+Supabase: o código lê `.env.local` (modelo em `.env.example`). As migrações estão aplicadas no projeto `kotono`. O conteúdo vive em `/content` (fonte da verdade, lido pelo servidor) e é copiado para o banco, necessário para gravar tentativas. Hoje o banco tem a cópia enxuta (só ids e tipos, gerada por `npm run content:lean` e aplicada pelo conector do Supabase em 2026-12-12). Ao mudar ids de conteúdo, reaplique a cópia (enxuta pelo conector, ou completa com `npm run db:seed`, que precisa de `SUPABASE_SECRET_KEY`). Os testes de RLS rodam localmente com PGlite, sem Docker.
 
 Pré-visualização sem login (só em desenvolvimento): `/design/lesson/<id-da-aula>`, por exemplo `/design/lesson/ja.l1.u1.1`. Corrige no servidor sem salvar.
 
