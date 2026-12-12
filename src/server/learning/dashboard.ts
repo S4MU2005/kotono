@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Facet } from "@/modules/content/schema";
 import { planDay, type DayPlan } from "@/modules/learning/daily-plan";
-import { competenceScores, type Competence, type CompetenceScore } from "@/modules/learning/mastery";
+import { competenceScores, facetStatus, type Competence, type CompetenceScore } from "@/modules/learning/mastery";
 import type { MemoryCard } from "@/modules/learning/memory";
 import { buildReviewSession, type DueKey, type ExerciseRef } from "@/modules/learning/review-session";
 import { weakSpots, type WeakSpot } from "@/modules/learning/weak-spots";
@@ -143,4 +143,62 @@ export async function loadReviewSession(db: SupabaseClient, language: Language, 
     nextDueAt: upcoming[0] ?? null,
     mode,
   };
+}
+
+export type VocabEntry = {
+  itemId: string;
+  text: string;
+  reading?: string;
+  romanization?: string;
+  meaning: string;
+  register?: string;
+  kind: string;
+  status: "learning" | "known";
+  nextDueAt: string;
+  facets: { facet: Facet; status: "learning" | "known" }[];
+};
+
+/** Itens que o aluno já praticou, com status por habilidade e a próxima revisão. */
+export async function loadVocab(db: SupabaseClient, language: Language): Promise<VocabEntry[]> {
+  const rows = await memoryRows(db, language);
+  const byItem = new Map<string, MemoryRow[]>();
+  for (const r of rows) byItem.set(r.item_id, [...(byItem.get(r.item_id) ?? []), r]);
+  const out: VocabEntry[] = [];
+  for (const [itemId, list] of byItem) {
+    const item = catalog.item(itemId);
+    if (!item) continue;
+    const facets = list.map((r) => ({ facet: r.facet, status: (facetStatus(r.card) === "known" ? "known" : "learning") as "learning" | "known" }));
+    out.push({
+      itemId,
+      text: item.text,
+      reading: item.reading,
+      romanization: item.romanization,
+      meaning: item.meaning["pt-BR"],
+      register: item.register,
+      kind: item.kind,
+      status: facets.every((f) => f.status === "known") ? "known" : "learning",
+      nextDueAt: list.map((r) => r.due_at).sort()[0],
+      facets,
+    });
+  }
+  return out.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt));
+}
+
+export type ScriptChar = { itemId: string; text: string; romanization?: string; mnemonic?: string; status: "new" | "learning" | "known" };
+
+/** Caracteres do curso (kana ou jamo) com o status de leitura do aluno. */
+export async function loadScript(db: SupabaseClient, language: Language): Promise<ScriptChar[]> {
+  const course = catalog.course(language);
+  if (!course) return [];
+  const rows = await memoryRows(db, language);
+  const reading = new Map(rows.filter((r) => r.facet === "reading").map((r) => [r.item_id, r.card]));
+  return course.items
+    .filter((i) => i.kind === "kana" || i.kind === "jamo")
+    .map((i) => ({
+      itemId: i.id,
+      text: i.text,
+      romanization: i.romanization,
+      mnemonic: i.mnemonic?.["pt-BR"],
+      status: facetStatus(reading.get(i.id) ?? null),
+    }));
 }
