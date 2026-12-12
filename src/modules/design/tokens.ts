@@ -1,6 +1,6 @@
 /**
- * Tokens de cor do Kotono. Fonte da verdade: docs/DESIGN_SYSTEM.md.
- * Os mesmos valores são declarados como variáveis CSS em src/app/globals.css.
+ * Tokens de cor do Kotono — identidade "papel, tinta e carimbo" (fase 3).
+ * Fonte da verdade: docs/DESIGN_SYSTEM.md. Os mesmos valores estão em src/app/globals.css.
  */
 export const COLOR_TOKENS = [
   "paper",
@@ -8,40 +8,53 @@ export const COLOR_TOKENS = [
   "ink",
   "ink-muted",
   "ai",
+  "celadon",
   "grid",
-  "matcha",
-  "shu",
-  "yamabuki",
+  "success",
+  "stamp",
+  "review",
+  "miss",
 ] as const;
 
 export type ColorToken = (typeof COLOR_TOKENS)[number];
 export type Theme = "light" | "dark";
 
 /** Tokens usados como texto e que precisam de contraste AA sobre as superfícies. */
-export const TEXT_TOKENS = ["ink", "ink-muted", "ai", "matcha", "shu", "yamabuki"] as const;
+export const TEXT_TOKENS = ["ink", "ink-muted", "ai", "success", "stamp", "review", "miss"] as const;
 export const SURFACE_TOKENS = ["paper", "sheet"] as const;
+
+/** Pares texto-sobre-destaque (cabeçalhos por idioma, botões). */
+export const ACCENT_PAIRS: { text: ColorToken | "white"; background: ColorToken }[] = [
+  { text: "white", background: "ai" },
+  { text: "ink", background: "celadon" },
+  { text: "white", background: "stamp" },
+];
 
 export const tokens: Record<Theme, Record<ColorToken, string>> = {
   light: {
-    paper: "#F6F7F9",
-    sheet: "#FFFFFF",
-    ink: "#1B2233",
-    "ink-muted": "#5B6478",
-    ai: "#2F4A8A",
-    grid: "#D9DEE8",
-    matcha: "#3E7B4F",
-    shu: "#B8452F",
-    yamabuki: "#8F6A08",
+    paper: "#F7F3E9",
+    sheet: "#FFFDF8",
+    ink: "#19212E",
+    "ink-muted": "#5E5A52",
+    ai: "#243B64",
+    celadon: "#8CB5A2",
+    grid: "#E3DAC7",
+    success: "#3F6E5E",
+    stamp: "#BA4939",
+    review: "#805F07",
+    miss: "#4A5468",
   },
   dark: {
-    paper: "#14171F",
-    sheet: "#1C2029",
-    ink: "#E8EBF2",
-    "ink-muted": "#9AA3B5",
-    ai: "#8FA8E8",
-    grid: "#2C3240",
-    matcha: "#7FC08F",
-    shu: "#F0907A",
-    yamabuki: "#E3B84A",
+    paper: "#161A22",
+    sheet: "#1F242E",
+    ink: "#EDE8DC",
+    "ink-muted": "#A9A396",
+    ai: "#9DB2E0",
+    celadon: "#3B5F52",
+    grid: "#323845",
+    success: "#8FC5AE",
+    stamp: "#E58C7B",
+    review: "#E3B84A",
+    miss: "#B3BACB",
   },
 };

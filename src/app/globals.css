@@ -1,45 +1,73 @@
 @import "tailwindcss";
 
-/* Tokens: fonte da verdade em src/modules/design/tokens.ts e docs/DESIGN_SYSTEM.md */
+/*
+ * Identidade "papel, tinta e carimbo".
+ * Tokens: fonte da verdade em src/modules/design/tokens.ts e docs/DESIGN_SYSTEM.md.
+ */
 :root {
   color-scheme: light;
-  --paper: #f6f7f9;
-  --sheet: #ffffff;
-  --ink: #1b2233;
-  --ink-muted: #5b6478;
-  --ai: #2f4a8a;
-  --grid: #d9dee8;
-  --matcha: #3e7b4f;
-  --shu: #b8452f;
-  --yamabuki: #8f6a08;
+  --paper: #f7f3e9;
+  --sheet: #fffdf8;
+  --ink: #19212e;
+  --ink-muted: #5e5a52;
+  --ai: #243b64;
+  --celadon: #8cb5a2;
+  --grid: #e3dac7;
+  --success: #3f6e5e;
+  --stamp: #ba4939;
+  --review: #805f07;
+  --miss: #4a5468;
+  --on-ai: #ffffff;
+  --paper-dot: #ebe3d2;
+  --shadow: 27 20 10;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #14171f;
-    --sheet: #1c2029;
-    --ink: #e8ebf2;
-    --ink-muted: #9aa3b5;
-    --ai: #8fa8e8;
-    --grid: #2c3240;
-    --matcha: #7fc08f;
-    --shu: #f0907a;
-    --yamabuki: #e3b84a;
+    --paper: #161a22;
+    --sheet: #1f242e;
+    --ink: #ede8dc;
+    --ink-muted: #a9a396;
+    --ai: #9db2e0;
+    --celadon: #3b5f52;
+    --grid: #323845;
+    --success: #8fc5ae;
+    --stamp: #e58c7b;
+    --review: #e3b84a;
+    --miss: #b3bacb;
+    --on-ai: #161a22;
+    --paper-dot: #1c2029;
+    --shadow: 0 0 0;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #14171f;
-  --sheet: #1c2029;
-  --ink: #e8ebf2;
-  --ink-muted: #9aa3b5;
-  --ai: #8fa8e8;
-  --grid: #2c3240;
-  --matcha: #7fc08f;
-  --shu: #f0907a;
-  --yamabuki: #e3b84a;
+  --paper: #161a22;
+  --sheet: #1f242e;
+  --ink: #ede8dc;
+  --ink-muted: #a9a396;
+  --ai: #9db2e0;
+  --celadon: #3b5f52;
+  --grid: #323845;
+  --success: #8fc5ae;
+  --stamp: #e58c7b;
+  --review: #e3b84a;
+  --miss: #b3bacb;
+  --on-ai: #161a22;
+  --paper-dot: #1c2029;
+  --shadow: 0 0 0;
+}
+
+/* Tema por idioma: japonês = índigo, coreano = celadon. */
+[data-lang-theme="ja"] {
+  --accent: var(--ai);
+  --on-accent: var(--on-ai);
+}
+[data-lang-theme="ko"] {
+  --accent: var(--celadon);
+  --on-accent: var(--ink);
 }
 
 @theme inline {
@@ -48,10 +76,15 @@
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ai: var(--ai);
+  --color-on-ai: var(--on-ai);
+  --color-celadon: var(--celadon);
   --color-grid: var(--grid);
-  --color-matcha: var(--matcha);
-  --color-shu: var(--shu);
-  --color-yamabuki: var(--yamabuki);
+  --color-success: var(--success);
+  --color-stamp: var(--stamp);
+  --color-review: var(--review);
+  --color-miss: var(--miss);
+  --color-accent: var(--accent, var(--ai));
+  --color-on-accent: var(--on-accent, var(--on-ai));
 
   --font-sans: var(--font-atkinson), system-ui, sans-serif;
   --font-ja: var(--font-klee), var(--font-noto-jp), sans-serif;
@@ -74,12 +107,12 @@
   --text-h1--line-height: 1.2;
   --text-display: 2.4375rem;
   --text-display--line-height: 1.15;
-  --text-stage: clamp(6rem, 22vw, 10rem);
+  --text-stage: clamp(6rem, 22vw, 9rem);
   --text-stage--line-height: 1;
 
-  --radius-control: 8px;
+  --radius-control: 12px;
   --radius-panel: 14px;
-  --radius-stage: 20px;
+  --radius-stage: 8px;
 }
 
 html {
@@ -89,6 +122,9 @@ html {
 
 body {
   font-family: var(--font-sans);
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 :lang(ja) {
@@ -102,6 +138,63 @@ body {
 :focus-visible {
   outline: 2px solid var(--ai);
   outline-offset: 2px;
+}
+
+/* Cartão de papel (palco, painéis) */
+.paper-card {
+  background: var(--sheet);
+  box-shadow:
+    0 1px 0 var(--grid),
+    0 12px 26px -16px rgb(var(--shadow) / 0.4);
+}
+
+/* Carimbo: entra grande e "bate" no papel. */
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.9);
+  }
+  60% {
+    opacity: 0.95;
+    transform: rotate(-12deg) scale(0.9);
+  }
+  100% {
+    opacity: 0.9;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+.animate-stamp {
+  animation: stamp-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Itens aprendidos "assentam" na tela no fim da aula. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-settle {
+  animation: settle 0.5s ease-out both;
+}
+
+/* Painel de feedback sobe de baixo. */
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-sheet {
+  animation: sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -136,7 +136,7 @@ export function ExerciseRunner({ exercise, onDone, mode = "live" }: Props) {
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-shu">
+        <p role="alert" className="text-miss">
           {error}
         </p>
       ) : null}
@@ -145,10 +145,10 @@ export function ExerciseRunner({ exercise, onDone, mode = "live" }: Props) {
         {evaluation ? (
           <div
             className={`flex flex-col gap-3 rounded-[var(--radius-panel)] border-l-4 bg-sheet p-5 ${
-              awaitingSelfCheck ? "border-yamabuki" : evaluation.correct ? "border-matcha" : "border-shu"
+              awaitingSelfCheck ? "border-review" : evaluation.correct ? "border-success" : "border-miss"
             }`}
           >
-            <p className={`font-semibold ${awaitingSelfCheck ? "text-yamabuki" : evaluation.correct ? "text-matcha" : "text-shu"}`}>
+            <p className={`font-semibold ${awaitingSelfCheck ? "text-review" : evaluation.correct ? "text-success" : "text-miss"}`}>
               {evaluation.correct ? "✓ " : awaitingSelfCheck ? "" : "✗ "}
               {evaluation.verdict}
             </p>
@@ -158,7 +158,7 @@ export function ExerciseRunner({ exercise, onDone, mode = "live" }: Props) {
                 <span lang={exercise.lang} className="text-target-lg">{evaluation.correctAnswer}</span>
               </p>
             ) : null}
-            {evaluation.note ? <p className="text-yamabuki">{evaluation.note}</p> : null}
+            {evaluation.note ? <p className="text-review">{evaluation.note}</p> : null}
             <p className="text-ink-muted">{evaluation.explanation}</p>
 
             {awaitingSelfCheck ? (

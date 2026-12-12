@@ -50,7 +50,7 @@ async function Path() {
                         <Link
                           href={`/learn/${lesson.id}`}
                           className={`min-h-11 rounded-[var(--radius-control)] px-4 py-2.5 text-small font-semibold ${
-                            status === "completed" || status === "mastered" ? "border border-grid text-ink-muted" : "bg-ai text-sheet"
+                            status === "completed" || status === "mastered" ? "border border-grid text-ink-muted" : "bg-ai text-on-ai"
                           }`}
                         >
                           {status === "completed" || status === "mastered" ? `${STATUS_LABEL[status]} · Refazer` : STATUS_LABEL[status]}

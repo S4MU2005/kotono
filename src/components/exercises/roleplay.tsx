@@ -38,7 +38,7 @@ export function RoleplayExercise({ exercise, answer, onAnswer, disabled }: Exerc
                 return (
                   <button key={option.id} type="button" role="radio" aria-checked={isChosen} disabled={disabled} onClick={() => choose(i, option.id)}
                     lang={exercise.lang}
-                    className={`max-w-[85%] rounded-[var(--radius-panel)] border px-4 py-3 text-left text-lg ${isChosen ? "border-ai bg-ai text-sheet" : "border-grid bg-sheet hover:border-ai"}`}>
+                    className={`max-w-[85%] rounded-[var(--radius-panel)] border px-4 py-3 text-left text-lg ${isChosen ? "border-ai bg-ai text-on-ai" : "border-grid bg-sheet hover:border-ai"}`}>
                     {option.text}
                   </button>
                 );

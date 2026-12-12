@@ -128,7 +128,7 @@ export function LessonPlayer({
               <Button onClick={next} disabled={pending} className="self-start">
                 {isLast ? (pending ? "Salvando…" : "Concluir aula") : "Continuar"}
               </Button>
-              {error ? <p role="alert" className="text-shu">{error}</p> : null}
+              {error ? <p role="alert" className="text-stamp">{error}</p> : null}
             </div>
           </>
         )}

@@ -2,31 +2,30 @@
 
 ## 1. Ideia
 
-**"O caderno de caligrafia."** O personagem principal da interface é o próprio caractere: grande, nítido, desenhado com a forma correta de livro didático, sobre uma folha limpa com a grade de quadrados usada para treinar escrita (原稿用紙 / 원고지). Todo o resto fica quieto, para o caractere aparecer.
+**"Papel, tinta e carimbo"**, aprovada no mockup híbrido de 2026-12-12 (identidade da direção C com a experiência da B). O caractere é o protagonista, sobre papel creme com a grade de caligrafia. Cada acerto ganha um **carimbo** vermelho: redondo 正 no japonês (hanko) e quadrado 맞아 no coreano (도장). Os carimbos das aulas formam o **passaporte** da unidade.
 
-A ousadia está num lugar só: **o palco do caractere**, presente nas aulas, no Writing Lab e nas revisões. Dashboard, trilha e configurações são sóbrios.
-
-Inspiração: produtos digitais japoneses e coreanos atuais, com muito respiro, hierarquia firme e pouca decoração. Não usar referência visual do Duolingo nem mascote.
+Cada idioma tem sua cor de destaque, usada no cabeçalho das aulas e nos botões principais: japonês índigo, coreano celadon. O resto é sóbrio: papel, tinta e muito respiro. Público: jovens e adultos. Nada infantil, nada acadêmico demais.
 
 ## 2. Cor
 
-Uma paleta fria, de papel e tinta índigo. Os nomes são de pigmentos tradicionais.
-
 | Token | Claro | Escuro | Uso |
 | --- | --- | --- | --- |
-| `paper` | `#F6F7F9` | `#14171F` | Fundo |
-| `sheet` | `#FFFFFF` | `#1C2029` | Superfícies (palco, painéis) |
-| `ink` | `#1B2233` | `#E8EBF2` | Texto principal, caracteres |
-| `ink-muted` | `#5B6478` | `#9AA3B5` | Texto secundário, romanização, furigana |
-| `ai` (藍, índigo) | `#2F4A8A` | `#8FA8E8` | Ação principal, foco, progresso |
-| `grid` | `#D9DEE8` | `#2C3240` | Linhas da grade de escrita, divisores |
-| `matcha` (acerto) | `#3E7B4F` | `#7FC08F` | Resposta correta |
-| `shu` (朱, erro) | `#B8452F` | `#F0907A` | Resposta incorreta; usado só para erro |
-| `yamabuki` (revisão) | `#8F6A08` | `#E3B84A` | Revisões pendentes, itens "aprendendo" |
+| `paper` | `#F7F3E9` | `#161A22` | Fundo (com textura de pontos) |
+| `sheet` | `#FFFDF8` | `#1F242E` | Cartões de papel, palco, painéis |
+| `ink` | `#19212E` | `#EDE8DC` | Texto principal, caracteres |
+| `ink-muted` | `#5E5A52` | `#A9A396` | Texto secundário, romanização |
+| `ai` (índigo) | `#243B64` | `#9DB2E0` | Destaque do japonês; foco; ações gerais |
+| `celadon` | `#8CB5A2` | `#3B5F52` | Destaque do coreano. **Só fundo**: o texto sobre ele é `ink` (contraste do celadon como texto é 2,05:1) |
+| `grid` | `#E3DAC7` | `#323845` | Grade de escrita, divisores, bordas |
+| `success` | `#3F6E5E` | `#8FC5AE` | Texto de acerto ("Muito bem!") |
+| `stamp` (carimbo) | `#BA4939` | `#E58C7B` | Carimbo de acerto e conquistas; erros de formulário |
+| `review` | `#805F07` | `#E3B84A` | Revisões, observações, itens "aprendendo" |
+| `miss` | `#4A5468` | `#B3BACB` | "Ainda não": erro neutro, nunca vermelho, nunca punitivo |
 
 Regras:
-- O acerto e o erro **nunca** dependem só da cor: sempre há também ícone e texto ("Correto", "Ainda não").
-- O contraste de texto é no mínimo 4,5:1 (AA) nos dois temas. Os valores acima precisam ser validados com uma ferramenta na implementação.
+- O vermelho do carimbo significa **conquista**. Erro em exercício usa `miss` (tinta neutra), coerente com a pedagogia sem punição.
+- Acerto e erro nunca dependem só da cor: sempre há texto e, no acerto, o carimbo.
+- Contraste AA verificado por teste automático (`tests/unit/design/contrast.test.ts`), incluindo texto sobre os destaques.
 - Sem gradientes decorativos.
 
 ## 3. Tipografia
@@ -104,7 +103,14 @@ Esta semana: 48 min · 3 aulas · retenção 91%
 
 Breakpoints: `sm 640`, `md 768`, `lg 1024`, `xl 1280`. A largura máxima da aula é 640px; a do dashboard é 1120px.
 
-## 6. Movimento
+## 6. Movimento e som
+
+- **Carimbo** no acerto: entra grande e "bate" no papel (cerca de 380ms), com som de carimbo.
+- **Fim de aula**: os itens aprendidos "assentam" na tela, o carimbo da aula entra no passaporte, som de três notas leves.
+- **Erro**: dois tons suaves descendo; sem tremor de tela.
+- Sons gerados no navegador (Web Audio), sem arquivos de terceiros; podem ser desligados ("Som: ligado/desligado"), preferência salva no aparelho.
+
+## 6b. Movimento (detalhes)
 
 - Um único momento orquestrado: ao concluir uma aula, os caracteres aprendidos se "assentam" na grade (cerca de 600ms).
 - Feedback de resposta: o painel sobe em 180ms; nenhum tremor de tela em erro.

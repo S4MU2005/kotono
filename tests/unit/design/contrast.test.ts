@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "@/modules/design/contrast";
-import { tokens, TEXT_TOKENS, SURFACE_TOKENS } from "@/modules/design/tokens";
+import { ACCENT_PAIRS, tokens, TEXT_TOKENS, SURFACE_TOKENS } from "@/modules/design/tokens";
 
 describe("contrastRatio", () => {
   it("preto sobre branco é 21:1", () => {
@@ -26,6 +26,17 @@ describe("tokens de cor atendem WCAG AA (4,5:1)", () => {
           expect(ratio).toBeGreaterThanOrEqual(4.5);
         });
       }
+    }
+  }
+});
+
+describe("pares de destaque (cabeçalho por idioma, botões) atendem AA", () => {
+  for (const theme of ["light", "dark"] as const) {
+    for (const pair of ACCENT_PAIRS) {
+      it(`${theme}: ${pair.text} sobre ${pair.background}`, () => {
+        const fg = pair.text === "white" ? (theme === "light" ? "#FFFFFF" : tokens[theme].paper) : tokens[theme][pair.text];
+        expect(contrastRatio(fg, tokens[theme][pair.background])).toBeGreaterThanOrEqual(4.5);
+      });
     }
   }
 });

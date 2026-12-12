@@ -85,7 +85,7 @@ export function Grammar({ block, lang }: { block: Extract<LessonBlock, { kind: "
           </li>
         ))}
       </ul>
-      {block.contrast ? <p className="border-l-4 border-yamabuki pl-4 text-ink-muted">{block.contrast["pt-BR"]}</p> : null}
+      {block.contrast ? <p className="border-l-4 border-review pl-4 text-ink-muted">{block.contrast["pt-BR"]}</p> : null}
     </div>
   );
 }

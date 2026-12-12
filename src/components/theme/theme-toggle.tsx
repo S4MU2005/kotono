@@ -44,7 +44,7 @@ export function ThemeToggle() {
       {OPTIONS.map((option) => (
         <label
           key={option.value}
-          className="cursor-pointer rounded-[6px] px-3 py-1.5 text-small has-[:checked]:bg-ai has-[:checked]:text-sheet has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ai"
+          className="cursor-pointer rounded-[6px] px-3 py-1.5 text-small has-[:checked]:bg-ai has-[:checked]:text-on-ai has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ai"
         >
           <input
             type="radio"

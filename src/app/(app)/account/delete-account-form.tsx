@@ -21,11 +21,11 @@ export function DeleteAccountForm() {
         className="min-h-11 rounded-[var(--radius-control)] border border-grid bg-sheet px-4"
       />
       {state.status === "error" ? (
-        <p role="alert" className="text-small text-shu">
+        <p role="alert" className="text-small text-stamp">
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" variant="secondary" disabled={pending} className="self-start text-shu">
+      <Button type="submit" variant="secondary" disabled={pending} className="self-start text-stamp">
         {pending ? "Apagando…" : "Apagar minha conta"}
       </Button>
     </form>

@@ -11,7 +11,7 @@ async function Greeting() {
   return (
     <div className="flex flex-col items-start gap-4">
       <p className="text-ink-muted">O painel com plano diário e revisões chega na próxima fase. Por enquanto, siga pela trilha.</p>
-      <Link href="/learn" className="min-h-11 rounded-[var(--radius-control)] bg-ai px-5 py-2.5 font-semibold text-sheet">Ir para a trilha</Link>
+      <Link href="/learn" className="min-h-11 rounded-[var(--radius-control)] bg-ai px-5 py-2.5 font-semibold text-on-ai">Ir para a trilha</Link>
     </div>
   );
 }

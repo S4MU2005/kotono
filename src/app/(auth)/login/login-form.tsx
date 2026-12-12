@@ -44,7 +44,7 @@ export function LoginForm() {
         className="min-h-11 rounded-[var(--radius-control)] border border-grid bg-sheet px-4 text-ink"
       />
       {state.status === "error" ? (
-        <p id="email-error" role="alert" className="text-small text-shu">
+        <p id="email-error" role="alert" className="text-small text-stamp">
           {state.message}
         </p>
       ) : null}
