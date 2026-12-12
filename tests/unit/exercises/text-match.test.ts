@@ -21,6 +21,12 @@ describe("normalizeAnswer", () => {
     expect(normalizeAnswer("ja", " gakusei desu. ")).toBe("がくせいです");
     expect(normalizeAnswer("ja", "がくせい です。")).toBe("がくせいです");
   });
+  it("japonês: katakana e romaji equivalem ao hiragana (até a unidade de katakana)", () => {
+    expect(normalizeAnswer("ja", "ブラジルじん")).toBe(normalizeAnswer("ja", "burajirujin"));
+  });
+  it("japonês: kanji passam intactos", () => {
+    expect(normalizeAnswer("ja", "日本")).toBe("日本");
+  });
   it("japonês: largura total vira normal", () => {
     expect(normalizeAnswer("ja", "ＡＢＣ")).toBe(normalizeAnswer("ja", "abc"));
   });

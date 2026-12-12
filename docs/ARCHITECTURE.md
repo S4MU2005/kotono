@@ -32,8 +32,8 @@ Antes de escrever código com qualquer uma delas, consultar a documentação da 
 
 ```
 /content                     conteúdo pedagógico (dados), versionado
-  /ja/unit-01/*.json         aulas, itens, exercícios
-  /ko/unit-01/*.json
+  /ja/unit-01.ts             aulas, itens, exercícios (TypeScript validado por Zod)
+  /ko/unit-01.ts
   /shared/                   temas, competências, tags de erro
 /src
   /app                       rotas (App Router)

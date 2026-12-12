@@ -8,8 +8,9 @@ const PUNCTUATION = /[。、．，.,!?！？「」『』"'“”‘’…~〜・
 export function normalizeAnswer(lang: Language, input: string): string {
   let s = input.normalize("NFKC").replace(PUNCTUATION, " ").trim().replace(/\s+/g, " ").toLowerCase();
   if (lang === "ja") {
-    s = s.replace(/ /g, "");
-    if (/[a-z]/.test(s)) s = toHiragana(s, { passRomaji: false });
+    // Romaji e katakana viram hiragana; kanji passam intactos. Antes da unidade de katakana,
+    // ブラジル e ぶらじる contam como a mesma resposta (limitação conhecida, rever na U2).
+    s = toHiragana(s.replace(/ /g, ""), { passRomaji: false });
   }
   return s;
 }

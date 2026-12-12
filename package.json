@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "postbuild": "node scripts/check-client-secrets.mjs"
+    "postbuild": "node scripts/check-client-secrets.mjs",
+    "content:build": "tsx --tsconfig tsconfig.json scripts/content-build.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

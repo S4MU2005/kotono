@@ -42,7 +42,7 @@ Os mesmos do japonês, para permitir o modo comparativo no futuro.
 | 1.5 | 받침 e 연음 | Ler palavras com consoante final | Os 7 sons representativos de 받침; 연음 básico (한국어 → [한구거]); evitar a vogal de apoio | Leitura em voz alta (shadowing), áudio ↔ texto, identificar a pronúncia |
 | 1.6 | Apresentar-se | Dizer nome, nacionalidade e ocupação | 저는 〇〇이에요/예요; 은/는; 브라질 사람, 학생, 회사원, 선생님; 이에요 × 예요 conforme o 받침 | Escolher 이에요/예요, montar a frase, lacuna, identificar o erro |
 | 1.7 | Perguntar e negar + roleplay | Perguntar e responder sobre alguém | 〇〇이에요/예요? ; 아니요, 〇〇이/가 아니에요; 이름이 뭐예요?; roleplay num evento de intercâmbio | Roleplay roteirizado, produção com respostas aceitas, leitura com interpretação |
-| A1 | Avaliação da unidade | Mostrar domínio por habilidade | 20 itens interleaved | Nota por habilidade; itens errados entram no SRS |
+| A1 | Avaliação da unidade | Mostrar domínio por habilidade | 8 exercícios interleaved no MVP (meta: 20) | Nota por habilidade; itens errados entram no SRS |
 
 **Gramática da unidade:** N은/는 N이에요/예요 · N이/가 아니에요 · pergunta com entonação · 뭐예요?
 

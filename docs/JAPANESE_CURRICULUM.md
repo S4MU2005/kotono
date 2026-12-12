@@ -38,11 +38,11 @@ JLPT N5 → N1: mapa de cobertura, simulados e listas de revisão. Ficam fora do
 | 1.1 | Sons do japonês | Reconhecer as 5 vogais e o ritmo de moras | あ い う え お; noção de mora; vogal longa | Associar áudio e kana, reconhecimento, shadowing |
 | 1.2 | Hiragana: か, さ | Ler palavras simples com か-こ e さ-そ | か き く け こ さ し す せ そ; palavras: あさ, いす, かさ, すし, せき | Reconhecimento, ordem dos traços (animação), ditado em kana, leitura de palavras |
 | 1.3 | Hiragana: た, な + cumprimentos | Cumprimentar conforme a hora | た ち つ て と な に ぬ ね の; おはようございます, こんにちは, こんばんは, ありがとうございます, すみません | Associação, áudio ↔ texto, escolha por situação |
-| 1.4 | Hiragana: は, ま + はじめまして | Apresentar-se dizendo o nome | は ひ ふ へ ほ ま み む め も; はじめまして、〇〇です。よろしくおねがいします。 は lido "wa" como partícula | Montar a frase, lacuna, diálogo |
-| 1.5 | Hiragana: や, ら, わ, ん + origem | Dizer de onde é | や ゆ よ ら り る れ ろ わ を ん; 〜じん (ブラジルじん aparece em katakana como palavra-imagem, com romaji); わたしは 〜じん です | Montar a frase, conjugação positiva/negativa (〜じゃないです), identificar o erro |
-| 1.6 | Perguntas e ocupação | Perguntar e responder sobre ocupação e origem | 〜ですか; がくせい, かいしゃいん, せんせい; の (にほんごの せんせい); はい / いいえ | Lacuna com partículas, áudio ↔ texto, produção com respostas aceitas |
-| 1.7 | Consolidação: roleplay | Apresentar-se num evento de intercâmbio | Mistura de tudo; dakuten (が, ざ, だ, ば) e handakuten (ぱ) para reconhecimento | Roleplay roteirizado, leitura com interpretação, ditado, produção |
-| A1 | Avaliação da unidade | Mostrar domínio em leitura, escuta, vocabulário e gramática | 20 itens interleaved | Nota por habilidade; itens errados entram no SRS |
+| 1.4 | Hiragana: は, ま, わ, を, ん + はじめまして | Apresentar-se dizendo o nome | は ひ ふ へ ほ ま み む め も わ を ん; はじめまして、〇〇です。よろしくおねがいします。 は lido "wa" como partícula | Montar a frase, lacuna, roleplay, produção |
+| 1.5 | Hiragana: や, ら + dakuten + origem | Dizer de onde é | や ゆ よ ら り る れ ろ; dakuten e handakuten (が じ ば ぱ), necessários para じん; 〜じん (ブラジル em katakana como palavra-imagem); わたしは 〜じん です | Reconhecimento, lacuna, produção |
+| 1.6 | Perguntas e ocupação | Perguntar e responder sobre ocupação e origem | 〜ですか; 〜じゃないです; がくせい, かいしゃいん, せんせい; の (にほんごの せんせい); はい / いいえ | Lacuna com partículas, áudio ↔ texto, produção com respostas aceitas |
+| 1.7 | Consolidação: roleplay | Apresentar-se num evento de intercâmbio | Mistura de tudo | Roleplay roteirizado, leitura com interpretação, ditado, produção |
+| A1 | Avaliação da unidade | Mostrar domínio em leitura, escuta, vocabulário e gramática | 8 exercícios interleaved no MVP (meta: 20) | Nota por habilidade; itens errados entram no SRS |
 
 **Gramática da unidade:** 〜は〜です / 〜じゃないです / 〜ですか / の (posse e relação) / partícula は como tópico (só o uso básico; o contraste は × が fica para o nível 2).
 
