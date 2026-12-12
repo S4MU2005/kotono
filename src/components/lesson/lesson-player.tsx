@@ -11,7 +11,16 @@ import { CharacterIntro, Dialogue, Grammar, Shadowing, VocabIntro } from "./bloc
 
 type Step = { blockIndex: number; exerciseId?: string };
 
-export function LessonPlayer({ lesson, startBlock }: { lesson: LessonView; startBlock: number }) {
+export function LessonPlayer({
+  lesson,
+  startBlock,
+  mode = "live",
+}: {
+  lesson: LessonView;
+  startBlock: number;
+  /** "preview": nada é salvo (página de desenvolvimento). */
+  mode?: "live" | "preview";
+}) {
   const router = useRouter();
   // Cada exercício vira um passo; os demais blocos são um passo cada.
   const steps = useMemo<Step[]>(
@@ -34,6 +43,10 @@ export function LessonPlayer({ lesson, startBlock }: { lesson: LessonView; start
 
   const next = () => {
     if (isLast) {
+      if (mode === "preview") {
+        router.push("/design");
+        return;
+      }
       startTransition(async () => {
         const res = await completeLesson({ lessonId: lesson.id });
         if (res.ok) router.push(`/learn?done=${encodeURIComponent(lesson.id)}`);
@@ -44,7 +57,7 @@ export function LessonPlayer({ lesson, startBlock }: { lesson: LessonView; start
     const nextStep = steps[index + 1];
     setIndex(index + 1);
     window.scrollTo({ top: 0 });
-    if (nextStep.blockIndex !== step.blockIndex) {
+    if (mode === "live" && nextStep.blockIndex !== step.blockIndex) {
       void saveLessonProgress({ lessonId: lesson.id, blockIndex: nextStep.blockIndex });
     }
   };
@@ -82,8 +95,9 @@ export function LessonPlayer({ lesson, startBlock }: { lesson: LessonView; start
           <ExerciseRunner
             key={step.exerciseId}
             exercise={lesson.exercises[step.exerciseId]}
-            onDone={({ correct: ok }) => {
-              setResults((r) => [...r, ok]);
+            mode={mode}
+            onDone={({ correct: ok, skipped }) => {
+              if (!skipped) setResults((r) => [...r, ok]);
               next();
             }}
           />
@@ -111,7 +125,7 @@ export function LessonPlayer({ lesson, startBlock }: { lesson: LessonView; start
               </div>
             ) : null}
             <div className="flex flex-col gap-2">
-              <Button onClick={next} disabled={pending} className="self-start" autoFocus>
+              <Button onClick={next} disabled={pending} className="self-start">
                 {isLast ? (pending ? "Salvando…" : "Concluir aula") : "Continuar"}
               </Button>
               {error ? <p role="alert" className="text-shu">{error}</p> : null}

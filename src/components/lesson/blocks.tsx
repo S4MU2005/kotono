@@ -11,10 +11,10 @@ const REGISTER: Record<string, string> = { polite: "educado", casual: "casual", 
 
 export function CharacterIntro({ items, lang }: { items: LearningItem[]; lang: Lang }) {
   return (
-    <div className="grid gap-6 sm:grid-cols-2">
+    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
       {items.map((item) => (
         <div key={item.id} className="flex flex-col items-center gap-3">
-          <CharacterStage text={item.text} lang={lang} reading={item.romanization} />
+          <CharacterStage text={item.text} lang={lang} reading={item.romanization} size="sm" />
           <AudioButton text={item.text} lang={lang} />
           {item.mnemonic ? <p className="max-w-xs text-center text-small text-ink-muted">{item.mnemonic["pt-BR"]}</p> : null}
         </div>

@@ -5,7 +5,7 @@ import { catalog } from "@/server/content/catalog";
 import { createLearningRepo } from "@/server/db/learning-repo";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
 import { processAttempt, processSelfCheck } from "@/server/learning/process-attempt";
-import type { Evaluation } from "@/modules/exercises/evaluate";
+import { evaluateExercise, type Evaluation } from "@/modules/exercises/evaluate";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -105,4 +105,18 @@ export async function completeLesson(raw: unknown): Promise<Result<null>> {
     updated_at: now,
   });
   return error ? { ok: false, error: friendly(error) } : { ok: true, data: null };
+}
+
+/** Só em desenvolvimento: corrige sem login e sem salvar (página /design/lesson). */
+export async function previewAttempt(raw: unknown): Promise<Result<Evaluation>> {
+  if (process.env.NODE_ENV === "production") return { ok: false, error: "Indisponível." };
+  const parsed = attemptInput.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "Dados da resposta inválidos." };
+  const entry = catalog.exercise(parsed.data.exerciseId);
+  if (!entry) return { ok: false, error: "Exercício não encontrado." };
+  try {
+    return { ok: true, data: evaluateExercise(entry.exercise, parsed.data.answer) };
+  } catch {
+    return { ok: false, error: "Resposta em formato inválido." };
+  }
 }

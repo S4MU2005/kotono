@@ -4,13 +4,14 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import type { PublicExercise } from "@/modules/exercises/public";
 import type { Evaluation } from "@/modules/exercises/evaluate";
-import { submitAttempt, submitSelfCheck } from "@/server/actions/learning";
+import { previewAttempt, submitAttempt, submitSelfCheck } from "@/server/actions/learning";
 import { ChoiceExercise } from "./choice";
 import { ErrorIdentificationExercise } from "./error-identification";
 import { MatchPairsExercise } from "./match-pairs";
 import { RoleplayExercise } from "./roleplay";
 import { TextExercise } from "./text-answer";
 import { isAnswerComplete, type ExerciseAnswer, type ExerciseViewProps } from "./types";
+import { useSpeech } from "@/components/learning/use-speech";
 import { WordOrderExercise } from "./word-order";
 
 function ExerciseView(props: ExerciseViewProps) {
@@ -37,9 +38,14 @@ function ExerciseView(props: ExerciseViewProps) {
   }
 }
 
-type Props = { exercise: PublicExercise; onDone: (result: { correct: boolean }) => void };
+type Props = {
+  exercise: PublicExercise;
+  onDone: (result: { correct: boolean; skipped?: boolean }) => void;
+  /** "preview": corrige sem salvar (só em desenvolvimento). */
+  mode?: "live" | "preview";
+};
 
-export function ExerciseRunner({ exercise, onDone }: Props) {
+export function ExerciseRunner({ exercise, onDone, mode = "live" }: Props) {
   const [answer, setAnswer] = useState<ExerciseAnswer | null>(null);
   const [attemptNumber, setAttemptNumber] = useState(1);
   const [sure, setSure] = useState(false);
@@ -61,7 +67,8 @@ export function ExerciseRunner({ exercise, onDone }: Props) {
     setError(null);
     const timeMs = Math.round(performance.now() - startedAt.current);
     startTransition(async () => {
-      const res = await submitAttempt({
+      const send = mode === "preview" ? previewAttempt : submitAttempt;
+      const res = await send({
         exerciseId: exercise.id,
         answer,
         timeMs,
@@ -85,7 +92,7 @@ export function ExerciseRunner({ exercise, onDone }: Props) {
 
   const selfCheck = (matches: boolean) => {
     startTransition(async () => {
-      const res = await submitSelfCheck({ exerciseId: exercise.id, matches });
+      const res = mode === "preview" ? { ok: true as const, data: null } : await submitSelfCheck({ exerciseId: exercise.id, matches });
       if (res.ok) {
         setSelfChecked(true);
         setEvaluation((ev) => (ev ? { ...ev, correct: matches, verdict: matches ? "Certo, pela sua avaliação." : "Ainda não." } : ev));
@@ -94,6 +101,8 @@ export function ExerciseRunner({ exercise, onDone }: Props) {
   };
 
   const awaitingSelfCheck = Boolean(evaluation?.needsSelfCheck && !selfChecked);
+  const { available: hasVoice } = useSpeech(exercise.lang);
+  const needsAudio = exercise.type === "audio_to_text" || exercise.type === "dictation";
 
   return (
     <section className="flex flex-col gap-6" aria-labelledby={`prompt-${exercise.id}`}>
@@ -114,6 +123,11 @@ export function ExerciseRunner({ exercise, onDone }: Props) {
           <Button onClick={verify} disabled={!canVerify}>
             {pending ? "Verificando…" : "Verificar"}
           </Button>
+          {needsAudio && !hasVoice ? (
+            <Button variant="ghost" onClick={() => onDone({ correct: false, skipped: true })}>
+              Pular (sem áudio)
+            </Button>
+          ) : null}
           <label className="flex items-center gap-2 text-small text-ink-muted">
             <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} className="size-4 accent-[var(--ai)]" />
             Tenho certeza

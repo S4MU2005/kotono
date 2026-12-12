@@ -29,3 +29,10 @@ test("com Supabase configurado, o login valida o e-mail no servidor", async ({ p
   await page.getByRole("button", { name: "Receber link de acesso" }).click();
   await expect(page.locator("#email-error")).toHaveText("Digite um e-mail válido.");
 });
+
+test("sem sessão, a trilha e as aulas redirecionam para o login", async ({ page }) => {
+  await page.goto("/learn");
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/learn/ja.l1.u1.1");
+  await expect(page).toHaveURL(/\/login$/);
+});

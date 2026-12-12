@@ -13,9 +13,11 @@ Plataforma web para aprender japonês e coreano. A interface começa em portugu�
 
 ## Estado atual
 
-Fase 1 (fundação técnica) concluída na branch `fase-1-fundacao`: projeto Next.js, design tokens, schema do banco com RLS testada, login por link mágico, sair e apagar conta. Próxima: fase 2 (conteúdo e motores), ver `docs/ROADMAP.md`.
+Fases 1 e 2 na branch `fase-1-fundacao`: fundação técnica; motores de aprendizagem (correção dos 12 exercícios, FSRS, domínio, plano diário); conteúdo da unidade 1 de japonês e coreano; trilha (`/learn`) e player de aula que grava tentativas e memória. Próxima: fase 3 (onboarding, dashboard, Memory Lab, Vocabulary e Writing Lab), ver `docs/ROADMAP.md`.
 
-Supabase: o código lê `.env.local` (modelo em `.env.example`). Sem ele, o app funciona e o login mostra "Supabase não configurado". As migrações em `supabase/migrations` precisam ser aplicadas no projeto real (SQL Editor ou `npx supabase db push`). Os testes de RLS rodam localmente com PGlite (`tests/integration/db/harness.ts`), sem Docker.
+Supabase: o código lê `.env.local` (modelo em `.env.example`). As migrações estão aplicadas no projeto `kotono`. O conteúdo vive em `/content` (fonte da verdade, lido pelo servidor) e é copiado para o banco com `npm run db:seed` (precisa de `SUPABASE_SECRET_KEY`), necessário para gravar tentativas. Os testes de RLS rodam localmente com PGlite, sem Docker.
+
+Pré-visualização sem login (só em desenvolvimento): `/design/lesson/<id-da-aula>`, por exemplo `/design/lesson/ja.l1.u1.1`. Corrige no servidor sem salvar.
 
 ## Stack
 
@@ -59,6 +61,8 @@ Operações irreversíveis, contratar ou ativar serviços pagos, publicar em pro
 - `npm run lint`, `npm run typecheck`: qualidade estática
 - `npm test`: testes unitários e de integração (Vitest)
 - `npm run test:e2e`: testes ponta a ponta (Playwright; faz o build e sobe `next start` na porta 3100)
-- `npm run build`: build de produção; o `postbuild` falha se houver segredo no bundle do cliente
+- `npm run build`: build de produção; o `postbuild` falha se houver segredo ou gabarito no bundle do cliente
+- `npm run content:build`: valida o conteúdo (schema, integridade, autocheck do gabarito) e gera `supabase/seed/content.sql`
+- `npm run db:seed`: carrega o conteúdo no Supabase (usa `SUPABASE_SECRET_KEY`)
 
 @AGENTS.md

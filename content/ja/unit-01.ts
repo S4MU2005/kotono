@@ -154,7 +154,7 @@ export const japaneseUnit1: Course = {
               answerKey: { pairs: { l0: "r0", l1: "r1", l2: "r2", l3: "r3", l4: "r4" }, explanation: L("あ a · い i · う u · え e · お o.") },
             },
             {
-              id: "ja.l1.u1.1.e5", type: "dictation", lang: "ja", prompt: L("Escreva o que ouvir. Digite em romaji (e) que vira kana."),
+              id: "ja.l1.u1.1.e5", type: "dictation", lang: "ja", prompt: L("Escreva o que ouvir. Pode digitar em romaji, que vira kana."),
               targets: [{ itemId: "ja.kana.e", facet: "writing" }],
               payload: { audioText: "え" },
               answerKey: { accepted: ["え"], model: "え", explanation: L("e se escreve え.") },
@@ -405,7 +405,7 @@ export const japaneseUnit1: Course = {
             {
               id: "ja.l1.u1.4.e7", type: "sentence_production", lang: "ja", prompt: L("Você é Tanaka. Apresente-se."),
               targets: [{ itemId: "ja.g.wa-desu", facet: "usage" }, { itemId: "ja.p.hajimemashite", facet: "meaning_recall" }],
-              payload: { task: L("Diga \"muito prazer, sou Tanaka\". Digite em romaji: hajimemashite..."), hints: ["はじめまして", "です"] },
+              payload: { task: L("Diga \"muito prazer, sou Tanaka\". Pode digitar em romaji."), hints: ["はじめまして", "です"] },
               answerKey: {
                 accepted: ["(はじめまして)(わたしは)たなかです(よろしくおねがいします)"],
                 model: "はじめまして。たなかです。よろしくおねがいします。",
@@ -488,7 +488,7 @@ export const japaneseUnit1: Course = {
             {
               id: "ja.l1.u1.5.e6", type: "sentence_production", lang: "ja", prompt: L("Diga que você é brasileiro(a)."),
               targets: [{ itemId: "ja.w.jin", facet: "meaning_recall" }, { itemId: "ja.g.wa-desu", facet: "usage" }],
-              payload: { task: L("Diga \"Eu sou brasileiro(a).\" Digite em romaji se quiser: burajirujin..."), hints: ["ブラジル", "じん", "です"] },
+              payload: { task: L("Diga \"Eu sou brasileiro(a).\" Pode digitar em romaji."), hints: ["ブラジル", "じん"] },
               answerKey: {
                 accepted: ["(わたしは)ブラジルじんです"],
                 model: "わたしは ブラジルじんです。",
