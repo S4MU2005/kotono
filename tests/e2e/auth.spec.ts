@@ -21,3 +21,11 @@ test("link mágico inválido volta ao login com aviso", async ({ page }) => {
   await page.goto("/auth/callback?code=invalido");
   await expect(page).toHaveURL(/\/login\?error=link$/);
 });
+
+test("com Supabase configurado, o login valida o e-mail no servidor", async ({ page }) => {
+  test.skip(!process.env.NEXT_PUBLIC_SUPABASE_URL, "Supabase não configurado");
+  await page.goto("/login");
+  await page.getByLabel("E-mail").fill("aluno@");
+  await page.getByRole("button", { name: "Receber link de acesso" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Digite um e-mail válido.");
+});
