@@ -1,0 +1,160 @@
+# Arquitetura técnica — Kotono
+
+## 1. Stack (versões conferidas no npm em 2026-12-12)
+
+| Camada | Escolha | Por quê |
+| --- | --- | --- |
+| Framework | Next.js 16.5 (App Router) + React 19 | Server Components e Server Actions mantêm a lógica sensível no servidor; deploy direto na Vercel; SSR bom para SEO futuro |
+| Linguagem | TypeScript (strict) | O domínio (exercícios, FSRS) depende de tipos corretos |
+| Estilo | Tailwind CSS 4 + shadcn/ui | Componentes acessíveis (Radix) que ficam no repositório e se adaptam ao design system, sem lock-in |
+| Banco e auth | Supabase (Postgres + Auth + RLS) via `@supabase/ssr` | Postgres relacional para currículo e progresso; RLS isola os dados de cada aluno; plano gratuito para desenvolver |
+| Validação | Zod 4 | Um schema só para conteúdo, formulários e entradas do servidor |
+| SRS | `ts-fsrs` 6 (MIT) | Implementação oficial do FSRS em TypeScript |
+| Japonês | `wanakana` (MIT) | Entrada romaji → kana e detecção de script |
+| Coreano | `es-hangul` (MIT) | Montar e desmontar sílabas e jamo, para correção parcial |
+| Ordem dos traços | KanjiVG (CC BY-SA 3.0) para kana e kanji; SVGs próprios para os 40 jamo do Hangul | Dados abertos. A licença exige atribuição e compartilhamento igual **dos dados derivados**; isso fica registrado em `THIRD_PARTY.md` |
+| Áudio (MVP) | Web Speech API do navegador, atrás de uma interface `TTSProvider` | Custo zero. A qualidade varia por aparelho, e a interface deixa isso claro. Depois: áudio pré-gerado ou gravado por nativos, servido de storage |
+| Testes | Vitest 5, Playwright 1.66, Testing Library | Unitários (domínio), integração (RLS) e E2E (fluxos) |
+| Hospedagem | Vercel (Hobby no desenvolvimento; Pro no uso comercial) | Integração nativa com o Next.js |
+
+Antes de escrever código com qualquer uma delas, consultar a documentação da versão instalada. O Next.js 16 traz a documentação em `node_modules/next/dist/docs/`.
+
+### Alternativas consideradas
+
+| Decisão | Alternativa | Por que não |
+| --- | --- | --- |
+| Conteúdo versionado no repositório e carregado no banco por seed | CMS no banco com editor | Um editor é caro de fazer; o Git dá versão, revisão e diff de graça |
+| — | Conteúdo só em arquivos, sem tabelas | As tentativas e o progresso precisam de chaves estrangeiras para os exercícios, e o briefing pede integridade referencial |
+| Supabase | Neon + Auth.js / Clerk | Mais peças para integrar. O Supabase junta auth, RLS e storage |
+| FSRS | SM-2 (Anki antigo) | Sem modelo de retrievability, então não daria para medir o domínio |
+
+## 2. Estrutura de pastas
+
+```
+/content                     conteúdo pedagógico (dados), versionado
+  /ja/unit-01/*.json         aulas, itens, exercícios
+  /ko/unit-01/*.json
+  /shared/                   temas, competências, tags de erro
+/src
+  /app                       rotas (App Router)
+    /(marketing)             landing
+    /(auth)                  login, callback
+    /(app)                   onboarding, dashboard, path, lesson/[id], review, vocab, writing
+  /components
+    /ui                      shadcn/ui adaptado ao design system
+    /exercises               um componente por tipo de exercício
+    /lesson                  blocos de aula
+  /modules                   lógica pura, sem React
+    /learning                fsrs, facets, mastery, daily-plan, grading
+    /exercises               schemas Zod + evaluate() por tipo
+    /content                 schemas do conteúdo, loader, validador
+    /i18n                    textos de interface (pt-BR primeiro)
+  /server                    código só de servidor (import 'server-only')
+    /db                      cliente Supabase do servidor, queries
+    /actions                 server actions (submitAttempt, completeLesson...)
+    /providers               interfaces TTS, STT, LLM, Pronunciation + adaptadores
+  /lib                       utilidades
+/supabase
+  /migrations                migrações SQL versionadas
+  seed.ts                    carrega /content no banco (idempotente, por versão)
+/tests
+  /unit /integration /e2e
+/docs
+```
+
+## 3. Fluxo de uma resposta
+
+```
+Cliente (componente do exercício)
+  → server action submitAttempt({ exerciseId, answer, timeMs, hintsUsed, confidence })
+      → Zod valida a entrada
+      → carrega o exercício do banco (nunca confia no cliente para saber a resposta)
+      → evaluate()  → Evaluation
+      → grava attempt + error_events
+      → para cada faceta-alvo: FSRS review → grava memory_state + review_log
+  ← Evaluation (feedback) para a UI
+```
+
+As respostas corretas dos exercícios **não vão para o cliente** antes da tentativa. O cliente recebe só o payload de exibição; o gabarito fica no servidor.
+
+## 4. Banco de dados
+
+O conteúdo pedagógico é público para leitura (só usuários autenticados) e só o seed escreve nele. Os dados do aluno ficam em tabelas com RLS `user_id = auth.uid()`.
+
+### Conteúdo (escrita só pelo seed com service role)
+
+| Tabela | Campos principais |
+| --- | --- |
+| `curriculum_versions` | id, language, version, published_at, notes |
+| `languages` | code (`ja`, `ko`), name |
+| `levels` | id, language, order, title, can_do, exam_refs |
+| `units` | id, level_id, order, title, can_do, theme |
+| `lessons` | id, unit_id, order, can_do, prerequisites[], blocks (jsonb), version |
+| `learning_items` | id, language, kind, fields (jsonb: escrita, leitura, significado, pitch, formalidade), level, exam_tags[], reviewed_by, reviewed_at |
+| `characters` | id, language, char, kind (hiragana, katakana, kanji, jamo), strokes_svg, readings, mnemonic |
+| `grammar_points` | id, language, title, structure, explanation (jsonb por locale), common_errors, examples |
+| `exercises` | id, lesson_id, type, payload (jsonb), answer_key (jsonb, **nunca exposto ao cliente**), targets (jsonb) |
+| `immersion_texts` | (estrutura criada, sem conteúdo no MVP) |
+
+`answer_key` fica numa tabela separada (`exercise_answer_keys`) sem política de SELECT para usuários. Só o servidor lê, com service role.
+
+### Dados do aluno (RLS por `user_id`)
+
+| Tabela | Campos principais |
+| --- | --- |
+| `profiles` | user_id, display_name, ui_locale, created_at |
+| `learning_profiles` | user_id, language, goal, motivations[], daily_minutes, support_language, self_level, placement_result |
+| `enrollments` | user_id, language, curriculum_version, started_at |
+| `lesson_progress` | user_id, lesson_id, status, current_block, completed_at, mastered_by_test |
+| `study_sessions` | id, user_id, started_at, ended_at, kind (lesson, review, practice) |
+| `attempts` | id, user_id, session_id, exercise_id, answer (jsonb), correct, score, time_ms, hints_used, confidence, created_at |
+| `error_events` | id, user_id, attempt_id, item_id, tag, created_at |
+| `memory_states` | user_id, item_id, facet, card (jsonb FSRS), due_at, stability, difficulty, state, PK(user_id, item_id, facet) |
+| `review_logs` | id, user_id, item_id, facet, grade, revlog (jsonb), reviewed_at |
+| `vocab_saves` | user_id, item_id, source (lesson, conversation), saved_at |
+| `conversations`, `conversation_messages` | (estrutura criada para a fase 8, sem uso no MVP) |
+
+**Regras:**
+- Todas as tabelas de aluno têm RLS ligada e políticas de select, insert, update e delete com `user_id = (select auth.uid())`.
+- Chaves estrangeiras com `on delete cascade` a partir de `auth.users`, para que apagar a conta apague tudo.
+- Índices: `memory_states(user_id, due_at)`, `attempts(user_id, created_at)`, `error_events(user_id, tag, created_at)`.
+- Migrações SQL versionadas em `supabase/migrations`, nunca alteradas depois de aplicadas.
+
+## 5. Provedores trocáveis
+
+```ts
+interface TTSProvider { speak(text: string, lang: 'ja-JP'|'ko-KR', opts): Promise<AudioHandle> }
+interface STTProvider { transcribe(audio: Blob, lang): Promise<Transcript> }
+interface LLMProvider { chat(messages, opts): AsyncIterable<Chunk> }
+interface PronunciationProvider { assess(audio, reference): Promise<Assessment | 'unavailable'> }
+```
+
+No MVP só existe `BrowserTTSProvider`. Os outros retornam `unavailable`, e a interface não mostra esses recursos. Os provedores de IA rodam só no servidor; as chaves ficam em variáveis de ambiente sem o prefixo `NEXT_PUBLIC_`.
+
+## 6. Segurança e privacidade
+
+- Pacote `server-only` em todo código que usa a service role ou chaves.
+- Validação Zod em toda server action e route handler.
+- Cabeçalhos: CSP, `X-Content-Type-Options`, `Referrer-Policy`.
+- Rate limit nas actions de tentativa (depois do MVP, antes do Beta público).
+- Dados pessoais mínimos: e-mail, nome de exibição e preferências. Sem dados sensíveis.
+- Gravações de shadowing ficam **só no navegador** no MVP e não são enviadas.
+- Exportar e apagar a conta (LGPD/GDPR) fazem parte do MVP.
+- Checagem no build: procurar segredos no bundle do cliente.
+
+## 7. i18n
+
+Textos de interface em `src/modules/i18n/pt-BR.ts`, com chaves tipadas. As explicações do conteúdo são `LocalizedText = Partial<Record<Locale, string>>`. O MVP preenche só `pt-BR`. Para o modo comparativo, as explicações podem variar pela língua nativa do aluno (`explanations[locale]`).
+
+## 8. Custos previstos (USD, a confirmar na contratação)
+
+| Fase | Item | Custo |
+| --- | --- | --- |
+| Desenvolvimento e Alpha | Supabase Free (o projeto pausa após 1 semana sem atividade), Vercel Hobby (uso pessoal, não comercial), Web Speech API | **US$ 0/mês** |
+| Beta fechado | Igual, mais um domínio | cerca de US$ 15/ano |
+| Lançamento comercial | Vercel Pro (US$ 20/mês por usuário), Supabase Pro (a partir de US$ 25/mês) | cerca de US$ 45/mês + uso |
+| Com professor de IA | API de LLM paga por uso | A medir no Alpha da fase 8; definir uma cota por usuário antes de cobrar |
+| Áudio de qualidade | TTS em nuvem pré-gerado (custo único por frase) ou gravação nativa | Depende do volume; pago uma vez por item, não por aluno |
+| Revisão nativa | Professores nativos de japonês e coreano | Maior custo real do conteúdo; orçar antes do Beta |
+
+Nenhum serviço pago é contratado sem sua aprovação.

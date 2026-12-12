@@ -1,0 +1,61 @@
+# Kotono — instruções do projeto
+
+Plataforma web para aprender japonês e coreano. A interface começa em português (pt-BR). O objetivo é um produto que ensine de verdade, não uma demonstração visual.
+
+## Documentos de referência (ler antes de mudar a área correspondente)
+
+- Produto: `docs/PRD.md`, `docs/PRODUCT_STRATEGY.md`, `docs/MARKET_RESEARCH.md`
+- Ensino: `docs/PEDAGOGY.md`, `docs/JAPANESE_CURRICULUM.md`, `docs/KOREAN_CURRICULUM.md`
+- Motor: `docs/LEARNING_ENGINE.md`
+- Técnica: `docs/ARCHITECTURE.md`, `docs/TESTING_STRATEGY.md`
+- Visual: `docs/DESIGN_SYSTEM.md`
+- Plano: `docs/ROADMAP.md`
+
+## Estado atual
+
+Fase 0 (planejamento). Nenhum código de produto ainda. A implementação só começa com a aprovação do dono do projeto.
+
+## Stack
+
+Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 · shadcn/ui · Supabase (Postgres, Auth, RLS) · Zod 4 · ts-fsrs 6 · wanakana · es-hangul · Vitest · Playwright · Vercel.
+
+O Next.js 16 traz a documentação da versão em `node_modules/next/dist/docs/`: ler antes de escrever código de Next.js. Para as outras bibliotecas, consultar a documentação oficial da versão instalada.
+
+## Regras de engenharia
+
+- Inspecionar os arquivos existentes antes de modificar. Não mexer no que não tem relação com a tarefa.
+- A lógica de aprendizagem fica em `src/modules/**` como TypeScript puro, sem React e sem banco, e sempre com testes.
+- O gabarito dos exercícios nunca vai para o cliente; a avaliação roda no servidor.
+- Validar com Zod toda entrada de server action e route handler.
+- Chaves e a `service_role` só no servidor (`import 'server-only'`), nunca com o prefixo `NEXT_PUBLIC_`.
+- RLS ligada em toda tabela de dados do aluno. Migrações versionadas em `supabase/migrations`, sem editar migrações já aplicadas.
+- O conteúdo pedagógico vive em `/content` (JSON validado). Rodar o validador após qualquer alteração de conteúdo.
+- Não criar botões sem comportamento na área do MVP. Recursos fora do MVP não aparecem como clicáveis.
+- Não usar dados fictícios como se fossem funcionalidade. Não inventar resultados de testes ou de pesquisa.
+- Rodar os testes depois de mudanças relevantes e relatar a saída real.
+- Evitar dependências desnecessárias. Justificar cada dependência nova.
+- Registrar decisões técnicas em `docs/` (ou em `docs/decisions/` quando crescer).
+- Texto na língua-alvo sempre com `lang="ja"` ou `lang="ko"`.
+- XP nunca entra no cálculo de domínio.
+
+## Conteúdo e ensino
+
+- Seguir `docs/PEDAGOGY.md`. Nunca transformar a aula em tradução pura.
+- Todo exercício explica por que a resposta está certa ou errada e aceita alternativas válidas.
+- Conteúdo novo é marcado como não revisado (`reviewed_by: null`) até a revisão de um falante nativo.
+- Não apresentar método como garantia de fluência, nem JLPT ou TOPIK como sinônimo de fluência. Equivalências entre exames são aproximadas.
+- A IA (fase futura) não inventa regras gramaticais nem dá nota de pronúncia sem evidência.
+
+## Pedir aprovação antes de
+
+Operações irreversíveis, contratar ou ativar serviços pagos, publicar em produção, fazer push e mudar o escopo do MVP.
+
+## Comandos
+
+- `npm run dev`: servidor local
+- `npm run lint`, `npm run typecheck`: qualidade estática
+- `npm test`: testes unitários e de integração (Vitest)
+- `npm run test:e2e`: testes ponta a ponta (Playwright, sobe o dev server na porta 3100)
+- `npm run build`: build de produção
+
+@AGENTS.md
