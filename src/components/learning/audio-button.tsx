@@ -7,13 +7,8 @@ type Props = { text: string; lang: SpeechLang; label?: string; showSlow?: boolea
 /** Toca o texto com a voz do navegador; "Devagar" toca a 0,75x. */
 export function AudioButton({ text, lang, label = "Ouvir", showSlow = false }: Props) {
   const { speak, available } = useSpeech(lang);
-  if (!available) {
-    return (
-      <span className="text-small text-ink-muted">
-        Sem voz {lang === "ja" ? "japonesa" : "coreana"} neste aparelho.
-      </span>
-    );
-  }
+  // Sem voz: nada aqui; o aviso único fica no topo da aula (VoiceNotice).
+  if (!available) return null;
   return (
     <span className="inline-flex gap-2">
       <button
@@ -33,5 +28,17 @@ export function AudioButton({ text, lang, label = "Ouvir", showSlow = false }: P
         </button>
       ) : null}
     </span>
+  );
+}
+
+/** Aviso único quando o navegador não tem voz no idioma, com a solução. */
+export function VoiceNotice({ lang }: { lang: SpeechLang }) {
+  const { available } = useSpeech(lang);
+  if (available) return null;
+  return (
+    <p role="status" className="paper-card rounded-[var(--radius-panel)] border-l-4 border-review p-4 text-small">
+      Seu navegador não tem voz em {lang === "ja" ? "japonês" : "coreano"}, então o áudio fica desligado. No <strong>Microsoft Edge</strong> ou no{" "}
+      <strong>Google Chrome</strong> ele funciona. Os exercícios de escuta podem ser pulados.
+    </p>
   );
 }

@@ -3,6 +3,26 @@ import { catalog } from "@/server/content/catalog";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { publicExercise, type PublicExercise } from "@/modules/exercises/public";
 import type { LearningItem, Lesson } from "@/modules/content/schema";
+import { dayStreak, startOfLocalDayAfter } from "@/modules/learning/streak";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export const DEFAULT_TIMEZONE = "America/Sao_Paulo";
+
+export async function getTimezone(db: SupabaseClient): Promise<string> {
+  const { data } = await db.from("profiles").select("timezone").maybeSingle();
+  return (data?.timezone as string | undefined) ?? DEFAULT_TIMEZONE;
+}
+
+/** Sequência de dias (no fuso do aluno) e revisões que vencem até o fim de amanhã. */
+export async function getStudyStats(db: SupabaseClient, now = new Date()) {
+  const timeZone = await getTimezone(db);
+  const since = new Date(now.getTime() - 400 * 86_400_000).toISOString();
+  const { data: attempts } = await db.from("attempts").select("created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(5000);
+  const streak = dayStreak((attempts ?? []).map((a) => new Date(a.created_at as string)), timeZone, now);
+  const until = startOfLocalDayAfter(now, timeZone, 2).toISOString();
+  const { count } = await db.from("memory_states").select("item_id", { count: "exact", head: true }).lt("due_at", until);
+  return { dayStreak: streak, dueByTomorrow: count ?? 0, timeZone };
+}
 
 export type LessonStatus = "not_started" | "in_progress" | "completed" | "mastered";
 
@@ -22,9 +42,16 @@ export function isUnlocked(lesson: Lesson, progress: Map<string, { status: Lesso
   });
 }
 
+export type PassportStamp = { lessonId: string; glyph: string; title: string };
+
 export type LessonView = {
   id: string;
   language: "ja" | "ko";
+  /** Carimbos das aulas da unidade (o passaporte). */
+  passport: PassportStamp[];
+  nextLessonId: string | null;
+  /** Itens apresentados na aula, para a tela de fim. */
+  learnedItemIds: string[];
   title: string;
   canDo: string;
   unitTitle: string;
@@ -48,9 +75,15 @@ export function getLessonView(lessonId: string): LessonView | null {
     const item = catalog.item(id);
     if (item) items[id] = item;
   }
+  const learnedItemIds = lesson.blocks.flatMap((b) => (b.kind === "character_intro" || b.kind === "vocab_intro" ? b.itemIds : []));
+  const lessons = unit.lessons;
+  const index = lessons.findIndex((l) => l.id === lesson.id);
   return {
     id: lesson.id,
     language: course.language,
+    passport: lessons.map((l) => ({ lessonId: l.id, glyph: lessonGlyph(l, course.language), title: l.title["pt-BR"] })),
+    nextLessonId: lessons[index + 1]?.id ?? null,
+    learnedItemIds,
     title: lesson.title["pt-BR"],
     canDo: lesson.canDo["pt-BR"],
     unitTitle: unit.title["pt-BR"],
@@ -59,4 +92,16 @@ export function getLessonView(lessonId: string): LessonView | null {
     exercises: Object.fromEntries(lesson.exercises.map((ex) => [ex.id, publicExercise(ex)])),
     items,
   };
+}
+
+/** Símbolo do carimbo de uma aula no passaporte: o primeiro caractere apresentado nela. */
+export function lessonGlyph(lesson: Lesson, language: "ja" | "ko"): string {
+  if (lesson.isAssessment) return language === "ja" ? "試" : "시";
+  for (const block of lesson.blocks) {
+    if (block.kind === "character_intro" || block.kind === "vocab_intro") {
+      const item = catalog.item(block.itemIds[0]);
+      if (item) return Array.from(item.text.replace(/^〜/, ""))[0];
+    }
+  }
+  return language === "ja" ? "話" : "말";
 }

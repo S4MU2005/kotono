@@ -1,28 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { ExerciseRunner } from "@/components/exercises/exercise-runner";
-import { completeLesson, saveLessonProgress } from "@/server/actions/learning";
+import { ExerciseRunner, type ExerciseResult } from "@/components/exercises/exercise-runner";
+import { SoundToggle } from "@/components/learning/sound-toggle";
+import { VoiceNotice } from "@/components/learning/audio-button";
+import { useSound } from "@/components/learning/use-sound";
+import { completeLesson, saveLessonProgress, type CompletionStats } from "@/server/actions/learning";
 import type { LessonView } from "@/server/learning/queries";
 import { CharacterIntro, Dialogue, Grammar, Shadowing, VocabIntro } from "./blocks";
+import { LessonComplete } from "./lesson-complete";
 
 type Step = { blockIndex: number; exerciseId?: string };
+
+const LANGUAGE_LABEL = { ja: "日本語", ko: "한국어" } as const;
+const WATERMARK = { ja: "日", ko: "한" } as const;
+
+const BLOCK_TITLE: Record<string, string> = {
+  character_intro: "Novos caracteres",
+  vocab_intro: "Palavras novas",
+  dialogue: "Diálogo",
+  shadowing: "Repita junto",
+  summary: "Resumo",
+};
 
 export function LessonPlayer({
   lesson,
   startBlock,
+  completedLessonIds = [],
   mode = "live",
 }: {
   lesson: LessonView;
   startBlock: number;
+  completedLessonIds?: string[];
   /** "preview": nada é salvo (página de desenvolvimento). */
   mode?: "live" | "preview";
 }) {
-  const router = useRouter();
-  // Cada exercício vira um passo; os demais blocos são um passo cada.
   const steps = useMemo<Step[]>(
     () =>
       lesson.blocks.flatMap((block, blockIndex) =>
@@ -32,28 +46,46 @@ export function LessonPlayer({
   );
   const initial = Math.max(0, steps.findIndex((s) => s.blockIndex >= startBlock));
   const [index, setIndex] = useState(initial);
-  const [results, setResults] = useState<boolean[]>([]);
+  const [results, setResults] = useState<ExerciseResult[]>([]);
+  const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [finished, setFinished] = useState<CompletionStats | null>(null);
   const [pending, startTransition] = useTransition();
+  const startedAt = useRef(0);
+  const [minutes, setMinutes] = useState(0);
+  const { play } = useSound();
+
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
 
   const step = steps[index];
   const block = lesson.blocks[step.blockIndex];
   const isLast = index === steps.length - 1;
   const items = (ids: string[]) => ids.map((id) => lesson.items[id]).filter(Boolean);
+  const exercise = block.kind === "exercises" && step.exerciseId ? lesson.exercises[step.exerciseId] : null;
 
-  const next = () => {
-    if (isLast) {
-      if (mode === "preview") {
-        router.push("/design");
-        return;
-      }
-      startTransition(async () => {
-        const res = await completeLesson({ lessonId: lesson.id });
-        if (res.ok) router.push(`/learn?done=${encodeURIComponent(lesson.id)}`);
-        else setError(res.error);
-      });
+  const finish = () => {
+    setMinutes(Math.max(1, Math.round((Date.now() - startedAt.current) / 60_000)));
+    if (mode === "preview") {
+      play("complete");
+      setFinished({ dayStreak: 1, dueByTomorrow: 0 });
       return;
     }
+    startTransition(async () => {
+      const res = await completeLesson({ lessonId: lesson.id });
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      play("complete");
+      setFinished(res.data);
+    });
+  };
+
+  const next = () => {
+    if (isLast) return finish();
     const nextStep = steps[index + 1];
     setIndex(index + 1);
     window.scrollTo({ top: 0 });
@@ -62,77 +94,110 @@ export function LessonPlayer({
     }
   };
 
-  const correct = results.filter(Boolean).length;
+  const onExerciseDone = (result: ExerciseResult) => {
+    if (!result.skipped) {
+      setResults((r) => [...r, result]);
+      const s = result.firstTry ? streak + 1 : 0;
+      setStreak(s);
+      setBestStreak((b) => Math.max(b, s));
+    }
+    next();
+  };
+
+  if (finished) {
+    const answered = results.length;
+    return (
+      <LessonComplete
+        lesson={lesson}
+        completedLessonIds={[...new Set([...completedLessonIds, lesson.id])]}
+        correct={results.filter((r) => r.correct).length}
+        answered={answered}
+        bestStreak={bestStreak}
+        minutes={minutes}
+        stats={finished}
+        mode={mode}
+      />
+    );
+  }
+
+  const heading =
+    exercise?.prompt["pt-BR"] ??
+    (block.kind === "grammar" || block.kind === "culture" ? block.title["pt-BR"] : block.kind === "dialogue" && block.title ? block.title["pt-BR"] : BLOCK_TITLE[block.kind] ?? lesson.title);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-5 py-8">
-      <header className="flex flex-col gap-3">
-        <div className="flex items-center gap-4">
-          <Link href="/learn" className="text-small text-ai underline-offset-4 hover:underline">Sair</Link>
-          <div
-            role="progressbar"
-            aria-label="Progresso da aula"
-            aria-valuemin={0}
-            aria-valuemax={steps.length}
-            aria-valuenow={index}
-            className="h-2 flex-1 overflow-hidden rounded-full bg-grid"
-          >
-            <div className="h-full bg-ai transition-[width]" style={{ width: `${(index / steps.length) * 100}%` }} />
+    <div data-lang-theme={lesson.language} className="flex min-h-full flex-1 flex-col">
+      <header className="relative overflow-hidden bg-accent text-on-accent">
+        <span aria-hidden lang={lesson.language} className="pointer-events-none absolute -top-10 right-2 text-[10rem] leading-none opacity-10">
+          {WATERMARK[lesson.language]}
+        </span>
+        <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-4 px-5 pt-5 pb-7">
+          <div className="flex items-center gap-3 text-small">
+            <Link href={mode === "preview" ? "/design" : "/learn"} className="min-h-11 content-center font-semibold underline-offset-4 hover:underline" aria-label="Sair da aula">
+              ✕ <span className="sr-only">Sair</span>
+            </Link>
+            <span className="font-semibold">kotono.</span>
+            <div
+              role="progressbar"
+              aria-label="Progresso da aula"
+              aria-valuemin={0}
+              aria-valuemax={steps.length}
+              aria-valuenow={index}
+              className="h-2 flex-1 overflow-hidden rounded-full bg-current/20"
+            >
+              <div
+                className={`h-full transition-[width] duration-500 ${lesson.language === "ja" ? "bg-stamp" : "bg-ink"}`}
+                style={{ width: `${(index / steps.length) * 100}%` }}
+              />
+            </div>
+            <span>
+              {index + 1}/{steps.length}
+            </span>
           </div>
-          <span className="text-small text-ink-muted">{index + 1}/{steps.length}</span>
-        </div>
-        {index === 0 ? (
           <div className="flex flex-col gap-1">
-            <p className="text-small text-ink-muted">{lesson.unitTitle}</p>
-            <h1 className="text-h1 font-semibold">{lesson.title}</h1>
-            <p>Ao final você consegue: {lesson.canDo}</p>
+            <p className="text-small opacity-85">
+              <span lang={lesson.language}>{LANGUAGE_LABEL[lesson.language]}</span> · {lesson.title}
+            </p>
+            <h1 className="text-h2 font-bold">{heading}</h1>
+            {index === 0 ? <p className="text-small opacity-90">Ao final você consegue: {lesson.canDo}</p> : null}
           </div>
-        ) : null}
+        </div>
       </header>
 
-      <main className="flex flex-col gap-8">
-        {block.kind === "exercises" && step.exerciseId ? (
-          <ExerciseRunner
-            key={step.exerciseId}
-            exercise={lesson.exercises[step.exerciseId]}
-            mode={mode}
-            onDone={({ correct: ok, skipped }) => {
-              if (!skipped) setResults((r) => [...r, ok]);
-              next();
-            }}
-          />
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-5 py-8">
+        {index === initial ? <VoiceNotice lang={lesson.language} /> : null}
+        {exercise ? (
+          <ExerciseRunner key={step.exerciseId} exercise={exercise} streak={streak} showPrompt={false} mode={mode} onDone={onExerciseDone} />
         ) : (
           <>
             {block.kind === "character_intro" ? <CharacterIntro items={items(block.itemIds)} lang={lesson.language} /> : null}
             {block.kind === "vocab_intro" ? <VocabIntro items={items(block.itemIds)} lang={lesson.language} /> : null}
-            {block.kind === "dialogue" ? <Dialogue lines={block.lines} lang={lesson.language} title={block.title?.["pt-BR"]} /> : null}
+            {block.kind === "dialogue" ? <Dialogue lines={block.lines} lang={lesson.language} /> : null}
             {block.kind === "grammar" ? <Grammar block={block} lang={lesson.language} /> : null}
             {block.kind === "shadowing" ? <Shadowing lines={block.lines} lang={lesson.language} /> : null}
-            {block.kind === "culture" ? (
-              <div className="flex flex-col gap-3">
-                <h2 className="text-h2">{block.title["pt-BR"]}</h2>
-                <p className="max-w-prose leading-relaxed">{block.text["pt-BR"]}</p>
-              </div>
-            ) : null}
+            {block.kind === "culture" ? <p className="paper-card max-w-prose rounded-[var(--radius-panel)] p-5 leading-relaxed">{block.text["pt-BR"]}</p> : null}
             {block.kind === "summary" ? (
               <div className="flex flex-col gap-4">
-                <h2 className="text-h2">Resumo</h2>
                 <p className="max-w-prose leading-relaxed">{block.recap["pt-BR"]}</p>
-                {results.length > 0 ? (
-                  <p className="text-ink-muted">Você acertou {correct} de {results.length} exercícios. Os que você errou voltam nas revisões.</p>
-                ) : null}
                 {block.itemIds.length > 0 ? <VocabIntro items={items(block.itemIds)} lang={lesson.language} /> : null}
               </div>
             ) : null}
             <div className="flex flex-col gap-2">
-              <Button onClick={next} disabled={pending} className="self-start">
+              <Button onClick={next} disabled={pending} className="min-w-40 self-start">
                 {isLast ? (pending ? "Salvando…" : "Concluir aula") : "Continuar"}
               </Button>
-              {error ? <p role="alert" className="text-stamp">{error}</p> : null}
+              {error ? (
+                <p role="alert" className="text-stamp">
+                  {error}
+                </p>
+              ) : null}
             </div>
           </>
         )}
       </main>
+
+      <footer className="mx-auto flex w-full max-w-2xl justify-end px-5 pb-4">
+        <SoundToggle />
+      </footer>
     </div>
   );
 }

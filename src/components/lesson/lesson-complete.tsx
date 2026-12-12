@@ -1,0 +1,124 @@
+"use client";
+
+import Link from "next/link";
+import type { CompletionStats } from "@/server/actions/learning";
+import type { LessonView } from "@/server/learning/queries";
+
+type Props = {
+  lesson: LessonView;
+  completedLessonIds: string[];
+  correct: number;
+  answered: number;
+  bestStreak: number;
+  minutes: number;
+  stats: CompletionStats;
+  mode: "live" | "preview";
+};
+
+/** Fim de aula: o que você aprendeu, o passaporte da unidade e o que vem a seguir. */
+export function LessonComplete({ lesson, completedLessonIds, correct, answered, bestStreak, minutes, stats, mode }: Props) {
+  const done = new Set(completedLessonIds);
+  const learned = lesson.learnedItemIds.map((id) => lesson.items[id]).filter(Boolean).slice(0, 12);
+  const stamped = lesson.passport.filter((p) => done.has(p.lessonId)).length;
+  const base = mode === "preview" ? "/design/lesson" : "/learn";
+
+  return (
+    <div data-lang-theme={lesson.language} className="flex min-h-full flex-1 flex-col">
+      <header className="relative overflow-hidden bg-accent text-on-accent">
+        <span aria-hidden className="pointer-events-none absolute -top-8 right-2 text-[9rem] leading-none opacity-10" lang="ja">
+          正
+        </span>
+        <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-2 px-5 py-8">
+          <p className="text-small font-semibold">kotono.</p>
+          <h1 className="text-h1 font-bold">Aula concluída</h1>
+          <p className="max-w-prose">Agora você consegue: {lesson.canDo}</p>
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 py-8">
+        {learned.length > 0 ? (
+          <section aria-labelledby="learned" className="flex flex-col gap-3">
+            <h2 id="learned" className="text-small text-ink-muted">
+              Você aprendeu
+            </h2>
+            <ul className="flex flex-wrap gap-2" lang={lesson.language}>
+              {learned.map((item, i) => (
+                <li
+                  key={item.id}
+                  className="paper-card animate-settle rounded-[6px] px-3 py-1.5 text-2xl"
+                  style={{ animationDelay: `${i * 70}ms` }}
+                  title={item.meaning["pt-BR"]}
+                >
+                  {item.text}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <dl className="grid grid-cols-3 gap-3 text-center">
+          <div className="paper-card rounded-[8px] px-2 py-3">
+            <dt className="text-small text-ink-muted">acertos</dt>
+            <dd className="text-h2 font-bold">
+              {correct}/{answered}
+            </dd>
+          </div>
+          <div className="paper-card rounded-[8px] px-2 py-3">
+            <dt className="text-small text-ink-muted">maior sequência</dt>
+            <dd className="text-h2 font-bold">{bestStreak}</dd>
+          </div>
+          <div className="paper-card rounded-[8px] px-2 py-3">
+            <dt className="text-small text-ink-muted">de estudo</dt>
+            <dd className="text-h2 font-bold">{minutes} min</dd>
+          </div>
+        </dl>
+
+        <section aria-labelledby="passport" className="paper-card flex flex-col gap-3 rounded-[10px] p-4">
+          <div className="flex justify-between text-small text-ink-muted">
+            <h2 id="passport">Passaporte · {lesson.unitTitle}</h2>
+            <span>
+              {stamped} de {lesson.passport.length}
+            </span>
+          </div>
+          <ol className="grid grid-cols-4 gap-3" lang={lesson.language}>
+            {lesson.passport.map((p) => {
+              const has = done.has(p.lessonId);
+              const isNew = p.lessonId === lesson.id;
+              const shape = lesson.language === "ja" ? "rounded-full" : "rounded-[6px]";
+              return (
+                <li
+                  key={p.lessonId}
+                  title={p.title}
+                  className={`grid aspect-square place-items-center text-2xl ${shape} ${
+                    has ? `border-[3px] border-stamp text-stamp ${isNew ? "animate-stamp" : "-rotate-6"}` : "border-[1.5px] border-dashed border-grid text-grid"
+                  }`}
+                >
+                  <span aria-hidden>{p.glyph}</span>
+                  <span className="sr-only">
+                    {p.title}: {has ? "carimbada" : "ainda não"}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <p className="text-small text-ink-muted">
+          {stats.dueByTomorrow > 0 ? `${stats.dueByTomorrow} ${stats.dueByTomorrow === 1 ? "item volta" : "itens voltam"} para revisão até amanhã. ` : ""}
+          Sequência: {stats.dayStreak} {stats.dayStreak === 1 ? "dia" : "dias"}.
+        </p>
+
+        <div className="flex flex-wrap gap-3">
+          {lesson.nextLessonId ? (
+            <Link href={`${base}/${lesson.nextLessonId}`} className="min-h-11 rounded-[var(--radius-control)] bg-accent px-6 py-3 font-semibold text-on-accent">
+              Próxima aula
+            </Link>
+          ) : null}
+          <Link href={mode === "preview" ? "/design" : "/learn"} className="min-h-11 rounded-[var(--radius-control)] border border-grid px-6 py-3 font-semibold">
+            Voltar para a trilha
+          </Link>
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -16,7 +16,7 @@ export function CharacterStage({ text, lang, reading, size = "md" }: Props) {
   const small = size === "sm";
   return (
     <figure
-      className={`relative flex aspect-square w-full flex-col items-center justify-center rounded-[var(--radius-stage)] bg-sheet shadow-[0_8px_30px_-12px_rgb(27_34_51/0.25)] ${
+      className={`relative flex aspect-square w-full flex-col items-center justify-center paper-card mx-auto rounded-[var(--radius-stage)] ${
         small ? "max-w-40" : "max-w-xs"
       }`}
     >

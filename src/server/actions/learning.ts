@@ -5,6 +5,7 @@ import { catalog } from "@/server/content/catalog";
 import { createLearningRepo } from "@/server/db/learning-repo";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
 import { processAttempt, processSelfCheck } from "@/server/learning/process-attempt";
+import { getStudyStats } from "@/server/learning/queries";
 import { evaluateExercise, type Evaluation } from "@/modules/exercises/evaluate";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -90,7 +91,9 @@ export async function saveLessonProgress(raw: unknown): Promise<Result<null>> {
   return error ? { ok: false, error: friendly(error) } : { ok: true, data: null };
 }
 
-export async function completeLesson(raw: unknown): Promise<Result<null>> {
+export type CompletionStats = { dayStreak: number; dueByTomorrow: number };
+
+export async function completeLesson(raw: unknown): Promise<Result<CompletionStats>> {
   const parsed = z.object({ lessonId: z.string().max(120) }).safeParse(raw);
   if (!parsed.success || !catalog.lesson(parsed.data.lessonId)) return { ok: false, error: "Aula inválida." };
   const ctx = await context();
@@ -104,7 +107,9 @@ export async function completeLesson(raw: unknown): Promise<Result<null>> {
     completed_at: now,
     updated_at: now,
   });
-  return error ? { ok: false, error: friendly(error) } : { ok: true, data: null };
+  if (error) return { ok: false, error: friendly(error) };
+  const stats = await getStudyStats(ctx.db);
+  return { ok: true, data: { dayStreak: stats.dayStreak, dueByTomorrow: stats.dueByTomorrow } };
 }
 
 /** Só em desenvolvimento: corrige sem login e sem salvar (página /design/lesson). */

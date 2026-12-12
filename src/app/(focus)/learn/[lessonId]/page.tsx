@@ -26,7 +26,8 @@ async function Lesson({ params }: { params: Promise<{ lessonId: string }> }) {
     );
   }
   const startBlock = own?.status === "in_progress" ? own.currentBlock : 0;
-  return <LessonPlayer lesson={view} startBlock={startBlock} />;
+  const completed = [...progress].filter(([, p]) => p.status === "completed" || p.status === "mastered").map(([id]) => id);
+  return <LessonPlayer lesson={view} startBlock={startBlock} completedLessonIds={completed} />;
 }
 
 export default function LessonPage({ params }: PageProps<"/learn/[lessonId]">) {

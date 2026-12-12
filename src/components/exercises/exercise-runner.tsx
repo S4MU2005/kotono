@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { Stamp } from "@/components/learning/stamp";
+import { useSound } from "@/components/learning/use-sound";
+import { useSpeech } from "@/components/learning/use-speech";
 import type { PublicExercise } from "@/modules/exercises/public";
 import type { Evaluation } from "@/modules/exercises/evaluate";
 import { previewAttempt, submitAttempt, submitSelfCheck } from "@/server/actions/learning";
@@ -11,7 +14,6 @@ import { MatchPairsExercise } from "./match-pairs";
 import { RoleplayExercise } from "./roleplay";
 import { TextExercise } from "./text-answer";
 import { isAnswerComplete, type ExerciseAnswer, type ExerciseViewProps } from "./types";
-import { useSpeech } from "@/components/learning/use-speech";
 import { WordOrderExercise } from "./word-order";
 
 function ExerciseView(props: ExerciseViewProps) {
@@ -38,14 +40,20 @@ function ExerciseView(props: ExerciseViewProps) {
   }
 }
 
+export type ExerciseResult = { correct: boolean; firstTry: boolean; skipped?: boolean };
+
 type Props = {
   exercise: PublicExercise;
-  onDone: (result: { correct: boolean; skipped?: boolean }) => void;
+  onDone: (result: ExerciseResult) => void;
+  /** Acertos seguidos na primeira tentativa, antes deste exercício. */
+  streak?: number;
+  /** O enunciado já aparece no cabeçalho da aula. */
+  showPrompt?: boolean;
   /** "preview": corrige sem salvar (só em desenvolvimento). */
   mode?: "live" | "preview";
 };
 
-export function ExerciseRunner({ exercise, onDone, mode = "live" }: Props) {
+export function ExerciseRunner({ exercise, onDone, streak = 0, showPrompt = true, mode = "live" }: Props) {
   const [answer, setAnswer] = useState<ExerciseAnswer | null>(null);
   const [attemptNumber, setAttemptNumber] = useState(1);
   const [sure, setSure] = useState(false);
@@ -55,12 +63,18 @@ export function ExerciseRunner({ exercise, onDone, mode = "live" }: Props) {
   const [pending, startTransition] = useTransition();
   const startedAt = useRef<number>(0);
   const [round, setRound] = useState(0);
+  const { play } = useSound();
+  const { available: hasVoice } = useSpeech(exercise.lang);
 
   useEffect(() => {
     startedAt.current = performance.now();
   }, []);
 
   const canVerify = !pending && !evaluation && isAnswerComplete(exercise, answer);
+  const needsAudio = exercise.type === "audio_to_text" || exercise.type === "dictation";
+  const awaitingSelfCheck = Boolean(evaluation?.needsSelfCheck && !selfChecked);
+  const firstTryCorrect = Boolean(evaluation?.correct && attemptNumber === 1 && !evaluation.needsSelfCheck);
+  const shownStreak = firstTryCorrect ? streak + 1 : 0;
 
   const verify = () => {
     if (!canVerify || !answer) return;
@@ -76,8 +90,13 @@ export function ExerciseRunner({ exercise, onDone, mode = "live" }: Props) {
         attemptNumber,
         confidence: sure ? "sure" : undefined,
       });
-      if (res.ok) setEvaluation(res.data);
-      else setError(res.error);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setEvaluation(res.data);
+      if (res.data.correct) play("stamp");
+      else if (!res.data.needsSelfCheck) play("miss");
     });
   };
 
@@ -93,69 +112,74 @@ export function ExerciseRunner({ exercise, onDone, mode = "live" }: Props) {
   const selfCheck = (matches: boolean) => {
     startTransition(async () => {
       const res = mode === "preview" ? { ok: true as const, data: null } : await submitSelfCheck({ exerciseId: exercise.id, matches });
-      if (res.ok) {
-        setSelfChecked(true);
-        setEvaluation((ev) => (ev ? { ...ev, correct: matches, verdict: matches ? "Certo, pela sua avaliação." : "Ainda não." } : ev));
-      } else setError(res.error);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setSelfChecked(true);
+      setEvaluation((ev) => (ev ? { ...ev, correct: matches, verdict: matches ? "Certo, pela sua avaliação." : "Ainda não." } : ev));
+      play(matches ? "stamp" : "miss");
     });
   };
 
-  const awaitingSelfCheck = Boolean(evaluation?.needsSelfCheck && !selfChecked);
-  const { available: hasVoice } = useSpeech(exercise.lang);
-  const needsAudio = exercise.type === "audio_to_text" || exercise.type === "dictation";
+  const tone = awaitingSelfCheck ? "text-review" : evaluation?.correct ? "text-success" : "text-miss";
 
   return (
     <section className="flex flex-col gap-6" aria-labelledby={`prompt-${exercise.id}`}>
-      <h2 id={`prompt-${exercise.id}`} className="text-h2">
+      <h2 id={`prompt-${exercise.id}`} className={showPrompt ? "text-h2" : "sr-only"}>
         {exercise.prompt["pt-BR"]}
       </h2>
-      <ExerciseView
-        key={round}
-        exercise={exercise}
-        answer={answer}
-        onAnswer={setAnswer}
-        onSubmit={verify}
-        disabled={pending || Boolean(evaluation)}
-      />
+
+      <div className="relative">
+        <ExerciseView key={round} exercise={exercise} answer={answer} onAnswer={setAnswer} onSubmit={verify} disabled={pending || Boolean(evaluation)} />
+        {evaluation?.correct ? <Stamp lang={exercise.lang} className="absolute -top-2 right-1" /> : null}
+      </div>
 
       {!evaluation ? (
         <div className="flex flex-wrap items-center gap-4">
-          <Button onClick={verify} disabled={!canVerify}>
+          <Button onClick={verify} disabled={!canVerify} className="min-w-40">
             {pending ? "Verificando…" : "Verificar"}
           </Button>
-          {needsAudio && !hasVoice ? (
-            <Button variant="ghost" onClick={() => onDone({ correct: false, skipped: true })}>
-              Pular (sem áudio)
-            </Button>
-          ) : null}
           <label className="flex items-center gap-2 text-small text-ink-muted">
             <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} className="size-4 accent-[var(--ai)]" />
             Tenho certeza
           </label>
+          {needsAudio && !hasVoice ? (
+            <Button variant="ghost" onClick={() => onDone({ correct: false, firstTry: false, skipped: true })}>
+              Pular (sem áudio)
+            </Button>
+          ) : null}
         </div>
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-miss">
+        <p role="alert" className="text-stamp">
           {error}
         </p>
       ) : null}
 
-      <div aria-live="polite">
+      <div aria-live="polite" className="sticky bottom-3 z-10">
         {evaluation ? (
-          <div
-            className={`flex flex-col gap-3 rounded-[var(--radius-panel)] border-l-4 bg-sheet p-5 ${
-              awaitingSelfCheck ? "border-review" : evaluation.correct ? "border-success" : "border-miss"
-            }`}
-          >
-            <p className={`font-semibold ${awaitingSelfCheck ? "text-review" : evaluation.correct ? "text-success" : "text-miss"}`}>
-              {evaluation.correct ? "✓ " : awaitingSelfCheck ? "" : "✗ "}
-              {evaluation.verdict}
-            </p>
+          <div className="animate-sheet paper-card flex flex-col gap-3 rounded-[var(--radius-panel)] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className={`text-lg font-semibold ${tone}`}>
+                {evaluation.correct ? "✓ Muito bem!" : evaluation.verdict}
+              </p>
+              {shownStreak >= 2 ? (
+                <span className="inline-flex items-center gap-1 text-small font-semibold text-stamp">
+                  {Array.from({ length: Math.min(shownStreak, 5) }, (_, i) => (
+                    <i key={i} aria-hidden className="inline-block size-3 rounded-full border-2 border-stamp" />
+                  ))}
+                  {shownStreak} seguidos
+                </span>
+              ) : null}
+            </div>
             {evaluation.correctAnswer && (!evaluation.correct || evaluation.note) ? (
               <p>
                 {awaitingSelfCheck ? "Resposta modelo: " : "Resposta: "}
-                <span lang={exercise.lang} className="text-target-lg">{evaluation.correctAnswer}</span>
+                <span lang={exercise.lang} className="text-target-lg">
+                  {evaluation.correctAnswer}
+                </span>
               </p>
             ) : null}
             {evaluation.note ? <p className="text-review">{evaluation.note}</p> : null}
@@ -163,13 +187,23 @@ export function ExerciseRunner({ exercise, onDone, mode = "live" }: Props) {
 
             {awaitingSelfCheck ? (
               <div className="flex flex-wrap gap-3">
-                <Button onClick={() => selfCheck(true)} disabled={pending}>A minha quer dizer o mesmo</Button>
-                <Button variant="secondary" onClick={() => selfCheck(false)} disabled={pending}>Não, errei</Button>
+                <Button onClick={() => selfCheck(true)} disabled={pending}>
+                  A minha quer dizer o mesmo
+                </Button>
+                <Button variant="secondary" onClick={() => selfCheck(false)} disabled={pending}>
+                  Não, errei
+                </Button>
               </div>
             ) : (
               <div className="flex flex-wrap gap-3">
-                <Button onClick={() => onDone({ correct: evaluation.correct })} autoFocus>Continuar</Button>
-                {!evaluation.correct ? <Button variant="ghost" onClick={retry}>Tentar de novo</Button> : null}
+                <Button onClick={() => onDone({ correct: evaluation.correct, firstTry: firstTryCorrect })} autoFocus className="min-w-40">
+                  Continuar
+                </Button>
+                {!evaluation.correct ? (
+                  <Button variant="ghost" onClick={retry}>
+                    Tentar de novo
+                  </Button>
+                ) : null}
               </div>
             )}
           </div>
