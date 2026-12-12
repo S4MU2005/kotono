@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { catalog } from "@/server/content/catalog";
 import { getProgress, isUnlocked, type LessonStatus } from "@/server/learning/queries";
-import { getCurrentUserId } from "@/server/db/supabase-server";
+import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
+import { getLearningLanguages } from "@/server/learning/dashboard";
 
 export const metadata = { title: "Trilha — Kotono" };
 
@@ -17,12 +18,21 @@ const STATUS_LABEL: Record<LessonStatus | "locked", string> = {
 
 async function Path() {
   const userId = await getCurrentUserId();
-  if (!userId) redirect("/login");
+  const db = await createSupabaseServerClient();
+  if (!userId || !db) redirect("/login");
+  const languages = await getLearningLanguages(db);
+  if (languages.length === 0) redirect("/onboarding");
   const progress = await getProgress();
+  // Idiomas do aluno primeiro, na ordem em que ele começou.
+  const order = (lang: string) => {
+    const i = languages.findIndex((l) => l.language === lang);
+    return i === -1 ? 99 : i;
+  };
+  const courses = [...catalog.courses()].sort((a, b) => order(a.language) - order(b.language));
 
   return (
     <div className="flex flex-col gap-12">
-      {catalog.courses().map((course) => (
+      {courses.map((course) => (
         <section key={course.language} className="flex flex-col gap-6" aria-labelledby={`course-${course.language}`}>
           <div className="flex flex-col gap-1">
             <h2 id={`course-${course.language}`} className="text-h2">

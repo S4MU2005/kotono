@@ -1,0 +1,146 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Facet } from "@/modules/content/schema";
+import { planDay, type DayPlan } from "@/modules/learning/daily-plan";
+import { competenceScores, type Competence, type CompetenceScore } from "@/modules/learning/mastery";
+import type { MemoryCard } from "@/modules/learning/memory";
+import { buildReviewSession, type DueKey, type ExerciseRef } from "@/modules/learning/review-session";
+import { weakSpots, type WeakSpot } from "@/modules/learning/weak-spots";
+import { publicExercise, type PublicExercise } from "@/modules/exercises/public";
+import { catalog } from "@/server/content/catalog";
+import { getProgress, getStudyStats, isUnlocked, lessonGlyph, type PassportStamp } from "./queries";
+
+export type Language = "ja" | "ko";
+
+export async function getLearningLanguages(db: SupabaseClient): Promise<{ language: Language; dailyMinutes: number }[]> {
+  const { data } = await db.from("learning_profiles").select("language, daily_minutes, created_at").order("created_at", { ascending: false });
+  return (data ?? []).map((r) => ({ language: r.language as Language, dailyMinutes: r.daily_minutes as number }));
+}
+
+type MemoryRow = { item_id: string; facet: Facet; card: MemoryCard; due_at: string };
+
+async function memoryRows(db: SupabaseClient, language: Language): Promise<MemoryRow[]> {
+  const { data } = await db.from("memory_states").select("item_id, facet, card, due_at").like("item_id", `${language}.%`).limit(5000);
+  return (data ?? []) as MemoryRow[];
+}
+
+function exerciseRefs(language: Language): ExerciseRef[] {
+  const course = catalog.course(language);
+  if (!course) return [];
+  return course.units.flatMap((u) =>
+    u.lessons.flatMap((l) => l.exercises.map((exercise) => ({ exercise, lessonId: l.id, isAssessment: Boolean(l.isAssessment) }))),
+  );
+}
+
+/** Minutos estimados de uma aula (cerca de 40 s por passo). */
+function lessonMinutes(lessonId: string) {
+  const entry = catalog.lesson(lessonId);
+  if (!entry) return 8;
+  const steps = entry.lesson.blocks.reduce((n, b) => n + (b.kind === "exercises" ? b.exerciseIds.length : 1), 0);
+  return Math.max(3, Math.round((steps * 40) / 60));
+}
+
+export type DashboardData = {
+  language: Language;
+  dailyMinutes: number;
+  plan: DayPlan;
+  dueNow: number;
+  nextDueAt: string | null;
+  nextLesson: { id: string; title: string; canDo: string; unitTitle: string } | null;
+  dayStreak: number;
+  weekMinutes: number;
+  competences: Record<Competence, CompetenceScore>;
+  weak: WeakSpot[];
+  passport: { unitTitle: string; stamps: (PassportStamp & { done: boolean })[] } | null;
+  otherLanguage: Language | null;
+};
+
+export async function loadDashboard(db: SupabaseClient, language: Language, dailyMinutes: number, now = new Date()): Promise<DashboardData> {
+  const course = catalog.course(language)!;
+  const [progress, rows, stats, errors, attempts, languages] = await Promise.all([
+    getProgress(),
+    memoryRows(db, language),
+    getStudyStats(db, now),
+    db.from("error_events").select("tag, item_id, created_at").gte("created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()).limit(2000),
+    db.from("attempts").select("time_ms").gte("created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()).limit(5000),
+    getLearningLanguages(db),
+  ]);
+
+  const lessons = course.units.flatMap((u) => u.lessons.map((l) => ({ lesson: l, unit: u })));
+  const next = lessons.find(({ lesson }) => {
+    const s = progress.get(lesson.id)?.status;
+    return s !== "completed" && s !== "mastered" && isUnlocked(lesson, progress);
+  });
+
+  const nowIso = now.toISOString();
+  const due = rows.filter((r) => r.due_at <= nowIso);
+  const upcoming = rows.filter((r) => r.due_at > nowIso).map((r) => r.due_at).sort();
+
+  const weak = weakSpots(
+    (errors.data ?? []).map((e) => ({ tag: e.tag as string, itemId: e.item_id as string | null, createdAt: e.created_at as string })).filter((e) => !e.itemId || e.itemId.startsWith(`${language}.`)),
+    now,
+    (id) => catalog.item(id)?.text ?? null,
+  );
+
+  const plan = planDay({
+    dailyMinutes,
+    dueReviews: due.length,
+    nextLesson: next ? { id: next.lesson.id, minutes: lessonMinutes(next.lesson.id) } : undefined,
+    weakSpots: weak.map((w) => w.key),
+  });
+
+  const unit = next?.unit ?? course.units.at(-1)!;
+  const competences = await competenceScores(rows.map((r) => ({ facet: r.facet, card: r.card })), now);
+
+  return {
+    language,
+    dailyMinutes,
+    plan,
+    dueNow: due.length,
+    nextDueAt: upcoming[0] ?? null,
+    nextLesson: next ? { id: next.lesson.id, title: next.lesson.title["pt-BR"], canDo: next.lesson.canDo["pt-BR"], unitTitle: next.unit.title["pt-BR"] } : null,
+    dayStreak: stats.dayStreak,
+    weekMinutes: Math.round((attempts.data ?? []).reduce((s, a) => s + (a.time_ms as number), 0) / 60_000),
+    competences,
+    weak,
+    passport: {
+      unitTitle: unit.title["pt-BR"],
+      stamps: unit.lessons.map((l) => {
+        const s = progress.get(l.id)?.status;
+        return { lessonId: l.id, glyph: lessonGlyph(l, language), title: l.title["pt-BR"], done: s === "completed" || s === "mastered" };
+      }),
+    },
+    otherLanguage: (["ja", "ko"] as const).find((l) => l !== language && !languages.some((x) => x.language === l)) ?? null,
+  };
+}
+
+export type ReviewSessionData = { language: Language; exercises: PublicExercise[]; dueTotal: number; nextDueAt: string | null; mode: "due" | "practice" };
+
+/** Sessão de revisão: facetas vencidas; ou, no modo prática, as facetas dos pontos fracos. */
+export async function loadReviewSession(db: SupabaseClient, language: Language, mode: "due" | "practice", limit: number, now = new Date()): Promise<ReviewSessionData> {
+  const rows = await memoryRows(db, language);
+  const nowIso = now.toISOString();
+  let keys: DueKey[];
+  if (mode === "practice") {
+    const { data } = await db.from("error_events").select("tag, item_id, created_at").gte("created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()).limit(2000);
+    const spots = weakSpots(
+      (data ?? []).map((e) => ({ tag: e.tag as string, itemId: e.item_id as string | null, createdAt: e.created_at as string })),
+      now,
+      (id) => catalog.item(id)?.text ?? null,
+      5,
+    );
+    const items = new Set(spots.flatMap((s) => s.itemIds));
+    keys = rows.filter((r) => items.has(r.item_id)).map((r) => ({ itemId: r.item_id, facet: r.facet, dueAt: r.due_at }));
+  } else {
+    keys = rows.filter((r) => r.due_at <= nowIso).map((r) => ({ itemId: r.item_id, facet: r.facet, dueAt: r.due_at }));
+  }
+  const ids = buildReviewSession(keys, exerciseRefs(language), { limit, seed: nowIso.slice(0, 10) });
+  const upcoming = rows.filter((r) => r.due_at > nowIso).map((r) => r.due_at).sort();
+  return {
+    language,
+    exercises: ids.map((id) => publicExercise(catalog.exercise(id)!.exercise)),
+    dueTotal: rows.filter((r) => r.due_at <= nowIso).length,
+    nextDueAt: upcoming[0] ?? null,
+    mode,
+  };
+}
