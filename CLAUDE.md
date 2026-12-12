@@ -29,6 +29,7 @@ O Next.js 16 traz a documentação da versão em `node_modules/next/dist/docs/`:
 - Validar com Zod toda entrada de server action e route handler.
 - Chaves e a `service_role` só no servidor (`import 'server-only'`), nunca com o prefixo `NEXT_PUBLIC_`.
 - RLS ligada em toda tabela de dados do aluno. Migrações versionadas em `supabase/migrations`, sem editar migrações já aplicadas.
+- Toda tabela nova precisa, na própria migração: `enable row level security`, `revoke all ... from anon` e os grants e políticas explícitos (o Supabase concede privilégios padrão a `anon`). Acrescentar o caso em `tests/integration/db/rls.test.ts`.
 - O conteúdo pedagógico vive em `/content` (JSON validado). Rodar o validador após qualquer alteração de conteúdo.
 - Não criar botões sem comportamento na área do MVP. Recursos fora do MVP não aparecem como clicáveis.
 - Não usar dados fictícios como se fossem funcionalidade. Não inventar resultados de testes ou de pesquisa.
