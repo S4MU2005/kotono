@@ -22,7 +22,7 @@ Uma paleta fria, de papel e tinta índigo. Os nomes são de pigmentos tradiciona
 | `grid` | `#D9DEE8` | `#2C3240` | Linhas da grade de escrita, divisores |
 | `matcha` (acerto) | `#3E7B4F` | `#7FC08F` | Resposta correta |
 | `shu` (朱, erro) | `#B8452F` | `#F0907A` | Resposta incorreta; usado só para erro |
-| `yamabuki` (revisão) | `#B7860B` | `#E3B84A` | Revisões pendentes, itens "aprendendo" |
+| `yamabuki` (revisão) | `#8F6A08` | `#E3B84A` | Revisões pendentes, itens "aprendendo" |
 
 Regras:
 - O acerto e o erro **nunca** dependem só da cor: sempre há também ícone e texto ("Correto", "Ainda não").
