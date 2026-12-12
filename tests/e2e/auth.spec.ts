@@ -1,0 +1,23 @@
+import { expect, test } from "@playwright/test";
+
+test("sem sessão, o painel redireciona para o login", async ({ page }) => {
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Entrar no Kotono" })).toBeVisible();
+});
+
+test("sem sessão, a conta redireciona para o login", async ({ page }) => {
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("sem Supabase configurado, o login explica o que falta", async ({ page }) => {
+  test.skip(!!process.env.NEXT_PUBLIC_SUPABASE_URL, "ambiente com Supabase configurado");
+  await page.goto("/login");
+  await expect(page.getByText("Supabase não configurado")).toBeVisible();
+});
+
+test("link mágico inválido volta ao login com aviso", async ({ page }) => {
+  await page.goto("/auth/callback?code=invalido");
+  await expect(page).toHaveURL(/\/login\?error=link$/);
+});
