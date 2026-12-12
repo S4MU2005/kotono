@@ -71,20 +71,21 @@ export function Dialogue({ lines, lang, title }: { lines: Line[]; lang: Lang; ti
 }
 
 export function Grammar({ block, lang }: { block: Extract<LessonBlock, { kind: "grammar" }>; lang: Lang }) {
+  // Exemplo antes da regra: o aluno vê a língua em uso e depois entende o porquê.
   return (
-    <div className="flex flex-col gap-4">
-      <h3 className="text-h2">{block.title["pt-BR"]}</h3>
-      {block.structure ? <p className="self-start rounded-[var(--radius-control)] bg-sheet px-4 py-2 text-target-lg" lang={lang}>{block.structure}</p> : null}
-      <p className="max-w-prose leading-relaxed">{block.explanation["pt-BR"]}</p>
-      <ul className="flex flex-col gap-2">
+    <div className="flex flex-col gap-5">
+      <ul className="flex flex-col gap-3">
         {block.examples.map((ex, i) => (
-          <li key={i} className="flex flex-wrap items-center gap-3">
+          <li key={i} className="paper-card flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[var(--radius-panel)] px-4 py-3">
             <span lang={lang} className="text-target-lg">{ex.text}</span>
             <span className="text-ink-muted">{ex.translation["pt-BR"]}</span>
             {ex.register ? <span className="rounded-full border border-grid px-2 text-small text-ink-muted">{REGISTER[ex.register]}</span> : null}
+            <span className="ml-auto"><AudioButton text={ex.text} lang={lang} /></span>
           </li>
         ))}
       </ul>
+      {block.structure ? <p className="self-start rounded-[var(--radius-control)] border border-grid px-4 py-2 text-target-lg" lang={lang}>{block.structure}</p> : null}
+      <p className="max-w-prose leading-relaxed">{block.explanation["pt-BR"]}</p>
       {block.contrast ? <p className="border-l-4 border-review pl-4 text-ink-muted">{block.contrast["pt-BR"]}</p> : null}
     </div>
   );
