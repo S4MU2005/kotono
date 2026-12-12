@@ -13,7 +13,9 @@ Plataforma web para aprender japonês e coreano. A interface começa em portugu�
 
 ## Estado atual
 
-Fase 0 (planejamento). Nenhum código de produto ainda. A implementação só começa com a aprovação do dono do projeto.
+Fase 1 (fundação técnica) concluída na branch `fase-1-fundacao`: projeto Next.js, design tokens, schema do banco com RLS testada, login por link mágico, sair e apagar conta. Próxima: fase 2 (conteúdo e motores), ver `docs/ROADMAP.md`.
+
+Supabase: o código lê `.env.local` (modelo em `.env.example`). Sem ele, o app funciona e o login mostra "Supabase não configurado". As migrações em `supabase/migrations` precisam ser aplicadas no projeto real (SQL Editor ou `npx supabase db push`). Os testes de RLS rodam localmente com PGlite (`tests/integration/db/harness.ts`), sem Docker.
 
 ## Stack
 
@@ -56,7 +58,7 @@ Operações irreversíveis, contratar ou ativar serviços pagos, publicar em pro
 - `npm run dev`: servidor local
 - `npm run lint`, `npm run typecheck`: qualidade estática
 - `npm test`: testes unitários e de integração (Vitest)
-- `npm run test:e2e`: testes ponta a ponta (Playwright, sobe o dev server na porta 3100)
-- `npm run build`: build de produção
+- `npm run test:e2e`: testes ponta a ponta (Playwright; faz o build e sobe `next start` na porta 3100)
+- `npm run build`: build de produção; o `postbuild` falha se houver segredo no bundle do cliente
 
 @AGENTS.md
