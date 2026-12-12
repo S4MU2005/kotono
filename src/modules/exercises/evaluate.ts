@@ -1,0 +1,150 @@
+import { z } from "zod";
+import type { ExerciseDefinition, ExerciseType, LocalizedText, TextKey } from "@/modules/content/schema";
+import { matchTextAnswer, similarity } from "./text-match";
+
+export type Evaluation = {
+  correct: boolean;
+  /** 0..1, crédito parcial em ditado e pares. */
+  score: number;
+  /** "Correto!" ou "Ainda não." */
+  verdict: string;
+  /** Sempre presente: o porquê. */
+  explanation: string;
+  correctAnswer?: string;
+  /** Observação para resposta aceita mas melhorável (espaçamento, naturalidade). */
+  note?: string;
+  errorTags: string[];
+  /** Produção livre não reconhecida: o aluno compara com a resposta modelo. */
+  needsSelfCheck?: boolean;
+};
+
+const text = z.object({ text: z.string().max(500) });
+const choice = z.object({ optionId: z.string().max(80) });
+
+const answerSchemas = {
+  multiple_choice: choice,
+  audio_to_text: choice,
+  character_recognition: choice,
+  fill_blank: text,
+  dictation: text,
+  contextual_translation: text,
+  sentence_production: text,
+  conjugation: text,
+  word_order: z.object({ order: z.array(z.string().max(80)).max(40) }),
+  match_pairs: z.object({ pairs: z.record(z.string().max(80), z.string().max(80)) }),
+  error_identification: z.object({ index: z.number().int().min(0).max(100) }),
+  roleplay: z.object({ choices: z.record(z.string().max(10), z.string().max(80)) }),
+} satisfies Record<ExerciseType, z.ZodType>;
+
+export type Answer = z.infer<(typeof answerSchemas)[ExerciseType]>;
+
+export function parseAnswer(type: ExerciseType, raw: unknown) {
+  return answerSchemas[type].safeParse(raw);
+}
+
+const pt = (l: LocalizedText) => l["pt-BR"];
+const RIGHT = "Correto!";
+const NOT_YET = "Ainda não.";
+
+function missTags(ex: ExerciseDefinition) {
+  return ex.targets.map((t) => `miss:${t.itemId}:${t.facet}`);
+}
+
+function result(ex: ExerciseDefinition, correct: boolean, explanation: string, extra: Partial<Evaluation> = {}): Evaluation {
+  return {
+    correct,
+    score: correct ? 1 : 0,
+    verdict: correct ? RIGHT : NOT_YET,
+    explanation,
+    errorTags: correct ? [] : missTags(ex),
+    ...extra,
+  };
+}
+
+function evaluateText(ex: ExerciseDefinition, key: TextKey, input: string): Evaluation {
+  const m = matchTextAnswer(ex.lang, input, key);
+  const explanation = pt(key.explanation);
+  switch (m.kind) {
+    case "accepted":
+      return result(ex, true, explanation, { note: m.note });
+    case "unnatural":
+      return result(ex, true, explanation, { note: m.note, correctAnswer: key.model });
+    case "known_error":
+      return result(ex, false, `${m.feedback} ${explanation}`, {
+        correctAnswer: key.model,
+        errorTags: [m.tag, ...missTags(ex)],
+      });
+    case "unknown": {
+      if (ex.type === "sentence_production" || ex.type === "contextual_translation") {
+        return {
+          ...result(ex, false, explanation, { correctAnswer: key.model }),
+          verdict: "Não reconheci essa resposta.",
+          needsSelfCheck: true,
+          errorTags: [],
+        };
+      }
+      if (ex.type === "dictation") {
+        const score = Math.max(0, Math.min(1, similarity(ex.lang, input, key.model)));
+        return result(ex, false, explanation, { correctAnswer: key.model, score: Math.round(score * 100) / 100 });
+      }
+      return result(ex, false, explanation, { correctAnswer: key.model });
+    }
+  }
+}
+
+/** Avalia a resposta. Função pura: roda no servidor, onde está o gabarito. */
+export function evaluateExercise(ex: ExerciseDefinition, answer: unknown): Evaluation {
+  const parsed = parseAnswer(ex.type, answer);
+  if (!parsed.success) throw new Error(`Resposta em formato inválido para ${ex.type}`);
+  const a = parsed.data as Record<string, unknown>;
+
+  switch (ex.type) {
+    case "multiple_choice":
+    case "audio_to_text":
+    case "character_recognition": {
+      const optionId = a.optionId as string;
+      const correct = optionId === ex.answerKey.correct;
+      const specific = ex.answerKey.byOption?.[optionId];
+      const explanation = correct || !specific ? pt(ex.answerKey.explanation) : `${pt(specific)} ${pt(ex.answerKey.explanation)}`;
+      const right = ex.payload.options.find((o) => o.id === ex.answerKey.correct)?.text;
+      return result(ex, correct, explanation, correct ? {} : { correctAnswer: right });
+    }
+    case "fill_blank":
+    case "dictation":
+    case "contextual_translation":
+    case "sentence_production":
+    case "conjugation":
+      return evaluateText(ex, ex.answerKey, a.text as string);
+    case "word_order": {
+      const order = a.order as string[];
+      const correct = ex.answerKey.orders.some((o) => o.length === order.length && o.every((tok, i) => tok === order[i]));
+      return result(ex, correct, pt(ex.answerKey.explanation), correct ? {} : { correctAnswer: ex.answerKey.orders[0].join(ex.lang === "ja" ? "" : " ") });
+    }
+    case "match_pairs": {
+      const given = a.pairs as Record<string, string>;
+      const expected = Object.entries(ex.answerKey.pairs);
+      const hits = expected.filter(([l, r]) => given[l] === r).length;
+      const score = hits / expected.length;
+      return { ...result(ex, score === 1, pt(ex.answerKey.explanation)), score };
+    }
+    case "error_identification": {
+      const correct = a.index === ex.answerKey.wrongIndex;
+      return result(ex, correct, pt(ex.answerKey.explanation), {
+        correctAnswer: ex.answerKey.correction,
+        errorTags: correct ? [] : [ex.answerKey.tag, ...missTags(ex)],
+      });
+    }
+    case "roleplay": {
+      const choices = a.choices as Record<string, string>;
+      const expected = Object.entries(ex.answerKey.correct);
+      const wrong = expected.filter(([turn, opt]) => choices[turn] !== opt);
+      const score = (expected.length - wrong.length) / expected.length;
+      const specifics = wrong
+        .map(([turn]) => ex.answerKey.byOption?.[choices[turn]])
+        .filter((x): x is LocalizedText => Boolean(x))
+        .map(pt);
+      const explanation = [...specifics, pt(ex.answerKey.explanation)].join(" ");
+      return { ...result(ex, wrong.length === 0, explanation), score };
+    }
+  }
+}
