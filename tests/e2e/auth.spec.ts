@@ -27,5 +27,5 @@ test("com Supabase configurado, o login valida o e-mail no servidor", async ({ p
   await page.goto("/login");
   await page.getByLabel("E-mail").fill("aluno@");
   await page.getByRole("button", { name: "Receber link de acesso" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Digite um e-mail válido.");
+  await expect(page.locator("#email-error")).toHaveText("Digite um e-mail válido.");
 });
