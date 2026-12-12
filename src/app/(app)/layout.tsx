@@ -1,30 +1,29 @@
 import Link from "next/link";
+import { AppNav } from "@/components/nav/app-nav";
 import { signOut } from "@/server/actions/auth";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <header className="border-b border-grid">
-        <nav className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3">
-          <Link href="/dashboard" className="font-semibold">
-            Kotono
+    <div className="flex min-h-full flex-1">
+      <AppNav />
+      <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
+        <header className="flex items-center justify-between gap-4 px-5 pt-4 lg:justify-end">
+          <Link href="/dashboard" className="text-lg font-bold lg:hidden">
+            kotono<span className="text-stamp">.</span>
           </Link>
           <div className="flex items-center gap-4 text-small">
-            <Link href="/learn" className="text-ai underline-offset-4 hover:underline">
-              Trilha
-            </Link>
-            <Link href="/account" className="text-ai underline-offset-4 hover:underline">
+            <Link href="/account" className="text-ink-muted hover:text-ink lg:hidden">
               Conta
             </Link>
             <form action={signOut}>
-              <button type="submit" className="text-ai underline-offset-4 hover:underline">
+              <button type="submit" className="min-h-11 text-ink-muted hover:text-ink">
                 Sair
               </button>
             </form>
           </div>
-        </nav>
-      </header>
-      {children}
+        </header>
+        {children}
+      </div>
     </div>
   );
 }

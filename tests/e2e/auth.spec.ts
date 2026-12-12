@@ -36,3 +36,10 @@ test("sem sessão, a trilha e as aulas redirecionam para o login", async ({ page
   await page.goto("/learn/ja.l1.u1.1");
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("sem sessão, as páginas novas da fase 3 redirecionam para o login", async ({ page }) => {
+  for (const path of ["/onboarding", "/review", "/vocab", "/writing"]) {
+    await page.goto(path);
+    await expect(page, path).toHaveURL(/\/login$/);
+  }
+});

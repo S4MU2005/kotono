@@ -1,0 +1,59 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const LINKS = [
+  { href: "/dashboard", label: "Hoje", glyph: "今" },
+  { href: "/learn", label: "Trilha", glyph: "道" },
+  { href: "/review", label: "Revisão", glyph: "復" },
+  { href: "/vocab", label: "Vocabulário", glyph: "語" },
+  { href: "/writing", label: "Escrita", glyph: "書" },
+];
+
+/** Menu lateral no desktop e barra inferior no celular. */
+export function AppNav() {
+  const path = usePathname();
+  const active = (href: string) => path === href || path.startsWith(`${href}/`);
+  return (
+    <>
+      <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-1 border-r border-grid px-3 py-6 lg:flex">
+        <Link href="/dashboard" className="mb-6 px-3 text-xl font-bold">
+          kotono<span className="text-stamp">.</span>
+        </Link>
+        {LINKS.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={active(l.href) ? "page" : undefined}
+            className={`flex min-h-11 items-center gap-3 rounded-[10px] px-3 ${active(l.href) ? "bg-sheet font-semibold shadow-[0_1px_0_var(--grid)]" : "text-ink-muted hover:text-ink"}`}
+          >
+            <span aria-hidden lang="ja" className={`grid size-7 place-items-center rounded-full border-2 text-small ${active(l.href) ? "border-stamp text-stamp" : "border-grid"}`}>
+              {l.glyph}
+            </span>
+            {l.label}
+          </Link>
+        ))}
+        <div className="mt-auto flex flex-col gap-1">
+          <Link href="/account" aria-current={active("/account") ? "page" : undefined} className="min-h-11 content-center rounded-[10px] px-3 text-ink-muted hover:text-ink">
+            Conta
+          </Link>
+        </div>
+      </nav>
+
+      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-grid bg-sheet pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {LINKS.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={active(l.href) ? "page" : undefined}
+            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${active(l.href) ? "font-semibold text-stamp" : "text-ink-muted"}`}
+          >
+            <span aria-hidden lang="ja" className="text-lg leading-none">{l.glyph}</span>
+            {l.label}
+          </Link>
+        ))}
+      </nav>
+    </>
+  );
+}
