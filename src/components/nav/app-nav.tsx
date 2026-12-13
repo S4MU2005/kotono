@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { LocalLink as Link } from "@/components/nav/local-link";
 import { usePathname } from "next/navigation";
+import { stripLocale } from "@/modules/i18n/locales";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const LINKS = [
@@ -14,7 +15,7 @@ const LINKS = [
 
 /** Menu lateral no desktop e barra inferior no celular. */
 export function AppNav() {
-  const path = usePathname();
+  const path = stripLocale(usePathname());
   const active = (href: string) => path === href || path.startsWith(`${href}/`);
   return (
     <>

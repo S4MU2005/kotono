@@ -1,7 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { actionRedirect } from "@/server/i18n/locale";
 import { loginSchema } from "@/modules/auth/login-schema";
 import { createSupabaseAdminClient } from "@/server/db/supabase-admin";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
@@ -43,7 +43,7 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
 export async function signOut() {
   const supabase = await createSupabaseServerClient();
   await supabase?.auth.signOut();
-  redirect("/login");
+  return actionRedirect("/login");
 }
 
 export type DeleteAccountState = { status: "idle" } | { status: "error"; message: string };
@@ -56,7 +56,7 @@ export async function deleteAccount(
     return { status: "error", message: 'Digite "apagar" para confirmar.' };
   }
   const userId = await getCurrentUserId();
-  if (!userId) redirect("/login");
+  if (!userId) return actionRedirect("/login");
 
   const admin = createSupabaseAdminClient();
   if (!admin) {
@@ -68,5 +68,5 @@ export async function deleteAccount(
   }
   const supabase = await createSupabaseServerClient();
   await supabase?.auth.signOut();
-  redirect("/login?deleted=1");
+  return actionRedirect("/login?deleted=1");
 }

@@ -10,7 +10,8 @@ export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   reporter: "list",
-  use: { baseURL: `http://localhost:${PORT}` },
+  // Navegador de teste em português (o Kotono escolhe o idioma pelo navegador).
+  use: { baseURL: `http://localhost:${PORT}`, locale: "pt-BR" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },

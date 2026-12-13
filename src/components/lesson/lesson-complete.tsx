@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LocalLink as Link } from "@/components/nav/local-link";
 import type { CompletionStats } from "@/server/actions/learning";
 import type { LessonView } from "@/server/learning/queries";
 
