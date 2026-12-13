@@ -162,3 +162,10 @@ Nenhum serviço pago é contratado sem sua aprovação.
 ## 9. Bibliotecas avaliadas na revisão de 2026-12-13
 
 Aceitas quando houver uso real: shadcn/ui (componentes complexos), Lucide (ícones), Motion v15 (arrastar e transições), Vercel AI SDK 7 (fase do tutor), Azure Speech (áudio pré-gerado). Adiadas: 21st.dev (pontual, revisão por componente), Rive (personagens). Descartadas: Magic UI e Aceternity UI (efeitos contrários ao design system). Justificativas: `docs/STRATEGY_REVISION.md` §5.
+
+## 10. Idiomas e trilhas (fase 3.5, 2026-12-13)
+
+- **Idioma da interface na URL:** todas as páginas ficam em `src/app/[locale]/` (`/pt/...`, `/en/...`). O `src/proxy.ts` manda endereços sem idioma para o do cookie `kotono-ui` ou o do navegador, e mantém o cookie igual à URL (Server Actions leem o idioma por ele). Server Components usam `next/root-params`.
+- **Textos da interface:** `src/modules/i18n/messages/pt.ts` (fonte) e `en.ts`. O tipo `Messages` obriga as mesmas chaves, e `tests/unit/i18n-messages.test.ts` confere as variáveis e que o inglês não tem português. Componentes de cliente: `useI18n()`; servidor: `getMessages()`.
+- **Idioma das explicações:** `profiles.instruction_locale` (pt-BR | en), separado da interface. O conteúdo usa `pickText()` com fallback para pt-BR; a aula avisa quando há fallback; o `content:build` mostra a cobertura do inglês.
+- **Trilhas:** `learning_profiles.track` (travel | culture | study), derivada do objetivo no onboarding e trocável em Conta. Um exercício pode ter variantes (`variantOf` + `track`) com os mesmos alvos; a aula e a revisão mostram a variante da trilha. Variantes têm posição 1001+ no banco para não mexer nas outras.

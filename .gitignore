@@ -49,3 +49,6 @@ next-env.d.ts
 
 # brainstorm mockups
 .superpowers/
+
+# sessão do usuário de teste dos E2E (nunca versionar)
+/tests/e2e/.auth/

@@ -13,7 +13,7 @@ Plataforma web para aprender japonês e coreano. A interface começa em portugu�
 
 ## Estado atual
 
-Fases 1 a 3 na branch `fase-1-fundacao` (também no GitHub privado `S4MU2005/kotono`, branch padrão): fundação; motores (correção dos 12 exercícios, FSRS, domínio, plano diário); conteúdo da unidade 1 de japonês e coreano no ritmo "aprender fazendo"; identidade "papel, tinta e carimbo" (ver `docs/DESIGN_SYSTEM.md`); onboarding (`/onboarding`), painel (`/dashboard`), revisões (`/review`), vocabulário (`/vocab`), escrita (`/writing`), trilha e aula. Próxima: fase 4 (Alpha pessoal), ver `docs/ROADMAP.md`.
+Fases 1 a 3.5 na branch `fase-1-fundacao` (também no GitHub privado `S4MU2005/kotono`, branch padrão): fundação; motores; conteúdo da unidade 1 de japonês e coreano; identidade "papel, tinta e carimbo"; onboarding, painel, revisões, vocabulário, escrita, trilha e aula; interface em português e inglês (`/pt`, `/en`) com idioma das explicações separado; trilhas por objetivo (viagem, cultura, estudos). Estratégia aprovada: `docs/STRATEGY_REVISION.md`. Próxima: fase 4 (fala e áudio).
 
 Supabase: o código lê `.env.local` (modelo em `.env.example`). As migrações estão aplicadas no projeto `kotono`. O conteúdo vive em `/content` (fonte da verdade, lido pelo servidor) e é copiado para o banco, necessário para gravar tentativas. Hoje o banco tem a cópia enxuta (só ids e tipos, gerada por `npm run content:lean` e aplicada pelo conector do Supabase em 2026-12-12). Ao mudar ids de conteúdo, reaplique a cópia (enxuta pelo conector, ou completa com `npm run db:seed`, que precisa de `SUPABASE_SECRET_KEY`). Os testes de RLS rodam localmente com PGlite, sem Docker.
 
@@ -41,6 +41,7 @@ O Next.js 16 traz a documentação da versão em `node_modules/next/dist/docs/`:
 - Evitar dependências desnecessárias. Justificar cada dependência nova.
 - Registrar decisões técnicas em `docs/` (ou em `docs/decisions/` quando crescer).
 - Texto na língua-alvo sempre com `lang="ja"` ou `lang="ko"`.
+- Nenhum texto de interface fixo no código: use `pt.ts` e `en.ts` (`src/modules/i18n/messages`). Links internos com `LocalLink` e redirecionamentos com `localeRedirect`/`actionRedirect`.
 - XP nunca entra no cálculo de domínio.
 
 ## Conteúdo e ensino
@@ -60,7 +61,7 @@ Operações irreversíveis, contratar ou ativar serviços pagos, publicar em pro
 - `npm run dev`: servidor local
 - `npm run lint`, `npm run typecheck`: qualidade estática
 - `npm test`: testes unitários e de integração (Vitest)
-- `npm run test:e2e`: testes ponta a ponta (Playwright; faz o build e sobe `next start` na porta 3100)
+- `npm run test:e2e`: testes ponta a ponta (Playwright; faz o build e sobe `next start` na porta 3100). Os fluxos com login só rodam com `E2E_USER_EMAIL` e `E2E_USER_PASSWORD` no `.env.local` (conta de teste; a preparação apaga o progresso dela a cada execução)
 - `npm run build`: build de produção; o `postbuild` falha se houver segredo ou gabarito no bundle do cliente
 - `npm run content:build`: valida o conteúdo (schema, integridade, autocheck do gabarito) e gera `supabase/seed/content.sql`
 - `npm run db:seed`: carrega o conteúdo completo no Supabase (usa `SUPABASE_SECRET_KEY`)

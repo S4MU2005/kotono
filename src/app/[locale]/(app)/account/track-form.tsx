@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useI18n } from "@/components/i18n/i18n-provider";
-import { TRACKS, type Track } from "@/modules/content/schema";
+import { TRACKS, type Track } from "@/modules/content/track";
 import { setTrack } from "@/server/actions/preferences";
 
 export function TrackForm({ language, current }: { language: "ja" | "ko"; current: Track }) {

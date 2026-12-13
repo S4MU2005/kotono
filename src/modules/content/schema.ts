@@ -19,9 +19,8 @@ export const FACETS = [
 ] as const;
 export type Facet = (typeof FACETS)[number];
 
-/** Trilhas por objetivo (docs/STRATEGY_REVISION.md §4.1). */
-export const TRACKS = ["travel", "culture", "study"] as const;
-export type Track = (typeof TRACKS)[number];
+import { TRACKS } from "./track";
+export { TRACKS, type Track } from "./track";
 
 export const localizedText = z
   .object({ "pt-BR": z.string().min(1) })

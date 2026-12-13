@@ -13,8 +13,11 @@ export default defineConfig({
   // Navegador de teste em português (o Kotono escolhe o idioma pelo navegador).
   use: { baseURL: `http://localhost:${PORT}`, locale: "pt-BR" },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    // Prepara a sessão da conta de teste (ou uma sessão vazia, se não houver conta configurada).
+    { name: "setup", testMatch: /learner\.setup\.ts/ },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },
+    // Os fluxos com login compartilham uma conta: rodam só no desktop, para não disputarem o mesmo progresso.
+    { name: "mobile", use: { ...devices["Pixel 7"] }, dependencies: ["setup"], testIgnore: /learner-flow/ },
   ],
   webServer: {
     command: `npm run build && npm run start -- --port ${PORT}`,
