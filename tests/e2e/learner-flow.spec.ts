@@ -43,7 +43,7 @@ test("português: onboarding, primeira aula, revisão e painel", async ({ page }
 
   await page.goto("/pt/dashboard");
   await expect(page.getByText("Sequência")).toBeVisible();
-  await expect(page.getByText(/1 dia seguido/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Sequência" })).toContainText(/1\s*dia seguido/);
 });
 
 test("inglês: o painel e a conta aparecem em inglês para o mesmo aluno", async ({ page }) => {
