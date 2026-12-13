@@ -63,3 +63,7 @@ Frase para o aluno: "Pare de montar seu próprio currículo com cinco apps."
 | Abandono por aula | Onde o currículo trava? | Nenhuma aula com abandono 2 vezes acima da média |
 
 As metas são hipóteses para calibrar no beta, não promessas.
+
+## 7. Revisão de 2026-12-13 (proposta)
+
+Proposta de valor: **"Não só estude. Viva o idioma."** (em inglês, quando houver interface em inglês: "Don't just study a language. Live it."). Personalização por objetivo via trilhas no MVP (Viagem, Cultura e amizades, Estudos e exames); Modo Exame JLPT/TOPIK e tutor de IA depois do Alpha. Decisões por proposta, riscos e custos: `docs/STRATEGY_REVISION.md`.

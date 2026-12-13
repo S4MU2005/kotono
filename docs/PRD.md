@@ -95,3 +95,7 @@ Regra: um recurso fora do MVP **não aparece como botão clicável**. Pode apare
 1. O nome **Kotono** é o definitivo? A pasta se chama `arigato`. Verificar o domínio e a marca antes do Beta.
 2. Quem fará a revisão nativa do conteúdo, e com que orçamento?
 3. Qual a idade mínima dos usuários no Beta?
+
+## 9. Escopo revisado (proposta de 2026-12-13, pendente de aprovação)
+
+A revisão estratégica (`docs/STRATEGY_REVISION.md`) propõe ampliar o MVP para o Alpha valer 2 a 4 semanas: áudio pré-gerado, passo Speak (reconhecimento de fala do navegador, sem nota de pronúncia), trilhas por objetivo (Viagem, Cultura e amizades, Estudos e exames), unidade 2 dos dois idiomas, Missões no lugar da avaliação de unidade, exercícios de registro, Error to Mastery completo, tela "O que o Kotono sabe sobre você" e E2E com login. Critérios de aceitação mensuráveis: seção 7 daquele documento. As seções 1 a 8 acima continuam valendo até a aprovação.

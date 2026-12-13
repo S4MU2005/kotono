@@ -76,3 +76,7 @@ Todo exemplo carrega uma etiqueta: [です・ます] / [普通形] / [敬語] ou
 2. Checagem automática: furigana, IDs, áudio, respostas aceitas e nível do vocabulário.
 3. **Revisão por falante nativo** registrada por item antes do Beta.
 4. Métricas de erro e abandono por exercício identificam conteúdo ruim depois do lançamento.
+
+## 10. Ciclo Discover → Master (proposta de 2026-12-13)
+
+O ciclo Discover → Understand → Practice → Speak → Correct → Remember → Master mapeia nos blocos atuais da aula. As lacunas são **Speak** e **Correct** para a fala. Proposta: reconhecimento de fala do navegador comparado com a frase esperada, separando **erro de reconhecimento** ("o reconhecimento entendeu X") de **erro linguístico**, sem nunca afirmar erro de pronúncia sem evidência. "Aula dominada" passa a exigir todas as facetas treinadas como "conhecidas" (revisão espaçada certa). Ver `docs/STRATEGY_REVISION.md` §4.8 e §7.

@@ -79,3 +79,7 @@ Os documentos de `docs/` e o `CLAUDE.md`. **Gate:** sua aprovação do planejame
 | Licença CC BY-SA do KanjiVG | Baixo | Atribuição e dados derivados sob a mesma licença, registrados em `THIRD_PARTY.md` |
 | Projeto Supabase gratuito pausa por inatividade | Baixo | Aceitável no desenvolvimento; usar o Pro no Beta |
 | Privacidade de menores | Médio | Definir a idade mínima antes do Beta |
+
+## Revisão de fases (proposta de 2026-12-13, pendente de aprovação)
+
+Fases 1 a 3 concluídas (fundação, motores e conteúdo da unidade 1, experiência). A revisão estratégica propõe a sequência: 3.5 fundação da revisão (trilhas no modelo de conteúdo, E2E com login) → 4 fala e áudio → 5 conteúdo e missões (unidade 2, trilhas) → 6 Alpha pessoal → 7 tutor de IA e cenas → 8 Modo Exame e Beta → 9 lançamento. Detalhes, gates e riscos: `docs/STRATEGY_REVISION.md`, seção 10.

@@ -158,3 +158,7 @@ Textos de interface em `src/modules/i18n/pt-BR.ts`, com chaves tipadas. As expli
 | Revisão nativa | Professores nativos de japonês e coreano | Maior custo real do conteúdo; orçar antes do Beta |
 
 Nenhum serviço pago é contratado sem sua aprovação.
+
+## 9. Bibliotecas avaliadas na revisão de 2026-12-13
+
+Aceitas quando houver uso real: shadcn/ui (componentes complexos), Lucide (ícones), Motion v15 (arrastar e transições), Vercel AI SDK 7 (fase do tutor), Azure Speech (áudio pré-gerado). Adiadas: 21st.dev (pontual, revisão por componente), Rive (personagens). Descartadas: Magic UI e Aceternity UI (efeitos contrários ao design system). Justificativas: `docs/STRATEGY_REVISION.md` §5.
