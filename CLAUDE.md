@@ -63,6 +63,7 @@ Operações irreversíveis, contratar ou ativar serviços pagos, publicar em pro
 - `npm run test:e2e`: testes ponta a ponta (Playwright; faz o build e sobe `next start` na porta 3100)
 - `npm run build`: build de produção; o `postbuild` falha se houver segredo ou gabarito no bundle do cliente
 - `npm run content:build`: valida o conteúdo (schema, integridade, autocheck do gabarito) e gera `supabase/seed/content.sql`
-- `npm run db:seed`: carrega o conteúdo no Supabase (usa `SUPABASE_SECRET_KEY`)
+- `npm run db:seed`: carrega o conteúdo completo no Supabase (usa `SUPABASE_SECRET_KEY`)
+- `npm run content:lean`: regera `supabase/seed/lean.sql` (cópia enxuta). O teste `lean-sync` falha quando o conteúdo muda e a cópia não foi regerada; depois de regerar, aplique o arquivo no Supabase
 
 @AGENTS.md
