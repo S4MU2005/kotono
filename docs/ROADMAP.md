@@ -83,3 +83,5 @@ Os documentos de `docs/` e o `CLAUDE.md`. **Gate:** sua aprovação do planejame
 ## Revisão de fases (proposta de 2026-12-13, pendente de aprovação)
 
 Fases 1 a 3 concluídas (fundação, motores e conteúdo da unidade 1, experiência). A revisão estratégica propõe a sequência: 3.5 fundação da revisão (trilhas no modelo de conteúdo, E2E com login) → 4 fala e áudio → 5 conteúdo e missões (unidade 2, trilhas) → 6 Alpha pessoal → 7 tutor de IA e cenas → 8 Modo Exame e Beta → 9 lançamento. Detalhes, gates e riscos: `docs/STRATEGY_REVISION.md`, seção 10.
+
+Adendo (2026-12-13, aprovado): o MVP passa a ter **inglês + português** em interface e explicações, com `ui_locale` e `instruction_locale` separados. A fase 3.5 inclui a internacionalização; a fase 5 escreve a unidade 2 em pt-BR e en e traduz a unidade 1. Ver `docs/STRATEGY_REVISION.md` §11.

@@ -1,6 +1,6 @@
 # Revisão estratégica — Kotono (2026-12-13)
 
-Status: **proposta para aprovação**. Nenhum código de produção foi escrito nesta etapa.
+Status: **aprovado em 2026-12-13** (com o adendo da seção 11). Nenhum código de produção foi escrito nesta etapa.
 Base: todos os documentos de `docs/`, o `CLAUDE.md`, o produto como está (fases 1–3) e o briefing "Product Strategy & UX Design Revision".
 
 ## 1. Conclusão
@@ -254,3 +254,34 @@ Depois do MVP: Tutor · Exame · Mundo
 | **9 Lançamento** | Pagamentos, SEO, interface em inglês | — |
 
 Cada fase começa com um plano próprio e termina com a sua aprovação.
+
+## 11. Adendo: mercados e idiomas-base (pesquisa recebida em 2026-12-13)
+
+Fonte: `docs/research/2026-12-mercados-e-idiomas-base.pdf`, gerada com outra ferramenta de IA. Os números que eu já tinha conferido batem: Japan Foundation 2024 (4.000.750 alunos; Coreia 555.396; Brasil 26.708) e TOPIK 2025 (566.665 inscrições). Os demais (King Sejong 239.020, Duolingo 40,43 mi, pesquisa Hallyu 2026) não foram conferidos por mim e ficam como "não verificados".
+
+**Status: aprovado pelo dono do produto em 2026-12-13, junto com a revisão.**
+
+### 11.1 O que muda
+
+| Tema | Antes | Agora |
+| --- | --- | --- |
+| Idiomas do MVP | Só pt-BR; inglês "na expansão" | **pt-BR + inglês**, em interface e explicações. Quatro combinações completas: pt-BR→ja, pt-BR→ko, en→ja, en→ko |
+| Modelo de idioma | Um só `ui_locale` | Três configurações separadas: **`ui_locale`** (menus, botões, e-mails, checkout), **`instruction_locale`** (explicações, feedback, traduções) e **idioma-alvo** (ja/ko). Permite, por exemplo, interface em indonésio com explicações em inglês |
+| Ordem de expansão | Indefinida | Interface: es + id → vi + zh-TW + th → fr/de. Explicações só depois de a interface provar conversão. Cursos cruzados (ko→ja, ja→ko) como **cursos próprios**, não tradução. zh-CN/China continental como projeto separado |
+| Validação | Métricas de retenção | Funil: cadastro → 1ª aula → 2ª sessão → retorno em 7 dias → unidade concluída → checkout → assinatura → retenção paga. Nova língua só quando supera o inglês no funil |
+| Preço | US$ 8–12 com preço regional | Preço por poder de compra e concorrência, testado por mercado (não conversão de câmbio) |
+| Trilhas | Viagem, Cultura e amizades, Estudos e exames | Mantidas. A pesquisa mostra cultura pop como motivo nº 1 (61,3%) e migração para objetivos concretos: "Cultura e amizades" vira a trilha padrão para quem não escolhe objetivo, e o produto oferece trocar de trilha quando o objetivo muda |
+
+### 11.2 Questionamentos e cuidados
+
+- **O conteúdo em inglês dobra o trabalho de explicações.** A interface é barata; o conteúdo pedagógico não. Proposta: escrever cada explicação nova nos dois idiomas desde o início (unidade 2 em diante) e traduzir a unidade 1. Revisar o inglês pedagogicamente; a revisão nativa de japonês e coreano continua obrigatória e vale para as duas versões.
+- **Nada de tradução automática publicada sem revisão.** Isso já estava nas regras e a pesquisa reforça.
+- **Tutor de IA e países suportados.** A pesquisa cita a OpenAI, mas o tutor do Kotono usará o Claude. Os países em que a API do Claude está disponível precisam ser conferidos antes de abrir cada mercado; a China continental fica fora do plano de qualquer forma.
+- **Pagamentos.** A pesquisa indica que a Stripe permite a uma empresa brasileira vender internacionalmente; a conferir na fase de lançamento, junto com a abertura de empresa.
+
+### 11.3 Impacto no plano (substitui a seção 10 onde houver conflito)
+
+- **Fase 3.5** ganha a **internacionalização**: textos da interface extraídos para arquivos de idioma (pt-BR e en); `ui_locale` e `instruction_locale` no perfil (migração); escolha de idiomas no onboarding; conteúdo com fallback (se não houver `en`, mostra `pt-BR` e avisa); o `content:build` informa a cobertura de cada idioma.
+- **Fase 5** escreve a unidade 2 em pt-BR e en e traduz a unidade 1 para o inglês.
+- **Critério novo:** 100% dos textos de interface nos dois idiomas (teste automático falha se faltar chave); 100% das explicações das unidades 1 e 2 em pt-BR e en antes do Beta; lançamento com as quatro combinações completas.
+- **Risco novo:** o volume de conteúdo cresce cerca de 1,6× (as explicações dobram; os exercícios na língua-alvo não). Mitigação: escrever os dois idiomas juntos e usar a cobertura do `content:build` como meta visível.

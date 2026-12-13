@@ -67,3 +67,5 @@ As metas são hipóteses para calibrar no beta, não promessas.
 ## 7. Revisão de 2026-12-13 (proposta)
 
 Proposta de valor: **"Não só estude. Viva o idioma."** (em inglês, quando houver interface em inglês: "Don't just study a language. Live it."). Personalização por objetivo via trilhas no MVP (Viagem, Cultura e amizades, Estudos e exames); Modo Exame JLPT/TOPIK e tutor de IA depois do Alpha. Decisões por proposta, riscos e custos: `docs/STRATEGY_REVISION.md`.
+
+Adendo de mercados (aprovado em 2026-12-13): lançamento em **pt-BR + inglês**; expansão por interface (es, id; depois vi, zh-TW, th) antes de explicações; cursos cruzados ko→ja e ja→ko como cursos próprios; China continental como projeto separado. Pesquisa: `docs/research/2026-12-mercados-e-idiomas-base.pdf`.

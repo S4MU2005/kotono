@@ -85,3 +85,7 @@ As contagens da Japan Foundation incluem só instituições. Autodidatas, que s�
 - IRAL (De Gruyter), motivação e kanji: https://www.degruyterbrill.com/document/doi/10.1515/iral-2022-0210/html
 - Trustpilot, Praktika: https://www.trustpilot.com/review/praktika.ai?page=5
 - Relatório online da fase 1: https://claude.ai/artifact/TA5goMP6FhSogiaHdq1XL3
+
+## Atualização de 2026-12-13
+
+Pesquisa complementar de mercados e idiomas-base em `docs/research/2026-12-mercados-e-idiomas-base.pdf` (resumo e decisões em `docs/STRATEGY_REVISION.md` §11). Ela substitui a seção 5 deste documento quanto à ordem de idiomas: lançar com pt-BR e inglês; coreano como interface vira curso cruzado próprio (ko→ja), mais tarde.
