@@ -8,7 +8,7 @@ Plataforma web para aprender japonês e coreano. A interface começa em portugu�
 - Ensino: `docs/PEDAGOGY.md`, `docs/JAPANESE_CURRICULUM.md`, `docs/KOREAN_CURRICULUM.md`
 - Motor: `docs/LEARNING_ENGINE.md`
 - Técnica: `docs/ARCHITECTURE.md`, `docs/TESTING_STRATEGY.md`
-- Visual: `docs/DESIGN_SYSTEM.md`
+- Visual: `docs/DESIGN_SYSTEM.md` (intenção) e `docs/DESIGN_SYSTEM_RULES.md` (como está implementado; regras para implementar designs do Figma)
 - Plano: `docs/ROADMAP.md`
 
 ## Estado atual
