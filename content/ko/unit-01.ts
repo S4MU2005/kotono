@@ -264,6 +264,21 @@ export const koreanUnit1: Course = {
               payload: { question: "Desculpe!", questionLang: "pt-BR", options: [{ id: "a", text: "죄송합니다" }, { id: "b", text: "감사합니다" }, { id: "c", text: "안녕하세요" }] },
               answerKey: { correct: "a", explanation: L("죄송합니다 = desculpe, formal."), byOption: { b: L("감사합니다 é obrigado.") } },
             },
+            // Variantes por trilha (mesmo alvo, outro contexto). Ver docs/STRATEGY_REVISION.md §4.1.
+            {
+              id: "ko.l1.u1.3.e2.travel", variantOf: "ko.l1.u1.3.e2", track: "travel", type: "multiple_choice", lang: "ko",
+              prompt: L("No metrô lotado de Seul, você pisa no pé de alguém. O que diz?"),
+              targets: [{ itemId: "ko.p.joesong", facet: "usage" }],
+              payload: { question: "Desculpe!", questionLang: "pt-BR", options: [{ id: "a", text: "죄송합니다" }, { id: "b", text: "감사합니다" }, { id: "c", text: "안녕하세요" }] },
+              answerKey: { correct: "a", explanation: L("Com desconhecidos, peça desculpas na forma formal: 죄송합니다."), byOption: { b: L("감사합니다 é obrigado."), c: L("안녕하세요 é olá.") } },
+            },
+            {
+              id: "ko.l1.u1.3.e2.study", variantOf: "ko.l1.u1.3.e2", track: "study", type: "multiple_choice", lang: "ko",
+              prompt: L("Você chega atrasado à aula e a professora para de falar. O que diz?"),
+              targets: [{ itemId: "ko.p.joesong", facet: "usage" }],
+              payload: { question: "Desculpe!", questionLang: "pt-BR", options: [{ id: "a", text: "죄송합니다" }, { id: "b", text: "감사합니다" }, { id: "c", text: "안녕하세요" }] },
+              answerKey: { correct: "a", explanation: L("Com professores, desculpas na forma formal: 죄송합니다."), byOption: { b: L("감사합니다 é obrigado."), c: L("안녕하세요 cumprimenta, mas não pede desculpas pelo atraso.") } },
+            },
             {
               id: "ko.l1.u1.3.e3", type: "audio_to_text", lang: "ko", prompt: L("Ouça e escolha."),
               targets: [{ itemId: "ko.p.gamsa", facet: "listening" }],

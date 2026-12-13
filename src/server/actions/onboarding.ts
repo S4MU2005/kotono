@@ -7,6 +7,7 @@ import { getActionMessages } from "@/server/i18n/messages";
 import { z } from "zod";
 import { onboardingSchema } from "@/modules/onboarding/schema";
 import { gradePlacement, scriptItems, SCRIPT_LESSONS } from "@/modules/onboarding/placement";
+import { trackFromGoal } from "@/modules/content/tracks";
 import { createMemory, reviewMemory } from "@/modules/learning/memory";
 import { catalog } from "@/server/content/catalog";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
@@ -47,6 +48,7 @@ export async function saveOnboarding(raw: unknown, placementRaw: unknown): Promi
     motivations: input.motivations,
     daily_minutes: input.dailyMinutes,
     self_level: input.selfLevel,
+    track: trackFromGoal(input.goal),
   });
   if (learning.error) return { ok: false, error: t.onboarding.errPlan };
 

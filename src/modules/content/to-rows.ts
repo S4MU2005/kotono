@@ -1,4 +1,5 @@
 import type { Course } from "./schema";
+import { exercisePositions } from "./positions";
 
 /** Linhas do banco para um curso (mesmo formato do SQL de seed). */
 export function courseToRows(course: Course) {
@@ -13,7 +14,12 @@ export function courseToRows(course: Course) {
       blocks: { title: l.title, isAssessment: l.isAssessment ?? false, blocks: l.blocks },
     })),
   );
-  const allExercises = course.units.flatMap((u) => u.lessons.flatMap((l) => l.exercises.map((ex, i) => ({ ex, lessonId: l.id, position: i + 1 }))));
+  const allExercises = course.units.flatMap((u) =>
+    u.lessons.flatMap((l) => {
+      const positions = exercisePositions(l.exercises);
+      return l.exercises.map((ex) => ({ ex, lessonId: l.id, position: positions.get(ex.id)! }));
+    }),
+  );
   return {
     curriculumVersion: { id: `${course.language}-${course.version}`, language: course.language, version: course.version },
     level: { id: level.id, language: course.language, position: level.position, title: level.title, can_do: level.canDo },

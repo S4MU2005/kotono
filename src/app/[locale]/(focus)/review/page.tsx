@@ -26,7 +26,7 @@ async function Review({ searchParams }: { searchParams: Promise<Record<string, s
   const mode = params.mode === "practice" ? "practice" : "due";
   // Tamanho da sessão: o que cabe no tempo diário (mínimo 5, máximo 30).
   const limit = Math.min(30, Math.max(5, planDay({ dailyMinutes: profile.dailyMinutes, dueReviews: 1000, weakSpots: [] }).reviews.count));
-  const session = await loadReviewSession(db, profile.language, mode, mode === "practice" ? 8 : limit);
+  const session = await loadReviewSession(db, profile.language, mode, mode === "practice" ? 8 : limit, profile.track);
   return (
     <InstructionProvider locale={await getInstructionLocale()}>
       <ReviewPlayer session={session} />

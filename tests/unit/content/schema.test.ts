@@ -109,3 +109,35 @@ describe("courseSchema", () => {
     expect(validateCourse(c).map((i) => i.code)).toContain("bad_answer_key");
   });
 });
+
+describe("variantes por trilha", () => {
+  function withVariant(patch: Record<string, unknown>) {
+    const c = minimalCourse();
+    const base = c.units[0].lessons[0].exercises[0];
+    c.units[0].lessons[0].exercises.push({ ...base, id: "ja.l1.u1.1.e1.travel", variantOf: base.id, track: "travel", ...patch } as typeof base);
+    return c;
+  }
+
+  it("variante válida: mesmos alvos, não precisa de bloco próprio", () => {
+    expect(validateCourse(withVariant({}))).toEqual([]);
+  });
+  it("variante de exercício inexistente", () => {
+    expect(validateCourse(withVariant({ variantOf: "nao.existe" })).map((i) => i.code)).toContain("bad_variant");
+  });
+  it("variante com alvos diferentes", () => {
+    const c = withVariant({ targets: [{ itemId: "ja.kana.a", facet: "writing" }] });
+    expect(validateCourse(c).map((i) => i.code)).toContain("bad_variant");
+  });
+  it("variante sem trilha ou trilha sem variante", () => {
+    expect(validateCourse(withVariant({ track: undefined })).map((i) => i.code)).toContain("bad_variant");
+    const c = minimalCourse();
+    (c.units[0].lessons[0].exercises[0] as { track?: string }).track = "travel";
+    expect(validateCourse(c).map((i) => i.code)).toContain("bad_variant");
+  });
+  it("duas variantes da mesma trilha para o mesmo exercício", () => {
+    const c = withVariant({});
+    const v = c.units[0].lessons[0].exercises[1];
+    c.units[0].lessons[0].exercises.push({ ...v, id: "ja.l1.u1.1.e1.travel2" });
+    expect(validateCourse(c).map((i) => i.code)).toContain("bad_variant");
+  });
+});

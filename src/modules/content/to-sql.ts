@@ -1,4 +1,5 @@
 import type { Course } from "./schema";
+import { exercisePositions } from "./positions";
 
 const DOLLAR = "$kotono$";
 
@@ -59,12 +60,13 @@ export function courseToSql(course: Course): string {
       out.push(
         `insert into public.lessons (id, unit_id, position, version, can_do, prerequisites, blocks) values (${lit(lesson.id)}, ${lit(unit.id)}, ${lesson.position}, ${course.version}, ${json(lesson.canDo)}, ${textArray(lesson.prerequisites)}, ${json(meta)}) on conflict (id) do update set position = excluded.position, version = excluded.version, can_do = excluded.can_do, prerequisites = excluded.prerequisites, blocks = excluded.blocks;`,
       );
-      lesson.exercises.forEach((ex, i) => {
+      const positions = exercisePositions(lesson.exercises);
+      lesson.exercises.forEach((ex) => {
         exerciseIds.push(ex.id);
         const { answerKey, ...rest } = ex;
         const payload = { lang: rest.lang, prompt: rest.prompt, payload: rest.payload };
         out.push(
-          `insert into public.exercises (id, lesson_id, position, type, payload, targets) values (${lit(ex.id)}, ${lit(lesson.id)}, ${i + 1}, ${lit(ex.type)}, ${json(payload)}, ${json(ex.targets)}) on conflict (id) do update set lesson_id = excluded.lesson_id, position = excluded.position, type = excluded.type, payload = excluded.payload, targets = excluded.targets;`,
+          `insert into public.exercises (id, lesson_id, position, type, payload, targets) values (${lit(ex.id)}, ${lit(lesson.id)}, ${positions.get(ex.id)}, ${lit(ex.type)}, ${json(payload)}, ${json(ex.targets)}) on conflict (id) do update set lesson_id = excluded.lesson_id, position = excluded.position, type = excluded.type, payload = excluded.payload, targets = excluded.targets;`,
         );
         out.push(
           `insert into public.exercise_answer_keys (exercise_id, answer_key) values (${lit(ex.id)}, ${json(answerKey)}) on conflict (exercise_id) do update set answer_key = excluded.answer_key;`,

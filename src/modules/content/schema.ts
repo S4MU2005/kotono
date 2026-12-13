@@ -19,6 +19,10 @@ export const FACETS = [
 ] as const;
 export type Facet = (typeof FACETS)[number];
 
+/** Trilhas por objetivo (docs/STRATEGY_REVISION.md §4.1). */
+export const TRACKS = ["travel", "culture", "study"] as const;
+export type Track = (typeof TRACKS)[number];
+
 export const localizedText = z
   .object({ "pt-BR": z.string().min(1) })
   .catchall(z.string().min(1));
@@ -78,6 +82,9 @@ const base = {
   lang,
   prompt: localizedText,
   targets: z.array(target).min(1),
+  /** Variante de outro exercício da mesma aula para uma trilha: mesmos alvos, contexto diferente. */
+  variantOf: id.optional(),
+  track: z.enum(TRACKS).optional(),
 };
 
 export const exerciseSchema = z.discriminatedUnion("type", [
@@ -304,8 +311,32 @@ export function validateCourse(course: Course): ValidationIssue[] {
           }
         }
       });
+      const variants = new Set<string>();
+      const byId = new Map(lesson.exercises.map((ex) => [ex.id, ex]));
+      const targetKey = (ex: ExerciseDefinition) => ex.targets.map((t) => `${t.itemId}|${t.facet}`).sort().join(",");
+      const seenVariant = new Set<string>();
+      lesson.exercises.forEach((ex, e) => {
+        const epath = `${path}.exercises.${e}`;
+        if (!ex.variantOf) {
+          if (ex.track) issues.push({ code: "bad_variant", path: epath, message: `${ex.id} tem trilha mas não é variante` });
+          return;
+        }
+        variants.add(ex.id);
+        const baseEx = byId.get(ex.variantOf);
+        if (!ex.track) issues.push({ code: "bad_variant", path: epath, message: `variante ${ex.id} sem trilha` });
+        if (!baseEx) {
+          issues.push({ code: "bad_variant", path: epath, message: `variante de exercício inexistente: ${ex.variantOf}` });
+          return;
+        }
+        if (baseEx.variantOf) issues.push({ code: "bad_variant", path: epath, message: `${ex.id} é variante de outra variante` });
+        if (targetKey(baseEx) !== targetKey(ex)) issues.push({ code: "bad_variant", path: epath, message: `${ex.id} treina alvos diferentes de ${baseEx.id}` });
+        const key = `${ex.variantOf}|${ex.track}`;
+        if (seenVariant.has(key)) issues.push({ code: "bad_variant", path: epath, message: `duas variantes ${ex.track} para ${ex.variantOf}` });
+        seenVariant.add(key);
+      });
       for (const exId of exerciseIds) {
-        if (!used.has(exId)) issues.push({ code: "unused_exercise", path, message: `exercício sem bloco: ${exId}` });
+        if (!used.has(exId) && !variants.has(exId)) issues.push({ code: "unused_exercise", path, message: `exercício sem bloco: ${exId}` });
+        if (used.has(exId) && variants.has(exId)) issues.push({ code: "bad_variant", path, message: `variante usada direto num bloco: ${exId}` });
       }
     });
   });

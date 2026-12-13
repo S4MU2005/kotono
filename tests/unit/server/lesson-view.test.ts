@@ -38,3 +38,16 @@ describe("aviso de tradução faltando", () => {
     expect(getLessonView("ja.l1.u1.1", "en")!.usesFallback).toBe(true);
   });
 });
+
+describe("trilha do aluno na aula", () => {
+  it("a trilha viagem mostra a variante de viagem com o próprio id; cultura mostra o exercício base", () => {
+    const travel = getLessonView("ja.l1.u1.3", "pt-BR", "travel")!;
+    expect(travel.exercises["ja.l1.u1.3.e3"].id).toBe("ja.l1.u1.3.e3.travel");
+    const culture = getLessonView("ja.l1.u1.3", "pt-BR", "culture")!;
+    expect(culture.exercises["ja.l1.u1.3.e3"].id).toBe("ja.l1.u1.3.e3");
+  });
+  it("variantes não aparecem como passos extras", () => {
+    const view = getLessonView("ja.l1.u1.3", "pt-BR", "travel")!;
+    expect(Object.keys(view.exercises)).not.toContain("ja.l1.u1.3.e3.travel");
+  });
+});

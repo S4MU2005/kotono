@@ -81,6 +81,13 @@ export const pt = {
     explanationsTitle: "Idioma das explicações",
     explanationsHelp: "Gramática, feedback e traduções. Pode ser diferente do idioma da interface.",
     saved: "Salvo.",
+    trackTitle: "Trilha",
+    trackHelp: "Muda o contexto dos exercícios. A gramática e o vocabulário principal são os mesmos em todas.",
+    tracks: {
+      travel: "Viagem",
+      culture: "Cultura e amizades",
+      study: "Estudos e exames",
+    },
   },
   dashboard: {
     title: "Hoje",

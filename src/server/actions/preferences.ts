@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { z } from "zod";
+import { TRACKS } from "@/modules/content/schema";
 import { ACTIVE_LANGUAGE_COOKIE } from "@/server/learning/dashboard";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
 
@@ -21,5 +22,16 @@ export async function setInstructionLocale(raw: unknown) {
   const db = await createSupabaseServerClient();
   if (!userId || !db) return { ok: false as const };
   const { error } = await db.from("profiles").upsert({ user_id: userId, instruction_locale: parsed.data });
+  return { ok: !error };
+}
+
+/** Trilha do aluno num idioma (viagem, cultura e amizades, estudos e exames). */
+export async function setTrack(raw: unknown) {
+  const parsed = z.object({ language: z.enum(["ja", "ko"]), track: z.enum(TRACKS) }).safeParse(raw);
+  if (!parsed.success) return { ok: false as const };
+  const userId = await getCurrentUserId();
+  const db = await createSupabaseServerClient();
+  if (!userId || !db) return { ok: false as const };
+  const { error } = await db.from("learning_profiles").update({ track: parsed.data.track }).eq("language", parsed.data.language);
   return { ok: !error };
 }

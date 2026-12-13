@@ -6,6 +6,8 @@ import type { LearningItem, Lesson } from "@/modules/content/schema";
 import { dayStreak, startOfLocalDayAfter } from "@/modules/learning/streak";
 import { pickText } from "@/modules/i18n/content";
 import { coverage } from "@/modules/content/coverage";
+import { resolveExerciseId } from "@/modules/content/tracks";
+import type { Track } from "@/modules/content/schema";
 import type { InstructionLocale } from "@/modules/i18n/locales";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -67,7 +69,7 @@ export type LessonView = {
 };
 
 /** Tudo o que o navegador precisa para rodar a aula, sem nenhum gabarito. */
-export function getLessonView(lessonId: string, locale: InstructionLocale = "pt-BR"): LessonView | null {
+export function getLessonView(lessonId: string, locale: InstructionLocale = "pt-BR", track: Track = "culture"): LessonView | null {
   const entry = catalog.lesson(lessonId);
   if (!entry) return null;
   const { lesson, unit, course } = entry;
@@ -95,7 +97,15 @@ export function getLessonView(lessonId: string, locale: InstructionLocale = "pt-
     unitTitle: pickText(unit.title, locale),
     isAssessment: lesson.isAssessment ?? false,
     blocks: lesson.blocks,
-    exercises: Object.fromEntries(lesson.exercises.map((ex) => [ex.id, publicExercise(ex)])),
+    // Chave = id usado nos blocos; valor = a variante da trilha do aluno, se houver (com o próprio id, para gravar a tentativa certa).
+    exercises: Object.fromEntries(
+      lesson.exercises
+        .filter((ex) => !ex.variantOf)
+        .map((ex) => {
+          const shown = resolveExerciseId(lesson, ex.id, track);
+          return [ex.id, publicExercise(lesson.exercises.find((e) => e.id === shown)!)];
+        }),
+    ),
     items,
   };
 }

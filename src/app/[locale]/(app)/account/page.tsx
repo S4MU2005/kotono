@@ -5,6 +5,9 @@ import { Suspense } from "react";
 import { getCurrentUserId } from "@/server/db/supabase-server";
 import { DeleteAccountForm } from "./delete-account-form";
 import { InstructionForm } from "./instruction-form";
+import { TrackForm } from "./track-form";
+import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import { getLearningLanguages } from "@/server/learning/dashboard";
 
 export async function generateMetadata() {
   const t = await getMessages();
@@ -16,8 +19,19 @@ async function Account() {
   const userId = await getCurrentUserId();
   if (!userId) return localeRedirect("/login");
   const instruction = await getInstructionLocale();
+  const db = await createSupabaseServerClient();
+  const learning = db ? await getLearningLanguages(db) : [];
   return (
     <>
+      {learning.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-h2">{t.account.trackTitle}</h2>
+          <p className="text-ink-muted">{t.account.trackHelp}</p>
+          {learning.map((l) => (
+            <TrackForm key={l.language} language={l.language} current={l.track} />
+          ))}
+        </section>
+      ) : null}
       <section className="flex flex-col gap-3">
         <h2 className="text-h2">{t.account.explanationsTitle}</h2>
         <InstructionForm current={instruction} />

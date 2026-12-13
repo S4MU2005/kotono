@@ -278,6 +278,21 @@ export const japaneseUnit1: Course = {
               payload: { question: "8:00", questionLang: "pt-BR", options: [{ id: "a", text: "おはようございます" }, { id: "b", text: "こんばんは" }, { id: "c", text: "すみません" }] },
               answerKey: { correct: "a", explanation: L("おはようございます é o bom dia educado, usado pela manhã."), byOption: { b: L("こんばんは é para a noite."), c: L("すみません pede licença ou desculpas.") } },
             },
+            // Variantes por trilha (mesmo alvo, outro contexto). Ver docs/STRATEGY_REVISION.md §4.1.
+            {
+              id: "ja.l1.u1.3.e3.travel", variantOf: "ja.l1.u1.3.e3", track: "travel", type: "multiple_choice", lang: "ja",
+              prompt: L("8h, você desce para o café da manhã no hotel em Tóquio e o recepcionista olha para você. O que diz?"),
+              targets: [{ itemId: "ja.p.ohayou", facet: "usage" }],
+              payload: { question: "8:00", questionLang: "pt-BR", options: [{ id: "a", text: "おはようございます" }, { id: "b", text: "こんばんは" }, { id: "c", text: "すみません" }] },
+              answerKey: { correct: "a", explanation: L("Com funcionários de hotel e lojas, use o bom dia educado: おはようございます."), byOption: { b: L("こんばんは é para a noite."), c: L("すみません serve para chamar alguém ou pedir desculpas, não para cumprimentar.") } },
+            },
+            {
+              id: "ja.l1.u1.3.e3.study", variantOf: "ja.l1.u1.3.e3", track: "study", type: "multiple_choice", lang: "ja",
+              prompt: L("8h, você entra na sala de aula e encontra o professor. O que diz?"),
+              targets: [{ itemId: "ja.p.ohayou", facet: "usage" }],
+              payload: { question: "8:00", questionLang: "pt-BR", options: [{ id: "a", text: "おはようございます" }, { id: "b", text: "こんばんは" }, { id: "c", text: "すみません" }] },
+              answerKey: { correct: "a", explanation: L("Com professores, use sempre a forma educada completa: おはようございます (não só おはよう)."), byOption: { b: L("こんばんは é para a noite."), c: L("すみません pede licença ou desculpas.") } },
+            },
             {
               id: "ja.l1.u1.3.e4", type: "multiple_choice", lang: "ja", prompt: L("São 20h e você chega a um jantar. O que diz?"),
               targets: [{ itemId: "ja.p.konbanwa", facet: "usage" }],

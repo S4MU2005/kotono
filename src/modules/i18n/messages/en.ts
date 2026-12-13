@@ -79,6 +79,13 @@ export const en: Messages = {
     explanationsTitle: "Explanation language",
     explanationsHelp: "Grammar, feedback and translations. It can differ from the interface language.",
     saved: "Saved.",
+    trackTitle: "Track",
+    trackHelp: "Changes the context of the exercises. The core grammar and vocabulary are the same in every track.",
+    tracks: {
+      travel: "Travel",
+      culture: "Culture and friends",
+      study: "Study and exams",
+    },
   },
   dashboard: {
     title: "Today",
