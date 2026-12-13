@@ -167,6 +167,11 @@ export function LessonPlayer({
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-5 py-8">
         {index === initial ? <VoiceNotice lang={lesson.language} /> : null}
+        {index === initial && lesson.usesFallback ? (
+          <p role="status" className="paper-card rounded-[var(--radius-panel)] border-l-4 border-review p-4 text-small">
+            {t.lesson.fallbackNotice}
+          </p>
+        ) : null}
         {exercise ? (
           <ExerciseRunner key={step.exerciseId} exercise={exercise} streak={streak} showPrompt={false} mode={mode} onDone={onExerciseDone} />
         ) : (

@@ -31,3 +31,10 @@ describe("getLessonView", () => {
     expect(getLessonView("nao.existe")).toBeNull();
   });
 });
+
+describe("aviso de tradução faltando", () => {
+  it("em português nunca avisa; em inglês avisa enquanto o conteúdo não estiver traduzido", () => {
+    expect(getLessonView("ja.l1.u1.1", "pt-BR")!.usesFallback).toBe(false);
+    expect(getLessonView("ja.l1.u1.1", "en")!.usesFallback).toBe(true);
+  });
+});

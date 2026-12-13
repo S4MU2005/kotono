@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import { courses } from "../content/index";
 import { checkCourse } from "../src/modules/content/check";
 import { courseToSql } from "../src/modules/content/to-sql";
+import { coverage } from "../src/modules/content/coverage";
 
 let failed = false;
 const sql: string[] = [];
@@ -15,7 +16,8 @@ for (const course of courses) {
     console.error(`✗ ${course.language} v${course.version}: ${issues.length} problema(s)`);
     for (const i of issues) console.error(`  [${i.code}] ${i.path}: ${i.message}`);
   } else {
-    console.log(`✓ ${course.language} v${course.version}: ${course.items.length} itens, ${lessons.length} aulas, ${exercises} exercícios`);
+    const en = coverage(course, "en");
+    console.log(`✓ ${course.language} v${course.version}: ${course.items.length} itens, ${lessons.length} aulas, ${exercises} exercícios · inglês ${Math.round(en.ratio * 100)}% (${en.translated}/${en.total} textos)`);
     sql.push(courseToSql(course));
   }
 }

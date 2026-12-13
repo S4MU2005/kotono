@@ -5,6 +5,7 @@ import { publicExercise, type PublicExercise } from "@/modules/exercises/public"
 import type { LearningItem, Lesson } from "@/modules/content/schema";
 import { dayStreak, startOfLocalDayAfter } from "@/modules/learning/streak";
 import { pickText } from "@/modules/i18n/content";
+import { coverage } from "@/modules/content/coverage";
 import type { InstructionLocale } from "@/modules/i18n/locales";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -54,6 +55,8 @@ export type LessonView = {
   nextLessonId: string | null;
   /** Itens apresentados na aula, para a tela de fim. */
   learnedItemIds: string[];
+  /** Algum texto da aula ainda não existe no idioma das explicações (mostra o aviso). */
+  usesFallback: boolean;
   title: string;
   canDo: string;
   unitTitle: string;
@@ -86,6 +89,7 @@ export function getLessonView(lessonId: string, locale: InstructionLocale = "pt-
     passport: lessons.map((l) => ({ lessonId: l.id, glyph: lessonGlyph(l, course.language), title: pickText(l.title, locale) })),
     nextLessonId: lessons[index + 1]?.id ?? null,
     learnedItemIds,
+    usesFallback: locale !== "pt-BR" && coverage({ lesson, items: Object.values(items) }, locale).ratio < 1,
     title: pickText(lesson.title, locale),
     canDo: pickText(lesson.canDo, locale),
     unitTitle: pickText(unit.title, locale),
