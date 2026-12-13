@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { AudioButton } from "@/components/learning/audio-button";
 import { CharacterStage } from "@/components/learning/character-stage";
 import { Button } from "@/components/ui/button";
+import { useRomanization } from "@/components/learning/use-romanization";
 import type { LearningItem, LessonBlock } from "@/modules/content/schema";
 
 type Lang = "ja" | "ko";
@@ -24,6 +25,7 @@ export function CharacterIntro({ items, lang }: { items: LearningItem[]; lang: L
 }
 
 export function VocabIntro({ items, lang }: { items: LearningItem[]; lang: Lang }) {
+  const { show } = useRomanization();
   return (
     <ul className="flex flex-col divide-y divide-grid">
       {items.map((item) => (
@@ -31,7 +33,7 @@ export function VocabIntro({ items, lang }: { items: LearningItem[]; lang: Lang 
           <div className="flex flex-col">
             <span lang={lang} className="text-target-lg">{item.text}</span>
             <span className="text-small text-ink-muted">
-              {[item.reading && item.reading !== item.text ? item.reading : null, item.romanization].filter(Boolean).join(" · ")}
+              {[item.reading && item.reading !== item.text ? item.reading : null, show ? item.romanization : null].filter(Boolean).join(" · ")}
               {item.register ? ` · ${REGISTER[item.register]}` : ""}
             </span>
             <span>{item.meaning["pt-BR"]}</span>
@@ -46,7 +48,7 @@ export function VocabIntro({ items, lang }: { items: LearningItem[]; lang: Lang 
 type Line = { speaker: string; text: string; romanization?: string; translation: { "pt-BR": string } };
 
 export function Dialogue({ lines, lang, title }: { lines: Line[]; lang: Lang; title?: string }) {
-  const [showRoman, setShowRoman] = useState(true);
+  const { show: showRoman, setShow: setShowRoman } = useRomanization();
   const [showTranslation, setShowTranslation] = useState(true);
   return (
     <div className="flex flex-col gap-4">
@@ -93,6 +95,7 @@ export function Grammar({ block, lang }: { block: Extract<LessonBlock, { kind: "
 
 /** Shadowing: ouvir, repetir junto e gravar para comparar. A gravação fica só no navegador. */
 export function Shadowing({ lines, lang }: { lines: Line[]; lang: Lang }) {
+  const { show: showRoman } = useRomanization();
   const [recording, setRecording] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +135,7 @@ export function Shadowing({ lines, lang }: { lines: Line[]; lang: Lang }) {
       {lines.map((line, i) => (
         <div key={i} className="flex flex-col gap-1">
           <span lang={lang} className="text-target-lg">{line.text}</span>
-          {line.romanization ? <span className="text-small text-ink-muted">{line.romanization}</span> : null}
+          {showRoman && line.romanization ? <span className="text-small text-ink-muted">{line.romanization}</span> : null}
           <span className="text-ink-muted">{line.translation["pt-BR"]}</span>
           <span className="mt-1"><AudioButton text={line.text} lang={lang} showSlow /></span>
         </div>
