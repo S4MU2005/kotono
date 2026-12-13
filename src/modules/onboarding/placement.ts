@@ -27,7 +27,7 @@ export function scriptItems(course: Course): LearningItem[] {
       .filter((l) => SCRIPT_LESSONS[course.language].includes(l.id))
       .flatMap((l) => l.blocks.flatMap((b) => (b.kind === "character_intro" ? b.itemIds : []))),
   );
-  return course.items.filter((i) => ids.has(i.id) && i.romanization && !i.romanization.includes("("));
+  return course.items.filter((i) => ids.has(i.id) && i.romanization && !/[( ]/.test(i.romanization));
 }
 
 /** Perguntas de reconhecimento: caractere → romanização, com 3 distratores. */

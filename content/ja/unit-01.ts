@@ -69,10 +69,10 @@ const items = [
   word("ja", "ja.w.isu", "いす", "cadeira", { romanization: "isu" }),
   word("ja", "ja.w.kasa", "かさ", "guarda-chuva", { romanization: "kasa" }),
   word("ja", "ja.w.sushi", "すし", "sushi", { romanization: "sushi" }),
-  phrase("ja", "ja.p.ohayou", "おはようございます", "bom dia (educado)", { romanization: "ohayou gozaimasu", register: "polite" }),
+  phrase("ja", "ja.p.ohayou", "おはようございます", "bom dia (educado)", { romanization: "ohayō gozaimasu", register: "polite" }),
   phrase("ja", "ja.p.konnichiwa", "こんにちは", "olá; boa tarde", { romanization: "konnichiwa" }),
   phrase("ja", "ja.p.konbanwa", "こんばんは", "boa noite (ao encontrar)", { romanization: "konbanwa" }),
-  phrase("ja", "ja.p.arigatou", "ありがとうございます", "muito obrigado(a) (educado)", { romanization: "arigatou gozaimasu", register: "polite" }),
+  phrase("ja", "ja.p.arigatou", "ありがとうございます", "muito obrigado(a) (educado)", { romanization: "arigatō gozaimasu", register: "polite" }),
   phrase("ja", "ja.p.sumimasen", "すみません", "com licença; desculpe", { romanization: "sumimasen", register: "polite" }),
   phrase("ja", "ja.p.hajimemashite", "はじめまして", "muito prazer (ao conhecer)", { romanization: "hajimemashite" }),
   phrase("ja", "ja.p.yoroshiku", "よろしくおねがいします", "conto com você; prazer em conhecê-lo(a)", { romanization: "yoroshiku onegaishimasu", register: "polite" }),
@@ -91,7 +91,7 @@ const items = [
   grammar("ja", "ja.g.no", "AのB", "B de A (partícula の)"),
   phrase("ja", "ja.p.hai", "はい", "sim", { romanization: "hai" }),
   phrase("ja", "ja.p.iie", "いいえ", "não", { romanization: "iie" }),
-  phrase("ja", "ja.p.soudesuka", "そうですか", "ah, é? / entendi", { romanization: "sou desu ka" }),
+  phrase("ja", "ja.p.soudesuka", "そうですか", "ah, é? / entendi", { romanization: "sō desu ka" }),
 ];
 
 export const japaneseUnit1: Course = {
@@ -253,8 +253,8 @@ export const japaneseUnit1: Course = {
             {
               kind: "shadowing",
               lines: [
-                { speaker: "", text: "おはようございます。", romanization: "ohayou gozaimasu", translation: L("Bom dia.") },
-                { speaker: "", text: "ありがとうございます。", romanization: "arigatou gozaimasu", translation: L("Muito obrigado(a).") },
+                { speaker: "", text: "おはようございます。", romanization: "ohayō gozaimasu", translation: L("Bom dia.") },
+                { speaker: "", text: "ありがとうございます。", romanization: "arigatō gozaimasu", translation: L("Muito obrigado(a).") },
               ],
             },
             { kind: "summary", recap: L("Bom dia (おはようございます), olá (こんにちは) e boa noite (こんばんは) mudam com a hora. すみません serve para pedir licença e desculpas."), itemIds: ["ja.p.ohayou", "ja.p.konnichiwa", "ja.p.konbanwa", "ja.p.arigatou", "ja.p.sumimasen"] },
@@ -519,7 +519,7 @@ export const japaneseUnit1: Course = {
                 { speaker: "たなか", text: "マリアさんは がくせいですか。", romanization: "maria-san wa gakusei desu ka.", translation: L("Maria, você é estudante?") },
                 { speaker: "マリア", text: "はい、がくせいです。たなかさんは？", romanization: "hai, gakusei desu. tanaka-san wa?", translation: L("Sim, sou estudante. E você, Tanaka?") },
                 { speaker: "たなか", text: "わたしは かいしゃいんです。がくせいじゃないです。", romanization: "watashi wa kaishain desu. gakusei janai desu.", translation: L("Eu sou funcionário de empresa. Não sou estudante.") },
-                { speaker: "マリア", text: "そうですか。", romanization: "sou desu ka.", translation: L("Ah, entendi.") },
+                { speaker: "マリア", text: "そうですか。", romanization: "sō desu ka.", translation: L("Ah, entendi.") },
               ],
             },
             {
