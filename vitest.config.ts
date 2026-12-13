@@ -13,5 +13,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
     testTimeout: 30_000,
+    // O banco em memória (PGlite) + migrações pode levar mais de 10 s com os testes em paralelo.
+    hookTimeout: 60_000,
   },
 });
