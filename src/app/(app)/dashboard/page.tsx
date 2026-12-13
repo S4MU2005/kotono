@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { When } from "@/components/dashboard/when";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
-import { getLearningLanguages, loadDashboard, type DashboardData } from "@/server/learning/dashboard";
+import { getActiveLearning, loadDashboard, type DashboardData } from "@/server/learning/dashboard";
+import { LanguageSwitcher } from "@/components/nav/language-switcher";
 import type { Competence } from "@/modules/learning/mastery";
 
 export const metadata = { title: "Hoje — Kotono" };
@@ -85,12 +86,14 @@ async function Dashboard() {
   const userId = await getCurrentUserId();
   const db = await createSupabaseServerClient();
   if (!userId || !db) redirect("/login");
-  const languages = await getLearningLanguages(db);
-  if (languages.length === 0) redirect("/onboarding");
-  const { language, dailyMinutes } = languages[0];
+  const learning = await getActiveLearning(db);
+  if (!learning) redirect("/onboarding");
+  const { language, dailyMinutes } = learning.active;
   const d = await loadDashboard(db, language, dailyMinutes);
 
   return (
+    <div className="flex flex-col gap-6">
+    <LanguageSwitcher active={language} languages={learning.languages} />
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="flex flex-col gap-6">
         <Plan d={d} />
@@ -167,6 +170,7 @@ async function Dashboard() {
           <p className="text-small text-ink-muted">Domínio = chance de lembrar hoje, medida pelas suas revisões. XP não entra nessa conta.</p>
         </Card>
       </aside>
+    </div>
     </div>
   );
 }

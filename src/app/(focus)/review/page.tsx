@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
-import { getLearningLanguages, loadReviewSession } from "@/server/learning/dashboard";
+import { getActiveLearning, getLearningLanguages, loadReviewSession } from "@/server/learning/dashboard";
 import { planDay } from "@/modules/learning/daily-plan";
 import { ReviewPlayer } from "./review-player";
 
@@ -14,7 +14,8 @@ async function Review({ searchParams }: { searchParams: Promise<Record<string, s
   if (!userId || !db) redirect("/login");
   const languages = await getLearningLanguages(db);
   if (languages.length === 0) redirect("/onboarding");
-  const wanted = params.lang === "ko" || params.lang === "ja" ? params.lang : languages[0].language;
+  const active = (await getActiveLearning(db))?.active.language ?? languages[0].language;
+  const wanted = params.lang === "ko" || params.lang === "ja" ? params.lang : active;
   const profile = languages.find((l) => l.language === wanted) ?? languages[0];
   const mode = params.mode === "practice" ? "practice" : "due";
   // Tamanho da sessão: o que cabe no tempo diário (mínimo 5, máximo 30).

@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
-import { getLearningLanguages, loadVocab } from "@/server/learning/dashboard";
+import { getActiveLearning, loadVocab } from "@/server/learning/dashboard";
+import { LanguageSwitcher } from "@/components/nav/language-switcher";
 import { VocabList } from "./vocab-list";
 
 export const metadata = { title: "Vocabulário — Kotono" };
@@ -10,11 +11,17 @@ async function Vocab() {
   const userId = await getCurrentUserId();
   const db = await createSupabaseServerClient();
   if (!userId || !db) redirect("/login");
-  const languages = await getLearningLanguages(db);
-  if (languages.length === 0) redirect("/onboarding");
-  const language = languages[0].language;
+  const learning = await getActiveLearning(db);
+  if (!learning) redirect("/onboarding");
+  const language = learning.active.language;
+  const switcher = <LanguageSwitcher active={language} languages={learning.languages} />;
   const entries = await loadVocab(db, language);
-  return <VocabList entries={entries} lang={language} />;
+  return (
+    <div className="flex flex-col gap-4">
+      {switcher}
+      <VocabList entries={entries} lang={language} />
+    </div>
+  );
 }
 
 export default function VocabPage() {

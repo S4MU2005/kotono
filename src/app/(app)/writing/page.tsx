@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
-import { getLearningLanguages, loadScript } from "@/server/learning/dashboard";
+import { getActiveLearning, loadScript } from "@/server/learning/dashboard";
+import { LanguageSwitcher } from "@/components/nav/language-switcher";
 import { ScriptTable } from "./script-table";
 
 export const metadata = { title: "Escrita — Kotono" };
@@ -10,12 +11,14 @@ async function Writing() {
   const userId = await getCurrentUserId();
   const db = await createSupabaseServerClient();
   if (!userId || !db) redirect("/login");
-  const languages = await getLearningLanguages(db);
-  if (languages.length === 0) redirect("/onboarding");
-  const language = languages[0].language;
+  const learning = await getActiveLearning(db);
+  if (!learning) redirect("/onboarding");
+  const language = learning.active.language;
+  const switcher = <LanguageSwitcher active={language} languages={learning.languages} />;
   const chars = await loadScript(db, language);
   return (
     <div data-lang-theme={language} className="flex flex-col gap-4">
+      {switcher}
       <p className="text-ink-muted">
         {language === "ja" ? "Hiragana da unidade 1 (com dakuten)." : "Jamo do Hangul: vogais e consoantes."} Toque num caractere para ouvir e ver a dica.
         O ponto verde marca o que você já domina na leitura.

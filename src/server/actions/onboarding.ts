@@ -1,6 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { ACTIVE_LANGUAGE_COOKIE } from "@/server/learning/dashboard";
 import { z } from "zod";
 import { onboardingSchema } from "@/modules/onboarding/schema";
 import { gradePlacement, scriptItems, SCRIPT_LESSONS } from "@/modules/onboarding/placement";
@@ -81,5 +83,7 @@ export async function saveOnboarding(raw: unknown, placementRaw: unknown): Promi
     }
   }
 
+  // O idioma que acabou de começar vira o ativo no painel.
+  (await cookies()).set(ACTIVE_LANGUAGE_COOKIE, input.language, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true });
   redirect("/dashboard");
 }

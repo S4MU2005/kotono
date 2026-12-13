@@ -1,4 +1,5 @@
 import "server-only";
+import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Facet } from "@/modules/content/schema";
 import { planDay, type DayPlan } from "@/modules/learning/daily-plan";
@@ -201,4 +202,18 @@ export async function loadScript(db: SupabaseClient, language: Language): Promis
       mnemonic: i.mnemonic?.["pt-BR"],
       status: facetStatus(reading.get(i.id) ?? null),
     }));
+}
+
+export const ACTIVE_LANGUAGE_COOKIE = "kotono-lang";
+
+/**
+ * Idioma ativo: o escolhido no seletor (cookie), se o aluno estuda esse idioma; senão, o mais recente.
+ * Retorna null quando o aluno ainda não fez o onboarding.
+ */
+export async function getActiveLearning(db: SupabaseClient) {
+  const languages = await getLearningLanguages(db);
+  if (languages.length === 0) return null;
+  const chosen = (await cookies()).get(ACTIVE_LANGUAGE_COOKIE)?.value;
+  const active = languages.find((l) => l.language === chosen) ?? languages[0];
+  return { active, languages: languages.map((l) => l.language) };
 }
