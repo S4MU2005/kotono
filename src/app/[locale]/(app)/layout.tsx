@@ -1,6 +1,5 @@
 import { LocalLink as Link } from "@/components/nav/local-link";
 import { AppNav } from "@/components/nav/app-nav";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { signOut } from "@/server/actions/auth";
 import { getMessages } from "@/server/i18n/messages";
 
@@ -15,9 +14,6 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]">) 
             kotono<span className="text-stamp">.</span>
           </Link>
           <div className="flex items-center gap-4 text-small">
-            <div className="lg:hidden">
-              <ThemeToggle />
-            </div>
             <Link href="/account" className="text-ink-muted hover:text-ink lg:hidden">
               {t.common.account}
             </Link>

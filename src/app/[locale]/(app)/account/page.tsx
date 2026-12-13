@@ -6,6 +6,7 @@ import { getCurrentUserId } from "@/server/db/supabase-server";
 import { DeleteAccountForm } from "./delete-account-form";
 import { InstructionForm } from "./instruction-form";
 import { TrackForm } from "./track-form";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getLearningLanguages } from "@/server/learning/dashboard";
 
@@ -23,6 +24,12 @@ async function Account() {
   const learning = db ? await getLearningLanguages(db) : [];
   return (
     <>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-h2">{t.prefs.theme}</h2>
+        <div className="self-start">
+          <ThemeToggle />
+        </div>
+      </section>
       {learning.length > 0 ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-h2">{t.account.trackTitle}</h2>

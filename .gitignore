@@ -52,3 +52,6 @@ next-env.d.ts
 
 # sessão do usuário de teste dos E2E (nunca versionar)
 /tests/e2e/.auth/
+
+# capturas de tela do tour (npm run tour)
+/screenshots/
