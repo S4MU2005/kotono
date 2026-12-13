@@ -1,11 +1,17 @@
+import { getMessages } from "@/server/i18n/messages";
 import { localeRedirect } from "@/server/i18n/locale";
 import { Suspense } from "react";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
 import { getActiveLearning, getLearningLanguages, loadReviewSession } from "@/server/learning/dashboard";
 import { planDay } from "@/modules/learning/daily-plan";
 import { ReviewPlayer } from "./review-player";
+import { getInstructionLocale } from "@/server/i18n/instruction";
+import { InstructionProvider } from "@/components/i18n/i18n-provider";
 
-export const metadata = { title: "Revisão — Kotono" };
+export async function generateMetadata() {
+  const t = await getMessages();
+  return { title: t.meta.review };
+}
 
 async function Review({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
@@ -21,12 +27,16 @@ async function Review({ searchParams }: { searchParams: Promise<Record<string, s
   // Tamanho da sessão: o que cabe no tempo diário (mínimo 5, máximo 30).
   const limit = Math.min(30, Math.max(5, planDay({ dailyMinutes: profile.dailyMinutes, dueReviews: 1000, weakSpots: [] }).reviews.count));
   const session = await loadReviewSession(db, profile.language, mode, mode === "practice" ? 8 : limit);
-  return <ReviewPlayer session={session} />;
+  return (
+    <InstructionProvider locale={await getInstructionLocale()}>
+      <ReviewPlayer session={session} />
+    </InstructionProvider>
+  );
 }
 
 export default function ReviewPage({ searchParams }: PageProps<"/[locale]/review">) {
   return (
-    <Suspense fallback={<p className="px-6 py-12 text-ink-muted">Montando sua revisão…</p>}>
+    <Suspense fallback={<p className="px-6 py-12 text-ink-muted">…</p>}>
       <Review searchParams={searchParams} />
     </Suspense>
   );

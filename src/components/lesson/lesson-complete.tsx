@@ -1,5 +1,6 @@
 "use client";
 
+import { useContentText, useI18n } from "@/components/i18n/i18n-provider";
 import { LocalLink as Link } from "@/components/nav/local-link";
 import type { CompletionStats } from "@/server/actions/learning";
 import type { LessonView } from "@/server/learning/queries";
@@ -17,6 +18,8 @@ type Props = {
 
 /** Fim de aula: o que você aprendeu, o passaporte da unidade e o que vem a seguir. */
 export function LessonComplete({ lesson, completedLessonIds, correct, answered, bestStreak, minutes, stats, mode }: Props) {
+  const tx = useContentText();
+  const { t, format } = useI18n();
   const done = new Set(completedLessonIds);
   const learned = lesson.learnedItemIds.map((id) => lesson.items[id]).filter(Boolean).slice(0, 12);
   const stamped = lesson.passport.filter((p) => done.has(p.lessonId)).length;
@@ -30,8 +33,8 @@ export function LessonComplete({ lesson, completedLessonIds, correct, answered, 
         </span>
         <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-2 px-5 py-8">
           <p className="text-small font-semibold">kotono.</p>
-          <h1 className="text-h1 font-bold">Aula concluída</h1>
-          <p className="max-w-prose">Agora você consegue: {lesson.canDo}</p>
+          <h1 className="text-h1 font-bold">{t.lesson.completeTitle}</h1>
+          <p className="max-w-prose">{format(t.lesson.youWillBeAble, { canDo: lesson.canDo })}</p>
         </div>
       </header>
 
@@ -39,7 +42,7 @@ export function LessonComplete({ lesson, completedLessonIds, correct, answered, 
         {learned.length > 0 ? (
           <section aria-labelledby="learned" className="flex flex-col gap-3">
             <h2 id="learned" className="text-small text-ink-muted">
-              Você aprendeu
+              {t.lesson.learned}
             </h2>
             <ul className="flex flex-wrap gap-2" lang={lesson.language}>
               {learned.map((item, i) => (
@@ -47,7 +50,7 @@ export function LessonComplete({ lesson, completedLessonIds, correct, answered, 
                   key={item.id}
                   className="paper-card animate-settle rounded-[6px] px-3 py-1.5 text-2xl"
                   style={{ animationDelay: `${i * 70}ms` }}
-                  title={item.meaning["pt-BR"]}
+                  title={tx(item.meaning)}
                 >
                   {item.text}
                 </li>
@@ -58,26 +61,26 @@ export function LessonComplete({ lesson, completedLessonIds, correct, answered, 
 
         <dl className="grid grid-cols-3 gap-3 text-center">
           <div className="paper-card rounded-[8px] px-2 py-3">
-            <dt className="text-small text-ink-muted">acertos</dt>
+            <dt className="text-small text-ink-muted">{t.lesson.correctLabel}</dt>
             <dd className="text-h2 font-bold">
               {correct}/{answered}
             </dd>
           </div>
           <div className="paper-card rounded-[8px] px-2 py-3">
-            <dt className="text-small text-ink-muted">maior sequência</dt>
+            <dt className="text-small text-ink-muted">{t.lesson.bestStreak}</dt>
             <dd className="text-h2 font-bold">{bestStreak}</dd>
           </div>
           <div className="paper-card rounded-[8px] px-2 py-3">
-            <dt className="text-small text-ink-muted">de estudo</dt>
-            <dd className="text-h2 font-bold">{minutes} min</dd>
+            <dt className="text-small text-ink-muted">{t.lesson.studyTime}</dt>
+            <dd className="text-h2 font-bold">{format(t.lesson.minutes, { minutes })}</dd>
           </div>
         </dl>
 
         <section aria-labelledby="passport" className="paper-card flex flex-col gap-3 rounded-[10px] p-4">
           <div className="flex justify-between text-small text-ink-muted">
-            <h2 id="passport">Passaporte · {lesson.unitTitle}</h2>
+            <h2 id="passport">{format(t.dashboard.passport, { unit: lesson.unitTitle })}</h2>
             <span>
-              {stamped} de {lesson.passport.length}
+              {stamped}/{lesson.passport.length}
             </span>
           </div>
           <ol className="grid grid-cols-4 gap-3" lang={lesson.language}>
@@ -95,7 +98,7 @@ export function LessonComplete({ lesson, completedLessonIds, correct, answered, 
                 >
                   <span aria-hidden>{p.glyph}</span>
                   <span className="sr-only">
-                    {p.title}: {has ? "carimbada" : "ainda não"}
+                    {p.title}: {has ? t.lesson.passportStamped : t.lesson.passportNotYet}
                   </span>
                 </li>
               );
@@ -104,18 +107,18 @@ export function LessonComplete({ lesson, completedLessonIds, correct, answered, 
         </section>
 
         <p className="text-small text-ink-muted">
-          {stats.dueByTomorrow > 0 ? `${stats.dueByTomorrow} ${stats.dueByTomorrow === 1 ? "item volta" : "itens voltam"} para revisão até amanhã. ` : ""}
-          Sequência: {stats.dayStreak} {stats.dayStreak === 1 ? "dia" : "dias"}.
+          {stats.dueByTomorrow > 0 ? `${stats.dueByTomorrow === 1 ? t.lesson.reviewTomorrowOne : format(t.lesson.reviewTomorrowMany, { count: stats.dueByTomorrow })} ` : ""}
+          {stats.dayStreak === 1 ? t.lesson.dayStreakOne : format(t.lesson.dayStreakMany, { count: stats.dayStreak })}
         </p>
 
         <div className="flex flex-wrap gap-3">
           {lesson.nextLessonId ? (
             <Link href={`${base}/${lesson.nextLessonId}`} className="min-h-11 rounded-[var(--radius-control)] bg-accent px-6 py-3 font-semibold text-on-accent">
-              Próxima aula
+              {t.lesson.nextLesson}
             </Link>
           ) : null}
           <Link href={mode === "preview" ? "/design" : "/learn"} className="min-h-11 rounded-[var(--radius-control)] border border-grid px-6 py-3 font-semibold">
-            Voltar para a trilha
+            {t.path.backToPath}
           </Link>
         </div>
       </main>

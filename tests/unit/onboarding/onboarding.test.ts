@@ -3,7 +3,7 @@ import { onboardingSchema } from "@/modules/onboarding/schema";
 import { gradePlacement, placementQuestions, scriptItems } from "@/modules/onboarding/placement";
 import { courses } from "../../../content";
 
-const base = { language: "ja", goal: "travel", motivations: ["anime_manga"], dailyMinutes: 15, selfLevel: "zero", timezone: "America/Sao_Paulo" };
+const base = { language: "ja", goal: "travel", motivations: ["anime_manga"], dailyMinutes: 15, selfLevel: "zero", instructionLocale: "pt-BR", timezone: "America/Sao_Paulo" };
 
 describe("onboardingSchema", () => {
   it("aceita dados válidos", () => expect(onboardingSchema.safeParse(base).success).toBe(true));
@@ -12,6 +12,10 @@ describe("onboardingSchema", () => {
   it("idioma é obrigatório", () => expect(onboardingSchema.safeParse({ ...base, language: "zh" }).success).toBe(false));
   it("tempo fora da lista é recusado", () => expect(onboardingSchema.safeParse({ ...base, dailyMinutes: 7 }).success).toBe(false));
   it("fuso inexistente é recusado", () => expect(onboardingSchema.safeParse({ ...base, timezone: "Marte/Olympus" }).success).toBe(false));
+  it("explicações em inglês são aceitas; outro idioma não", () => {
+    expect(onboardingSchema.safeParse({ ...base, instructionLocale: "en" }).success).toBe(true);
+    expect(onboardingSchema.safeParse({ ...base, instructionLocale: "es" }).success).toBe(false);
+  });
 });
 
 describe("nivelamento de escrita", () => {

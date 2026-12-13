@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { actionRedirect } from "@/server/i18n/locale";
 import { ACTIVE_LANGUAGE_COOKIE } from "@/server/learning/dashboard";
+import { getActionMessages } from "@/server/i18n/messages";
 import { z } from "zod";
 import { onboardingSchema } from "@/modules/onboarding/schema";
 import { gradePlacement, scriptItems, SCRIPT_LESSONS } from "@/modules/onboarding/placement";
@@ -28,15 +29,16 @@ const placementInput = z.object({
  * ficam "dominadas" e os caracteres entram no FSRS como já conhecidos (nota good).
  */
 export async function saveOnboarding(raw: unknown, placementRaw: unknown): Promise<Result> {
+  const t = await getActionMessages();
   const parsed = onboardingSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, error: "Confira as respostas e tente de novo." };
+  if (!parsed.success) return { ok: false, error: t.onboarding.errCheck };
   const ctx = await context();
-  if (!ctx) return { ok: false, error: "Sua sessão expirou. Entre de novo." };
+  if (!ctx) return { ok: false, error: t.common.sessionExpired };
   const { userId, db } = ctx;
   const input = parsed.data;
 
-  const profile = await db.from("profiles").upsert({ user_id: userId, timezone: input.timezone });
-  if (profile.error) return { ok: false, error: "Não foi possível salvar seu perfil." };
+  const profile = await db.from("profiles").upsert({ user_id: userId, timezone: input.timezone, instruction_locale: input.instructionLocale });
+  if (profile.error) return { ok: false, error: t.onboarding.errProfile };
 
   const learning = await db.from("learning_profiles").upsert({
     user_id: userId,
@@ -46,14 +48,14 @@ export async function saveOnboarding(raw: unknown, placementRaw: unknown): Promi
     daily_minutes: input.dailyMinutes,
     self_level: input.selfLevel,
   });
-  if (learning.error) return { ok: false, error: "Não foi possível salvar seu plano de estudo." };
+  if (learning.error) return { ok: false, error: t.onboarding.errPlan };
 
   const course = catalog.course(input.language);
-  if (!course) return { ok: false, error: "Curso indisponível." };
+  if (!course) return { ok: false, error: t.onboarding.errCourse };
   const enrollment = await db
     .from("enrollments")
     .upsert({ user_id: userId, language: input.language, curriculum_version: `${course.language}-${course.version}` });
-  if (enrollment.error) return { ok: false, error: "Não foi possível começar o curso. O conteúdo foi carregado no banco?" };
+  if (enrollment.error) return { ok: false, error: t.onboarding.errEnroll };
 
   const placement = placementInput.safeParse(placementRaw);
   if (placement.success && placement.data.language === input.language) {

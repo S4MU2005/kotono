@@ -1,5 +1,6 @@
 import type { ExerciseDefinition, Facet } from "@/modules/content/schema";
 import { evaluateExercise, type Evaluation } from "@/modules/exercises/evaluate";
+import type { InstructionLocale } from "@/modules/i18n/locales";
 import { gradeAttempt, type Grade } from "@/modules/learning/grading";
 import { createMemory, reviewMemory, type MemoryCard, type ReviewLogEntry } from "@/modules/learning/memory";
 
@@ -51,8 +52,9 @@ export async function processAttempt(
   exercise: ExerciseDefinition,
   input: AttemptInput,
   now: Date,
+  locale: InstructionLocale = "pt-BR",
 ): Promise<Evaluation & { grade: Grade | null }> {
-  const evaluation = evaluateExercise(exercise, input.answer);
+  const evaluation = evaluateExercise(exercise, input.answer, locale);
   const attempt = await repo.insertAttempt({
     exerciseId: exercise.id,
     answer: input.answer,

@@ -145,3 +145,23 @@ describe("publicExercise", () => {
     expect("answerKey" in pub).toBe(false);
   });
 });
+
+describe("idioma das explicações", () => {
+  const bilingual: ExerciseDefinition = {
+    ...mc,
+    answerKey: { correct: "a", explanation: { "pt-BR": "すし = sushi.", en: "すし = sushi (the food)." } },
+  };
+  it("em inglês: veredicto e explicação em inglês", () => {
+    const r = evaluateExercise(bilingual, { optionId: "a" }, "en");
+    expect(r.verdict).toBe("Correct!");
+    expect(r.explanation).toBe("すし = sushi (the food).");
+  });
+  it("sem tradução: explicação cai no português, veredicto continua em inglês", () => {
+    const r = evaluateExercise(mc, { optionId: "b" }, "en");
+    expect(r.verdict).toBe("Not yet.");
+    expect(r.explanation).toContain("いす");
+  });
+  it("sem idioma informado: português", () => {
+    expect(evaluateExercise(mc, { optionId: "a" }).verdict).toBe("Correto!");
+  });
+});

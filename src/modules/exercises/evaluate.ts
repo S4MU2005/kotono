@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { ExerciseDefinition, ExerciseType, LocalizedText, TextKey } from "@/modules/content/schema";
 import { matchTextAnswer, similarity } from "./text-match";
+import { pickText } from "@/modules/i18n/content";
+import type { InstructionLocale } from "@/modules/i18n/locales";
 
 export type Evaluation = {
   correct: boolean;
@@ -42,9 +44,15 @@ export function parseAnswer(type: ExerciseType, raw: unknown) {
   return answerSchemas[type].safeParse(raw);
 }
 
-const pt = (l: LocalizedText) => l["pt-BR"];
-const RIGHT = "Correto!";
-const NOT_YET = "Ainda não.";
+const VERDICTS: Record<InstructionLocale, { right: string; notYet: string; unknown: string }> = {
+  "pt-BR": { right: "Correto!", notYet: "Ainda não.", unknown: "Não reconheci essa resposta." },
+  en: { right: "Correct!", notYet: "Not yet.", unknown: "I didn't recognize that answer." },
+};
+
+// Idioma das explicações da avaliação em andamento, definido no início de evaluateExercise.
+// Seguro porque a avaliação é síncrona: nenhuma outra chamada roda no meio dela.
+let current: InstructionLocale = "pt-BR";
+const pt = (l: LocalizedText) => pickText(l, current);
 
 function missTags(ex: ExerciseDefinition) {
   return ex.targets.map((t) => `miss:${t.itemId}:${t.facet}`);
@@ -54,7 +62,7 @@ function result(ex: ExerciseDefinition, correct: boolean, explanation: string, e
   return {
     correct,
     score: correct ? 1 : 0,
-    verdict: correct ? RIGHT : NOT_YET,
+    verdict: correct ? VERDICTS[current].right : VERDICTS[current].notYet,
     explanation,
     errorTags: correct ? [] : missTags(ex),
     ...extra,
@@ -62,7 +70,7 @@ function result(ex: ExerciseDefinition, correct: boolean, explanation: string, e
 }
 
 function evaluateText(ex: ExerciseDefinition, key: TextKey, input: string): Evaluation {
-  const m = matchTextAnswer(ex.lang, input, key);
+  const m = matchTextAnswer(ex.lang, input, key, current);
   const explanation = pt(key.explanation);
   switch (m.kind) {
     case "accepted":
@@ -78,7 +86,7 @@ function evaluateText(ex: ExerciseDefinition, key: TextKey, input: string): Eval
       if (ex.type === "sentence_production" || ex.type === "contextual_translation") {
         return {
           ...result(ex, false, explanation, { correctAnswer: key.model }),
-          verdict: "Não reconheci essa resposta.",
+          verdict: VERDICTS[current].unknown,
           needsSelfCheck: true,
           errorTags: [],
         };
@@ -93,7 +101,8 @@ function evaluateText(ex: ExerciseDefinition, key: TextKey, input: string): Eval
 }
 
 /** Avalia a resposta. Função pura: roda no servidor, onde está o gabarito. */
-export function evaluateExercise(ex: ExerciseDefinition, answer: unknown): Evaluation {
+export function evaluateExercise(ex: ExerciseDefinition, answer: unknown, locale: InstructionLocale = "pt-BR"): Evaluation {
+  current = locale;
   const parsed = parseAnswer(ex.type, answer);
   if (!parsed.success) throw new Error(`Resposta em formato inválido para ${ex.type}`);
   const a = parsed.data as Record<string, unknown>;

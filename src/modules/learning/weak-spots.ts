@@ -1,27 +1,24 @@
 import type { Facet } from "@/modules/content/schema";
+import type { InstructionLocale } from "@/modules/i18n/locales";
 
 /** Nome em português de cada tag de erro conhecida (conteúdo). */
-export const TAG_LABELS: Record<string, string> = {
-  "particle.wa_ha": "Partícula は (lê-se wa, escreve-se は)",
-  "particle.wo": "Partícula を × は",
-  "particle.no_ka": "か para perguntar × の",
-  "particle.no_wa": "の (de) × は (tópico)",
-  "suffix.san_self": "Não usar さん para si mesmo",
-  "suffix.jin_missing": "País + じん para nacionalidade",
-  "negation.janai": "Negativa じゃないです",
-  "copula.ieyo_yeyo": "이에요 × 예요 (com e sem 받침)",
-  "particle.eun_neun": "은 × 는",
-  "particle.i_ga": "이 × 가 antes de 아니에요",
-  "batchim.missing": "받침 (consoante final)",
+export const TAG_LABELS: Record<string, Record<InstructionLocale, string>> = {
+  "particle.wa_ha": { "pt-BR": "Partícula は (lê-se wa, escreve-se は)", en: "Particle は (read wa, written は)" },
+  "particle.wo": { "pt-BR": "Partícula を × は", en: "Particle を vs は" },
+  "particle.no_ka": { "pt-BR": "か para perguntar × の", en: "か for questions vs の" },
+  "particle.no_wa": { "pt-BR": "の (de) × は (tópico)", en: "の (of) vs は (topic)" },
+  "suffix.san_self": { "pt-BR": "Não usar さん para si mesmo", en: "Don't use さん for yourself" },
+  "suffix.jin_missing": { "pt-BR": "País + じん para nacionalidade", en: "Country + じん for nationality" },
+  "negation.janai": { "pt-BR": "Negativa じゃないです", en: "Negative じゃないです" },
+  "copula.ieyo_yeyo": { "pt-BR": "이에요 × 예요 (com e sem 받침)", en: "이에요 vs 예요 (with and without 받침)" },
+  "particle.eun_neun": { "pt-BR": "은 × 는", en: "은 vs 는" },
+  "particle.i_ga": { "pt-BR": "이 × 가 antes de 아니에요", en: "이 vs 가 before 아니에요" },
+  "batchim.missing": { "pt-BR": "받침 (consoante final)", en: "받침 (final consonant)" },
 };
 
-const FACET_LABELS: Record<Facet, string> = {
-  meaning_recognition: "significado",
-  meaning_recall: "como se diz",
-  reading: "leitura",
-  listening: "escuta",
-  writing: "escrita",
-  usage: "uso",
+const FACET_LABELS: Record<InstructionLocale, Record<Facet, string>> = {
+  "pt-BR": { meaning_recognition: "significado", meaning_recall: "como se diz", reading: "leitura", listening: "escuta", writing: "escrita", usage: "uso" },
+  en: { meaning_recognition: "meaning", meaning_recall: "how to say it", reading: "reading", listening: "listening", writing: "writing", usage: "usage" },
 };
 
 export type ErrorEvent = { tag: string; itemId: string | null; createdAt: string };
@@ -36,6 +33,7 @@ export function weakSpots(
   now: Date,
   itemText: (id: string) => string | null,
   limit = 3,
+  locale: InstructionLocale = "pt-BR",
 ): WeakSpot[] {
   const since = now.getTime() - 7 * 86_400_000;
   const recent = events.filter((e) => new Date(e.createdAt).getTime() >= since);
@@ -53,10 +51,10 @@ export function weakSpots(
       const [, itemId, facet] = tag.split(":");
       const text = itemText(itemId);
       if (!text) continue;
-      spots.push({ key: tag, label: `${text} · ${FACET_LABELS[facet as Facet] ?? facet}`, count: g.count, itemIds: [itemId] });
+      spots.push({ key: tag, label: `${text} · ${FACET_LABELS[locale][facet as Facet] ?? facet}`, count: g.count, itemIds: [itemId] });
     } else {
       if (g.count < 2) continue;
-      spots.push({ key: tag, label: TAG_LABELS[tag] ?? tag, count: g.count, itemIds: [...g.itemIds] });
+      spots.push({ key: tag, label: TAG_LABELS[tag]?.[locale] ?? tag, count: g.count, itemIds: [...g.itemIds] });
     }
   }
   return spots.sort((a, b) => b.count - a.count).slice(0, limit);

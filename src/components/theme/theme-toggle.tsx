@@ -1,13 +1,14 @@
 "use client";
 
 import { useId, useSyncExternalStore } from "react";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 type ThemeChoice = "system" | "light" | "dark";
 
-const OPTIONS: { value: ThemeChoice; label: string }[] = [
-  { value: "system", label: "Sistema" },
-  { value: "light", label: "Claro" },
-  { value: "dark", label: "Escuro" },
+const OPTIONS: { value: ThemeChoice; key: "themeSystem" | "themeLight" | "themeDark" }[] = [
+  { value: "system", key: "themeSystem" },
+  { value: "light", key: "themeLight" },
+  { value: "dark", key: "themeDark" },
 ];
 
 const STORAGE_KEY = "kotono-theme";
@@ -38,10 +39,11 @@ function subscribe(listener: () => void) {
 export function ThemeToggle() {
   const choice = useSyncExternalStore<ThemeChoice>(subscribe, readTheme, () => "system");
   const name = useId();
+  const { t } = useI18n();
 
   return (
     <fieldset className="flex items-center gap-1 rounded-[var(--radius-control)] border border-grid p-1">
-      <legend className="sr-only">Tema</legend>
+      <legend className="sr-only">{t.prefs.theme}</legend>
       {OPTIONS.map((option) => (
         <label
           key={option.value}
@@ -55,7 +57,7 @@ export function ThemeToggle() {
             onChange={() => writeTheme(option.value)}
             className="sr-only"
           />
-          {option.label}
+          {t.prefs[option.key]}
         </label>
       ))}
     </fieldset>

@@ -3,16 +3,17 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { deleteAccount, type DeleteAccountState } from "@/server/actions/auth";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 export function DeleteAccountForm() {
+  const { t, format } = useI18n();
   const [state, action, pending] = useActionState<DeleteAccountState, FormData>(deleteAccount, {
     status: "idle",
   });
   return (
     <form action={action} className="flex flex-col gap-3">
       <label htmlFor="confirm">
-        Para apagar sua conta e todo o seu progresso, digite <strong>apagar</strong>. Isso não
-        pode ser desfeito.
+        {format(t.account.deleteConfirmLabel, { word: t.account.deleteWord })}
       </label>
       <input
         id="confirm"
@@ -26,7 +27,7 @@ export function DeleteAccountForm() {
         </p>
       ) : null}
       <Button type="submit" variant="secondary" disabled={pending} className="self-start text-stamp">
-        {pending ? "Apagando…" : "Apagar minha conta"}
+        {pending ? t.account.deleting : t.account.deleteButton}
       </Button>
     </form>
   );

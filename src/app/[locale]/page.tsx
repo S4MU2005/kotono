@@ -1,6 +1,9 @@
+import NextLink from "next/link";
 import { LocalLink as Link } from "@/components/nav/local-link";
+import { getMessages } from "@/server/i18n/messages";
 
-export default function Home() {
+export default async function Home() {
+  const t = await getMessages();
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-10 px-6 py-20">
       <div className="flex items-end gap-4" aria-hidden>
@@ -12,20 +15,22 @@ export default function Home() {
         <h1 className="text-display font-bold">
           Kotono<span className="text-stamp">.</span>
         </h1>
-        <p className="max-w-xl text-lg leading-relaxed">
-          Japonês e coreano do zero à conversa, num caminho só: escrita, vocabulário, gramática e escuta, com revisões no momento certo e explicações
-          em português.
-        </p>
+        <p className="text-h2">{t.home.tagline}</p>
+        <p className="max-w-xl text-lg leading-relaxed">{t.home.pitch}</p>
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <Link href="/login" className="min-h-12 rounded-[var(--radius-control)] bg-ai px-7 py-3 font-semibold text-on-ai">
-          Começar
+          {t.home.start}
         </Link>
         <Link href="/login" className="text-ai underline-offset-4 hover:underline">
-          Já tenho conta
+          {t.home.haveAccount}
         </Link>
+        <span className="ml-auto flex gap-3 text-small" aria-label={t.prefs.uiLanguage}>
+          <NextLink href="/pt" lang="pt-BR" className="text-ink-muted underline-offset-4 hover:underline">Português</NextLink>
+          <NextLink href="/en" lang="en" className="text-ink-muted underline-offset-4 hover:underline">English</NextLink>
+        </span>
       </div>
-      <p className="text-small text-ink-muted">Versão Alpha: unidade 1 de japonês e de coreano. O conteúdo ainda não foi revisado por falantes nativos.</p>
+      <p className="text-small text-ink-muted">{t.home.alpha}</p>
     </main>
   );
 }

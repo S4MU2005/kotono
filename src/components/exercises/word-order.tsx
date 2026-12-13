@@ -1,10 +1,13 @@
 "use client";
 
+import { useContentText, useI18n } from "@/components/i18n/i18n-provider";
 import { useMemo } from "react";
 import { seededShuffle, type ExerciseViewProps } from "./types";
 
 /** Montar a frase tocando nas palavras na ordem certa. */
 export function WordOrderExercise({ exercise, answer, onAnswer, disabled }: ExerciseViewProps<"word_order">) {
+  const { t } = useI18n();
+  const tx = useContentText();
   const bank = useMemo(
     () => seededShuffle(exercise.payload.tokens.map((text, i) => ({ id: i, text })), exercise.id),
     [exercise.id, exercise.payload.tokens],
@@ -25,9 +28,9 @@ export function WordOrderExercise({ exercise, answer, onAnswer, disabled }: Exer
   const sep = exercise.lang === "ja" ? "" : " ";
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-ink-muted">{exercise.payload.translation["pt-BR"]}</p>
-      <div aria-label="Sua frase" className="flex min-h-14 flex-wrap items-center gap-2 border-b-2 border-grid pb-2" lang={exercise.lang}>
-        {chosenIds.length === 0 ? <span className="text-small text-ink-muted" lang="pt-BR">Toque nas palavras abaixo, em ordem.</span> : null}
+      <p className="text-ink-muted">{tx(exercise.payload.translation)}</p>
+      <div aria-label={t.exercise.yourSentence} className="flex min-h-14 flex-wrap items-center gap-2 border-b-2 border-grid pb-2" lang={exercise.lang}>
+        {chosenIds.length === 0 ? <span className="text-small text-ink-muted">{t.exercise.tapWords}</span> : null}
         {chosenIds.map((id, pos) => (
           <button key={`${id}-${pos}`} type="button" disabled={disabled} onClick={() => update(chosenIds.filter((_, p) => p !== pos))}
             className="min-h-11 rounded-[var(--radius-control)] border border-ai bg-sheet px-3 text-target-lg">

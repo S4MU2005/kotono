@@ -3,13 +3,15 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { DAILY_MINUTES, GOALS, LEVELS, MOTIVATIONS } from "@/modules/onboarding/schema";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { INSTRUCTION_LOCALES, type InstructionLocale } from "@/modules/i18n/locales";
 import type { PlacementQuestion } from "@/modules/onboarding/placement";
 import { saveOnboarding } from "@/server/actions/onboarding";
 
 type Lang = "ja" | "ko";
 type Props = { placement: Record<Lang, PlacementQuestion[]> };
 
-const STEPS = ["language", "goal", "motivations", "minutes", "level", "placement"] as const;
+const STEPS = ["language", "explanations", "goal", "motivations", "minutes", "level", "placement"] as const;
 type StepName = (typeof STEPS)[number];
 
 function Choice({ selected, onClick, children, lang }: { selected: boolean; onClick: () => void; children: React.ReactNode; lang?: string }) {
@@ -30,6 +32,8 @@ function Choice({ selected, onClick, children, lang }: { selected: boolean; onCl
 }
 
 export function OnboardingFlow({ placement }: Props) {
+  const { t, format, locale } = useI18n();
+  const [instruction, setInstruction] = useState<InstructionLocale>(locale === "en" ? "en" : "pt-BR");
   const [step, setStep] = useState<StepName>("language");
   const [language, setLanguage] = useState<Lang | null>(null);
   const [goal, setGoal] = useState<string | null>(null);
@@ -56,6 +60,7 @@ export function OnboardingFlow({ placement }: Props) {
           motivations,
           dailyMinutes: minutes,
           selfLevel: level,
+          instructionLocale: instruction,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         },
         withPlacement ? { language, answers } : null,
@@ -79,46 +84,58 @@ export function OnboardingFlow({ placement }: Props) {
         <div className="mx-auto flex w-full max-w-xl flex-col gap-3 px-5 py-6">
           <div className="flex items-center gap-3 text-small">
             <span className="font-semibold">kotono.</span>
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-current/20" role="progressbar" aria-label="Progresso" aria-valuemin={0} aria-valuemax={lastIndex + 1} aria-valuenow={index + 1}>
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-current/20" role="progressbar" aria-label={t.onboarding.progress} aria-valuemin={0} aria-valuemax={lastIndex + 1} aria-valuenow={index + 1}>
               <div className="h-full bg-stamp transition-[width]" style={{ width: `${((index + 1) / (lastIndex + 1)) * 100}%` }} />
             </div>
           </div>
           <h1 className="text-h2 font-bold">
-            {step === "language" && "O que você quer aprender?"}
-            {step === "goal" && "Para que você quer aprender?"}
-            {step === "motivations" && "O que te atrai?"}
-            {step === "minutes" && "Quanto tempo por dia?"}
-            {step === "level" && "Você já estudou antes?"}
-            {step === "placement" && (doingPlacement ? "Como se lê?" : "Quer pular as aulas de alfabeto?")}
+            {step === "language" && t.onboarding.qLanguage}
+            {step === "explanations" && t.onboarding.qExplanations}
+            {step === "goal" && t.onboarding.qGoal}
+            {step === "motivations" && t.onboarding.qMotivations}
+            {step === "minutes" && t.onboarding.qMinutes}
+            {step === "level" && t.onboarding.qLevel}
+            {step === "placement" && (doingPlacement ? t.onboarding.qPlacement : t.onboarding.qPlacementIntro)}
           </h1>
         </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-5 py-8">
         {step === "language" ? (
-          <div role="radiogroup" aria-label="Idioma" className="flex flex-col gap-3">
+          <div role="radiogroup" aria-label={t.nav.language} className="flex flex-col gap-3">
             <Choice selected={language === "ja"} onClick={() => setLanguage("ja")}>
-              <span lang="ja" className="mr-4 text-3xl">日本語</span> Japonês
+              <span lang="ja" className="mr-4 text-3xl">日本語</span> {t.common.languages.ja}
             </Choice>
             <Choice selected={language === "ko"} onClick={() => setLanguage("ko")}>
-              <span lang="ko" className="mr-4 text-3xl">한국어</span> Coreano
+              <span lang="ko" className="mr-4 text-3xl">한국어</span> {t.common.languages.ko}
             </Choice>
-            <p className="text-small text-ink-muted">Você pode começar o outro idioma depois.</p>
+            <p className="text-small text-ink-muted">{t.onboarding.otherLater}</p>
+          </div>
+        ) : null}
+
+        {step === "explanations" ? (
+          <div role="radiogroup" aria-label={t.onboarding.qExplanations} className="flex flex-col gap-3">
+            {INSTRUCTION_LOCALES.map((loc) => (
+              <Choice key={loc} selected={instruction === loc} onClick={() => setInstruction(loc)} lang={loc}>
+                {t.onboarding.instruction[loc]}
+              </Choice>
+            ))}
+            <p className="text-small text-ink-muted">{t.onboarding.explanationsHelp}</p>
           </div>
         ) : null}
 
         {step === "goal" ? (
-          <div role="radiogroup" aria-label="Objetivo" className="flex flex-col gap-3">
+          <div role="radiogroup" aria-label={t.onboarding.qGoal} className="flex flex-col gap-3">
             {GOALS.map((g) => (
               <Choice key={g.id} selected={goal === g.id} onClick={() => setGoal(g.id)}>
-                {g.label}
+                {t.onboarding.goals[g.id as keyof typeof t.onboarding.goals]}
               </Choice>
             ))}
           </div>
         ) : null}
 
         {step === "motivations" ? (
-          <div className="grid grid-cols-2 gap-3" role="group" aria-label="Motivações">
+          <div className="grid grid-cols-2 gap-3" role="group" aria-label={t.onboarding.qMotivations}>
             {MOTIVATIONS.map((m) => {
               const on = motivations.includes(m.id);
               return (
@@ -129,31 +146,31 @@ export function OnboardingFlow({ placement }: Props) {
                   onClick={() => setMotivations((list) => (on ? list.filter((x) => x !== m.id) : [...list, m.id]))}
                   className={`paper-card min-h-14 rounded-[var(--radius-control)] border-2 px-4 py-3 text-left ${on ? "border-accent" : "border-transparent hover:border-grid"}`}
                 >
-                  {m.label}
+                  {t.onboarding.motivations[m.id as keyof typeof t.onboarding.motivations]}
                 </button>
               );
             })}
-            <p className="col-span-2 text-small text-ink-muted">Escolha quantas quiser. Usamos isso para os exemplos e as conversas.</p>
+            <p className="col-span-2 text-small text-ink-muted">{t.onboarding.motivationsHelp}</p>
           </div>
         ) : null}
 
         {step === "minutes" ? (
-          <div role="radiogroup" aria-label="Minutos por dia" className="flex flex-col gap-3">
+          <div role="radiogroup" aria-label={t.onboarding.qMinutes} className="flex flex-col gap-3">
             {DAILY_MINUTES.map((m) => (
               <Choice key={m} selected={minutes === m} onClick={() => setMinutes(m)}>
-                {m} minutos por dia
-                {m === 15 ? <span className="ml-auto text-small text-ink-muted">recomendado</span> : null}
+                {format(t.onboarding.minutesOption, { minutes: m })}
+                {m === 15 ? <span className="ml-auto text-small text-ink-muted">{t.onboarding.recommended}</span> : null}
               </Choice>
             ))}
-            <p className="text-small text-ink-muted">Pouco todo dia rende mais que muito de vez em quando: as revisões cabem nesse tempo.</p>
+            <p className="text-small text-ink-muted">{t.onboarding.minutesHelp}</p>
           </div>
         ) : null}
 
         {step === "level" ? (
-          <div role="radiogroup" aria-label="Nível" className="flex flex-col gap-3">
+          <div role="radiogroup" aria-label={t.onboarding.qLevel} className="flex flex-col gap-3">
             {LEVELS.map((l) => (
               <Choice key={l.id} selected={level === l.id} onClick={() => setLevel(l.id)}>
-                {l.label}
+                {t.onboarding.levels[l.id as keyof typeof t.onboarding.levels]}
               </Choice>
             ))}
           </div>
@@ -161,14 +178,11 @@ export function OnboardingFlow({ placement }: Props) {
 
         {step === "placement" && !doingPlacement ? (
           <div className="flex flex-col gap-4">
-            <p className="max-w-prose">
-              Um teste rápido de 10 caracteres. Acertando 8 ou mais, as aulas de {language === "ja" ? "hiragana" : "Hangul"} da unidade 1 ficam
-              marcadas como dominadas e você vai direto para as frases. É opcional.
-            </p>
+            <p className="max-w-prose">{format(t.onboarding.placementText, { script: t.onboarding.scripts[language ?? "ja"] })}</p>
             <div className="flex flex-wrap gap-3">
-              <Button onClick={() => setDoingPlacement(true)}>Fazer o teste</Button>
+              <Button onClick={() => setDoingPlacement(true)}>{t.onboarding.takeTest}</Button>
               <Button variant="secondary" onClick={() => submit(false)} disabled={pending}>
-                Começar do início
+                {t.onboarding.fromStart}
               </Button>
             </div>
           </div>
@@ -178,9 +192,9 @@ export function OnboardingFlow({ placement }: Props) {
           <ol className="flex flex-col gap-5">
             {questions.map((q, i) => (
               <li key={q.itemId} className="paper-card flex flex-col gap-3 rounded-[var(--radius-panel)] p-4">
-                <span className="text-small text-ink-muted">{i + 1} de {questions.length}</span>
+                <span className="text-small text-ink-muted">{format(t.onboarding.questionOf, { n: i + 1, total: questions.length })}</span>
                 <span lang={language ?? undefined} className="text-5xl">{q.char}</span>
-                <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={`Leitura do caractere ${i + 1}`}>
+                <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={format(t.onboarding.readingOf, { n: i + 1 })}>
                   {q.options.map((o) => (
                     <button
                       key={o}
@@ -208,23 +222,23 @@ export function OnboardingFlow({ placement }: Props) {
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-4">
           {index > 0 && !doingPlacement ? (
             <Button variant="ghost" onClick={() => setStep(STEPS[index - 1])}>
-              Voltar
+              {t.common.back}
             </Button>
           ) : null}
           {step !== "placement" ? (
             <>
               <Button onClick={next} disabled={(step === "language" && !language) || pending} className="min-w-40">
-                {index >= lastIndex ? (pending ? "Salvando…" : "Começar a estudar") : "Continuar"}
+                {index >= lastIndex ? (pending ? t.common.saving : t.onboarding.startStudying) : t.common.continue}
               </Button>
               {step !== "language" ? (
                 <Button variant="ghost" onClick={next} disabled={pending}>
-                  Pular
+                  {t.common.skip}
                 </Button>
               ) : null}
             </>
           ) : doingPlacement ? (
             <Button onClick={() => submit(true)} disabled={!answeredAll || pending} className="min-w-40">
-              {pending ? "Salvando…" : "Ver resultado e começar"}
+              {pending ? t.common.saving : t.onboarding.seeResult}
             </Button>
           ) : null}
         </div>

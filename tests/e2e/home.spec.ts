@@ -20,3 +20,24 @@ test.describe("navegador em inglês", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 });
+
+test.describe("interface em inglês", () => {
+  test.use({ locale: "en-US" });
+  test("login em inglês e protegido redireciona para /en/login", async ({ page }) => {
+    await page.goto("/learn");
+    await expect(page).toHaveURL(/\/en\/login$/);
+    await expect(page.getByRole("heading", { name: "Sign in to Kotono" })).toBeVisible();
+  });
+  test("a página inicial em inglês não mostra textos em português", async ({ page }) => {
+    await page.goto("/en");
+    await expect(page.getByText("Don't just study a language. Live it.")).toBeVisible();
+    const body = await page.locator("body").innerText();
+    expect(body).not.toMatch(/Começar|Já tenho conta|conteúdo ainda/);
+  });
+});
+
+test("o idioma escolhido fica lembrado: /en uma vez, depois / vai para /en", async ({ page }) => {
+  await page.goto("/en");
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/en$/);
+});

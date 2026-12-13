@@ -4,6 +4,8 @@ import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { publicExercise, type PublicExercise } from "@/modules/exercises/public";
 import type { LearningItem, Lesson } from "@/modules/content/schema";
 import { dayStreak, startOfLocalDayAfter } from "@/modules/learning/streak";
+import { pickText } from "@/modules/i18n/content";
+import type { InstructionLocale } from "@/modules/i18n/locales";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const DEFAULT_TIMEZONE = "America/Sao_Paulo";
@@ -62,7 +64,7 @@ export type LessonView = {
 };
 
 /** Tudo o que o navegador precisa para rodar a aula, sem nenhum gabarito. */
-export function getLessonView(lessonId: string): LessonView | null {
+export function getLessonView(lessonId: string, locale: InstructionLocale = "pt-BR"): LessonView | null {
   const entry = catalog.lesson(lessonId);
   if (!entry) return null;
   const { lesson, unit, course } = entry;
@@ -81,12 +83,12 @@ export function getLessonView(lessonId: string): LessonView | null {
   return {
     id: lesson.id,
     language: course.language,
-    passport: lessons.map((l) => ({ lessonId: l.id, glyph: lessonGlyph(l, course.language), title: l.title["pt-BR"] })),
+    passport: lessons.map((l) => ({ lessonId: l.id, glyph: lessonGlyph(l, course.language), title: pickText(l.title, locale) })),
     nextLessonId: lessons[index + 1]?.id ?? null,
     learnedItemIds,
-    title: lesson.title["pt-BR"],
-    canDo: lesson.canDo["pt-BR"],
-    unitTitle: unit.title["pt-BR"],
+    title: pickText(lesson.title, locale),
+    canDo: pickText(lesson.canDo, locale),
+    unitTitle: pickText(unit.title, locale),
     isAssessment: lesson.isAssessment ?? false,
     blocks: lesson.blocks,
     exercises: Object.fromEntries(lesson.exercises.map((ex) => [ex.id, publicExercise(ex)])),

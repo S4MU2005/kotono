@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { bind, unbind } from "wanakana";
 import { HangulKeyboard } from "./hangul-keyboard";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 type Props = {
   lang: "ja" | "ko";
@@ -20,6 +21,7 @@ type Props = {
 export function TargetInput({ lang, value, onChange, onSubmit, disabled, label }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const [showKeyboard, setShowKeyboard] = useState(lang === "ko");
+  const { t } = useI18n();
 
   useEffect(() => {
     const el = ref.current;
@@ -58,11 +60,11 @@ export function TargetInput({ lang, value, onChange, onSubmit, disabled, label }
         className="min-h-12 rounded-[var(--radius-control)] border border-grid bg-sheet px-4 text-target-lg"
       />
       {lang === "ja" ? (
-        <p className="text-small text-ink-muted">Digite em romaji: &quot;wa&quot; vira わ, &quot;ha&quot; vira は, &quot;nn&quot; vira ん.</p>
+        <p className="text-small text-ink-muted">{t.exercise.romajiHelp}</p>
       ) : (
         <>
           <button type="button" onClick={() => setShowKeyboard((s) => !s)} className="self-start text-small text-ai underline-offset-4 hover:underline">
-            {showKeyboard ? "Esconder teclado de Hangul" : "Mostrar teclado de Hangul"}
+            {showKeyboard ? t.exercise.hideKeyboard : t.exercise.showKeyboard}
           </button>
           {showKeyboard ? <HangulKeyboard value={value} onChange={onChange} disabled={disabled} /> : null}
         </>

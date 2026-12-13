@@ -1,5 +1,6 @@
 "use client";
 
+import { useContentText, useI18n } from "@/components/i18n/i18n-provider";
 import { LocalLink as Link } from "@/components/nav/local-link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -19,14 +20,6 @@ type Step = { blockIndex: number; exerciseId?: string };
 const LANGUAGE_LABEL = { ja: "日本語", ko: "한국어" } as const;
 const WATERMARK = { ja: "日", ko: "한" } as const;
 
-const BLOCK_TITLE: Record<string, string> = {
-  character_intro: "Novos caracteres",
-  vocab_intro: "Palavras novas",
-  dialogue: "Diálogo",
-  shadowing: "Repita junto",
-  summary: "Resumo",
-};
-
 export function LessonPlayer({
   lesson,
   startBlock,
@@ -39,6 +32,8 @@ export function LessonPlayer({
   /** "preview": nada é salvo (página de desenvolvimento). */
   mode?: "live" | "preview";
 }) {
+  const tx = useContentText();
+  const { t, format } = useI18n();
   const steps = useMemo<Step[]>(
     () =>
       lesson.blocks.flatMap((block, blockIndex) =>
@@ -122,9 +117,14 @@ export function LessonPlayer({
     );
   }
 
-  const heading =
-    exercise?.prompt["pt-BR"] ??
-    (block.kind === "grammar" || block.kind === "culture" ? block.title["pt-BR"] : block.kind === "dialogue" && block.title ? block.title["pt-BR"] : BLOCK_TITLE[block.kind] ?? lesson.title);
+  const blockTitles: Record<string, string> = t.lesson.blocks;
+  const heading = exercise
+    ? tx(exercise.prompt)
+    : block.kind === "grammar" || block.kind === "culture"
+      ? tx(block.title)
+      : block.kind === "dialogue" && block.title
+        ? tx(block.title)
+        : (blockTitles[block.kind] ?? lesson.title);
 
   return (
     <div data-lang-theme={lesson.language} className="flex min-h-full flex-1 flex-col">
@@ -134,13 +134,13 @@ export function LessonPlayer({
         </span>
         <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-4 px-5 pt-5 pb-7">
           <div className="flex items-center gap-3 text-small">
-            <Link href={mode === "preview" ? "/design" : "/learn"} className="min-h-11 content-center font-semibold underline-offset-4 hover:underline" aria-label="Sair da aula">
-              ✕ <span className="sr-only">Sair</span>
+            <Link href={mode === "preview" ? "/design" : "/learn"} className="min-h-11 content-center font-semibold underline-offset-4 hover:underline" aria-label={t.lesson.exit}>
+              ✕
             </Link>
             <span className="font-semibold">kotono.</span>
             <div
               role="progressbar"
-              aria-label="Progresso da aula"
+              aria-label={t.lesson.progress}
               aria-valuemin={0}
               aria-valuemax={steps.length}
               aria-valuenow={index}
@@ -160,7 +160,7 @@ export function LessonPlayer({
               <span lang={lesson.language}>{LANGUAGE_LABEL[lesson.language]}</span> · {lesson.title}
             </p>
             <h1 className="text-h2 font-bold">{heading}</h1>
-            {index === 0 ? <p className="text-small opacity-90">Ao final você consegue: {lesson.canDo}</p> : null}
+            {index === 0 ? <p className="text-small opacity-90">{format(t.lesson.youWillBeAble, { canDo: lesson.canDo })}</p> : null}
           </div>
         </div>
       </header>
@@ -176,16 +176,16 @@ export function LessonPlayer({
             {block.kind === "dialogue" ? <Dialogue lines={block.lines} lang={lesson.language} /> : null}
             {block.kind === "grammar" ? <Grammar block={block} lang={lesson.language} /> : null}
             {block.kind === "shadowing" ? <Shadowing lines={block.lines} lang={lesson.language} /> : null}
-            {block.kind === "culture" ? <p className="paper-card max-w-prose rounded-[var(--radius-panel)] p-5 leading-relaxed">{block.text["pt-BR"]}</p> : null}
+            {block.kind === "culture" ? <p className="paper-card max-w-prose rounded-[var(--radius-panel)] p-5 leading-relaxed">{tx(block.text)}</p> : null}
             {block.kind === "summary" ? (
               <div className="flex flex-col gap-4">
-                <p className="max-w-prose leading-relaxed">{block.recap["pt-BR"]}</p>
+                <p className="max-w-prose leading-relaxed">{tx(block.recap)}</p>
                 {block.itemIds.length > 0 ? <VocabIntro items={items(block.itemIds)} lang={lesson.language} /> : null}
               </div>
             ) : null}
             <div className="flex flex-col gap-2">
               <Button onClick={next} disabled={pending} className="min-w-40 self-start">
-                {isLast ? (pending ? "Salvando…" : "Concluir aula") : "Continuar"}
+                {isLast ? (pending ? t.common.saving : t.lesson.finish) : t.common.continue}
               </Button>
               {error ? (
                 <p role="alert" className="text-stamp">

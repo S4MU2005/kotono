@@ -33,6 +33,8 @@ export const onboardingSchema = z.object({
   motivations: z.array(z.enum(MOTIVATIONS.map((m) => m.id) as [string, ...string[]])).max(MOTIVATIONS.length),
   dailyMinutes: z.number().int().refine((n) => (DAILY_MINUTES as readonly number[]).includes(n), "Tempo inválido"),
   selfLevel: z.enum(LEVELS.map((l) => l.id) as [string, ...string[]]).nullable(),
+  /** Idioma das explicações (pode ser diferente do da interface). */
+  instructionLocale: z.enum(["pt-BR", "en"]),
   timezone: z
     .string()
     .max(64)

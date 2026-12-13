@@ -1,6 +1,8 @@
 import { disassemble } from "es-hangul";
 import { toHiragana } from "wanakana";
 import type { Language, LocalizedText, TextKey } from "@/modules/content/schema";
+import { pickText } from "@/modules/i18n/content";
+import type { InstructionLocale } from "@/modules/i18n/locales";
 
 const PUNCTUATION = /[。、．，.,!?！？「」『』"'“”‘’…~〜・:;：；()（）]/g;
 
@@ -37,9 +39,14 @@ export type TextMatch =
   | { kind: "known_error"; tag: string; feedback: string }
   | { kind: "unknown" };
 
-const t = (text: LocalizedText) => text["pt-BR"];
 
-export function matchTextAnswer(lang: Language, input: string, key: TextKey): TextMatch {
+const SPACING_NOTE: Record<InstructionLocale, string> = {
+  "pt-BR": "Atenção ao espaçamento: em coreano as palavras se separam assim: {model}",
+  en: "Watch the spacing: in Korean the words are separated like this: {model}",
+};
+
+export function matchTextAnswer(lang: Language, input: string, key: TextKey, locale: InstructionLocale = "pt-BR"): TextMatch {
+  const t = (text: LocalizedText) => pickText(text, locale);
   const normalized = normalizeAnswer(lang, input);
   if (!normalized) return { kind: "unknown" };
 
@@ -48,7 +55,7 @@ export function matchTextAnswer(lang: Language, input: string, key: TextKey): Te
   if (lang === "ko" && key.accepted.some((p) => matches(lang, normalized, p, true))) {
     return {
       kind: "accepted",
-      note: `Atenção ao espaçamento: em coreano as palavras se separam assim: ${key.model.replace(/[.。!?]$/, "")}`,
+      note: SPACING_NOTE[locale].replace("{model}", key.model.replace(/[.。!?]$/, "")),
     };
   }
 

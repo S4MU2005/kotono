@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { setActiveLanguage } from "@/server/actions/preferences";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 const LABEL = { ja: "日本語", ko: "한국어" } as const;
 
@@ -10,9 +11,10 @@ const LABEL = { ja: "日本語", ko: "한국어" } as const;
 export function LanguageSwitcher({ active, languages }: { active: "ja" | "ko"; languages: ("ja" | "ko")[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const { t } = useI18n();
   if (languages.length < 2) return null;
   return (
-    <div role="radiogroup" aria-label="Idioma" className="flex gap-1 rounded-[var(--radius-control)] border border-grid bg-sheet p-1">
+    <div role="radiogroup" aria-label={t.nav.language} className="flex gap-1 rounded-[var(--radius-control)] border border-grid bg-sheet p-1">
       {languages.map((lang) => (
         <button
           key={lang}

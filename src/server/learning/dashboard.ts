@@ -9,6 +9,8 @@ import { buildReviewSession, type DueKey, type ExerciseRef } from "@/modules/lea
 import { weakSpots, type WeakSpot } from "@/modules/learning/weak-spots";
 import { publicExercise, type PublicExercise } from "@/modules/exercises/public";
 import { catalog } from "@/server/content/catalog";
+import { pickText } from "@/modules/i18n/content";
+import type { InstructionLocale } from "@/modules/i18n/locales";
 import { getProgress, getStudyStats, isUnlocked, lessonGlyph, type PassportStamp } from "./queries";
 
 export type Language = "ja" | "ko";
@@ -56,7 +58,7 @@ export type DashboardData = {
   otherLanguage: Language | null;
 };
 
-export async function loadDashboard(db: SupabaseClient, language: Language, dailyMinutes: number, now = new Date()): Promise<DashboardData> {
+export async function loadDashboard(db: SupabaseClient, language: Language, dailyMinutes: number, locale: InstructionLocale = "pt-BR", now = new Date()): Promise<DashboardData> {
   const course = catalog.course(language)!;
   const [progress, rows, stats, errors, attempts, languages] = await Promise.all([
     getProgress(),
@@ -81,6 +83,8 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
     (errors.data ?? []).map((e) => ({ tag: e.tag as string, itemId: e.item_id as string | null, createdAt: e.created_at as string })).filter((e) => !e.itemId || e.itemId.startsWith(`${language}.`)),
     now,
     (id) => catalog.item(id)?.text ?? null,
+    3,
+    locale,
   );
 
   const plan = planDay({
@@ -99,16 +103,16 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
     plan,
     dueNow: due.length,
     nextDueAt: upcoming[0] ?? null,
-    nextLesson: next ? { id: next.lesson.id, title: next.lesson.title["pt-BR"], canDo: next.lesson.canDo["pt-BR"], unitTitle: next.unit.title["pt-BR"] } : null,
+    nextLesson: next ? { id: next.lesson.id, title: pickText(next.lesson.title, locale), canDo: pickText(next.lesson.canDo, locale), unitTitle: pickText(next.unit.title, locale) } : null,
     dayStreak: stats.dayStreak,
     weekMinutes: Math.round((attempts.data ?? []).reduce((s, a) => s + (a.time_ms as number), 0) / 60_000),
     competences,
     weak,
     passport: {
-      unitTitle: unit.title["pt-BR"],
+      unitTitle: pickText(unit.title, locale),
       stamps: unit.lessons.map((l) => {
         const s = progress.get(l.id)?.status;
-        return { lessonId: l.id, glyph: lessonGlyph(l, language), title: l.title["pt-BR"], done: s === "completed" || s === "mastered" };
+        return { lessonId: l.id, glyph: lessonGlyph(l, language), title: pickText(l.title, locale), done: s === "completed" || s === "mastered" };
       }),
     },
     otherLanguage: (["ja", "ko"] as const).find((l) => l !== language && !languages.some((x) => x.language === l)) ?? null,
@@ -160,7 +164,7 @@ export type VocabEntry = {
 };
 
 /** Itens que o aluno já praticou, com status por habilidade e a próxima revisão. */
-export async function loadVocab(db: SupabaseClient, language: Language): Promise<VocabEntry[]> {
+export async function loadVocab(db: SupabaseClient, language: Language, locale: InstructionLocale = "pt-BR"): Promise<VocabEntry[]> {
   const rows = await memoryRows(db, language);
   const byItem = new Map<string, MemoryRow[]>();
   for (const r of rows) byItem.set(r.item_id, [...(byItem.get(r.item_id) ?? []), r]);
@@ -174,7 +178,7 @@ export async function loadVocab(db: SupabaseClient, language: Language): Promise
       text: item.text,
       reading: item.reading,
       romanization: item.romanization,
-      meaning: item.meaning["pt-BR"],
+      meaning: pickText(item.meaning, locale),
       register: item.register,
       kind: item.kind,
       status: facets.every((f) => f.status === "known") ? "known" : "learning",
@@ -188,7 +192,7 @@ export async function loadVocab(db: SupabaseClient, language: Language): Promise
 export type ScriptChar = { itemId: string; text: string; romanization?: string; mnemonic?: string; status: "new" | "learning" | "known" };
 
 /** Caracteres do curso (kana ou jamo) com o status de leitura do aluno. */
-export async function loadScript(db: SupabaseClient, language: Language): Promise<ScriptChar[]> {
+export async function loadScript(db: SupabaseClient, language: Language, locale: InstructionLocale = "pt-BR"): Promise<ScriptChar[]> {
   const course = catalog.course(language);
   if (!course) return [];
   const rows = await memoryRows(db, language);
@@ -199,7 +203,7 @@ export async function loadScript(db: SupabaseClient, language: Language): Promis
       itemId: i.id,
       text: i.text,
       romanization: i.romanization,
-      mnemonic: i.mnemonic?.["pt-BR"],
+      mnemonic: i.mnemonic ? pickText(i.mnemonic, locale) : undefined,
       status: facetStatus(reading.get(i.id) ?? null),
     }));
 }

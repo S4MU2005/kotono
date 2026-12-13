@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/i18n/i18n-provider";
 import { useEffect } from "react";
 import { AudioButton } from "@/components/learning/audio-button";
 import { CharacterStage } from "@/components/learning/character-stage";
@@ -9,6 +10,7 @@ type ChoiceType = "multiple_choice" | "audio_to_text" | "character_recognition";
 
 /** Múltipla escolha, escolha por áudio e reconhecimento de caractere. Teclas 1–9 escolhem. */
 export function ChoiceExercise({ exercise, answer, onAnswer, disabled }: ExerciseViewProps<ChoiceType>) {
+  const { t } = useI18n();
   const options = exercise.payload.options;
   const selected = answer && "optionId" in answer ? answer.optionId : null;
   const optionLang = exercise.type === "multiple_choice" && exercise.payload.questionLang !== "pt-BR" ? undefined : exercise.type === "character_recognition" ? undefined : exercise.lang;
@@ -35,7 +37,7 @@ export function ChoiceExercise({ exercise, answer, onAnswer, disabled }: Exercis
         </p>
       ) : null}
       {exercise.type === "audio_to_text" ? <AudioButton text={exercise.payload.audioText} lang={exercise.lang} showSlow /> : null}
-      <div role="radiogroup" aria-label="Opções" className="grid gap-3 sm:grid-cols-2">
+      <div role="radiogroup" aria-label={t.exercise.options} className="grid gap-3 sm:grid-cols-2">
         {options.map((option, i) => {
           const isSelected = selected === option.id;
           return (

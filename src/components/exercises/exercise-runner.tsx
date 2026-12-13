@@ -1,5 +1,6 @@
 "use client";
 
+import { useContentText, useI18n } from "@/components/i18n/i18n-provider";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Stamp } from "@/components/learning/stamp";
@@ -54,6 +55,8 @@ type Props = {
 };
 
 export function ExerciseRunner({ exercise, onDone, streak = 0, showPrompt = true, mode = "live" }: Props) {
+  const tx = useContentText();
+  const { t, format } = useI18n();
   const [answer, setAnswer] = useState<ExerciseAnswer | null>(null);
   const [attemptNumber, setAttemptNumber] = useState(1);
   const [sure, setSure] = useState(false);
@@ -117,7 +120,7 @@ export function ExerciseRunner({ exercise, onDone, streak = 0, showPrompt = true
         return;
       }
       setSelfChecked(true);
-      setEvaluation((ev) => (ev ? { ...ev, correct: matches, verdict: matches ? "Certo, pela sua avaliação." : "Ainda não." } : ev));
+      setEvaluation((ev) => (ev ? { ...ev, correct: matches, verdict: matches ? t.exercise.selfRight : t.exercise.notYet } : ev));
       play(matches ? "stamp" : "miss");
     });
   };
@@ -127,7 +130,7 @@ export function ExerciseRunner({ exercise, onDone, streak = 0, showPrompt = true
   return (
     <section className="flex flex-col gap-6" aria-labelledby={`prompt-${exercise.id}`}>
       <h2 id={`prompt-${exercise.id}`} className={showPrompt ? "text-h2" : "sr-only"}>
-        {exercise.prompt["pt-BR"]}
+        {tx(exercise.prompt)}
       </h2>
 
       <div className="relative">
@@ -138,15 +141,15 @@ export function ExerciseRunner({ exercise, onDone, streak = 0, showPrompt = true
       {!evaluation ? (
         <div className="flex flex-wrap items-center gap-4">
           <Button onClick={verify} disabled={!canVerify} className="min-w-40">
-            {pending ? "Verificando…" : "Verificar"}
+            {pending ? t.exercise.verifying : t.exercise.verify}
           </Button>
           <label className="flex items-center gap-2 text-small text-ink-muted">
             <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} className="size-4 accent-[var(--ai)]" />
-            Tenho certeza
+            {t.exercise.sure}
           </label>
           {needsAudio && !hasVoice ? (
             <Button variant="ghost" onClick={() => onDone({ correct: false, firstTry: false, skipped: true })}>
-              Pular (sem áudio)
+              {t.exercise.skipNoAudio}
             </Button>
           ) : null}
         </div>
@@ -163,20 +166,20 @@ export function ExerciseRunner({ exercise, onDone, streak = 0, showPrompt = true
           <div className="animate-sheet paper-card flex flex-col gap-3 rounded-[var(--radius-panel)] p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className={`text-lg font-semibold ${tone}`}>
-                {evaluation.correct ? "✓ Muito bem!" : evaluation.verdict}
+                {evaluation.correct ? t.exercise.great : evaluation.verdict}
               </p>
               {shownStreak >= 2 ? (
                 <span className="inline-flex items-center gap-1 text-small font-semibold text-stamp">
                   {Array.from({ length: Math.min(shownStreak, 5) }, (_, i) => (
                     <i key={i} aria-hidden className="inline-block size-3 rounded-full border-2 border-stamp" />
                   ))}
-                  {shownStreak} seguidos
+                  {format(t.exercise.inARow, { count: shownStreak })}
                 </span>
               ) : null}
             </div>
             {evaluation.correctAnswer && (!evaluation.correct || evaluation.note) ? (
               <p>
-                {awaitingSelfCheck ? "Resposta modelo: " : "Resposta: "}
+                {awaitingSelfCheck ? t.exercise.modelAnswer : t.exercise.answer}
                 <span lang={exercise.lang} className="text-target-lg">
                   {evaluation.correctAnswer}
                 </span>
@@ -188,20 +191,20 @@ export function ExerciseRunner({ exercise, onDone, streak = 0, showPrompt = true
             {awaitingSelfCheck ? (
               <div className="flex flex-wrap gap-3">
                 <Button onClick={() => selfCheck(true)} disabled={pending}>
-                  A minha quer dizer o mesmo
+                  {t.exercise.sameMeaning}
                 </Button>
                 <Button variant="secondary" onClick={() => selfCheck(false)} disabled={pending}>
-                  Não, errei
+                  {t.exercise.gotItWrong}
                 </Button>
               </div>
             ) : (
               <div className="flex flex-wrap gap-3">
                 <Button onClick={() => onDone({ correct: evaluation.correct, firstTry: firstTryCorrect })} autoFocus className="min-w-40">
-                  Continuar
+                  {t.common.continue}
                 </Button>
                 {!evaluation.correct ? (
                   <Button variant="ghost" onClick={retry}>
-                    Tentar de novo
+                    {t.exercise.retry}
                   </Button>
                 ) : null}
               </div>

@@ -1,3 +1,4 @@
+import { getMessages } from "@/server/i18n/messages";
 import { localeRedirect } from "@/server/i18n/locale";
 import { Suspense } from "react";
 import { placementQuestions } from "@/modules/onboarding/placement";
@@ -5,7 +6,10 @@ import { catalog } from "@/server/content/catalog";
 import { getCurrentUserId } from "@/server/db/supabase-server";
 import { OnboardingFlow } from "./onboarding-flow";
 
-export const metadata = { title: "Começar — Kotono" };
+export async function generateMetadata() {
+  const t = await getMessages();
+  return { title: t.meta.onboarding };
+}
 
 async function Onboarding() {
   const userId = await getCurrentUserId();
@@ -24,7 +28,7 @@ async function Onboarding() {
 
 export default function OnboardingPage() {
   return (
-    <Suspense fallback={<p className="px-6 py-12 text-ink-muted">Carregando…</p>}>
+    <Suspense fallback={<p className="px-6 py-12 text-ink-muted">…</p>}>
       <Onboarding />
     </Suspense>
   );

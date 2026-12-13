@@ -2,8 +2,10 @@ import { LocalLink as Link } from "@/components/nav/local-link";
 import { AppNav } from "@/components/nav/app-nav";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { signOut } from "@/server/actions/auth";
+import { getMessages } from "@/server/i18n/messages";
 
-export default function AppLayout({ children }: LayoutProps<"/[locale]">) {
+export default async function AppLayout({ children }: LayoutProps<"/[locale]">) {
+  const t = await getMessages();
   return (
     <div className="flex min-h-full flex-1">
       <AppNav />
@@ -17,11 +19,11 @@ export default function AppLayout({ children }: LayoutProps<"/[locale]">) {
               <ThemeToggle />
             </div>
             <Link href="/account" className="text-ink-muted hover:text-ink lg:hidden">
-              Conta
+              {t.common.account}
             </Link>
             <form action={signOut}>
               <button type="submit" className="min-h-11 text-ink-muted hover:text-ink">
-                Sair
+                {t.common.signOut}
               </button>
             </form>
           </div>

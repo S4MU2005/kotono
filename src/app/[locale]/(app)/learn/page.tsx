@@ -1,3 +1,4 @@
+import { getMessages } from "@/server/i18n/messages";
 import { localeRedirect } from "@/server/i18n/locale";
 import { LocalLink as Link } from "@/components/nav/local-link";
 import { Suspense } from "react";
@@ -5,18 +6,23 @@ import { catalog } from "@/server/content/catalog";
 import { getProgress, isUnlocked, type LessonStatus } from "@/server/learning/queries";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
 import { getLearningLanguages } from "@/server/learning/dashboard";
+import { getInstructionLocale } from "@/server/i18n/instruction";
+import { pickText } from "@/modules/i18n/content";
 
-export const metadata = { title: "Trilha — Kotono" };
-
-const STATUS_LABEL: Record<LessonStatus | "locked", string> = {
-  not_started: "Começar",
-  in_progress: "Continuar",
-  completed: "Concluída",
-  mastered: "Dominada",
-  locked: "Bloqueada",
-};
+export async function generateMetadata() {
+  const t = await getMessages();
+  return { title: t.meta.path };
+}
 
 async function Path() {
+  const t = await getMessages();
+  const inst = await getInstructionLocale();
+  const STATUS_LABEL: Record<Exclude<LessonStatus, never>, string> = {
+    not_started: t.path.start,
+    in_progress: t.path.continue,
+    completed: t.path.completed,
+    mastered: t.path.mastered,
+  };
   const userId = await getCurrentUserId();
   const db = await createSupabaseServerClient();
   if (!userId || !db) return localeRedirect("/login");
@@ -36,13 +42,13 @@ async function Path() {
         <section key={course.language} className="flex flex-col gap-6" aria-labelledby={`course-${course.language}`}>
           <div className="flex flex-col gap-1">
             <h2 id={`course-${course.language}`} className="text-h2">
-              {course.language === "ja" ? "Japonês" : "Coreano"} · {course.level.title["pt-BR"]}
+              {t.common.languages[course.language]} · {pickText(course.level.title, inst)}
             </h2>
-            <p className="text-ink-muted">{course.level.canDo["pt-BR"]}</p>
+            <p className="text-ink-muted">{pickText(course.level.canDo, inst)}</p>
           </div>
           {course.units.map((unit) => (
             <div key={unit.id} className="flex flex-col gap-3">
-              <h3 className="font-semibold">{unit.title["pt-BR"]}</h3>
+              <h3 className="font-semibold">{pickText(unit.title, inst)}</h3>
               <ol className="flex flex-col divide-y divide-grid rounded-[var(--radius-panel)] bg-sheet">
                 {unit.lessons.map((lesson) => {
                   const p = progress.get(lesson.id);
@@ -51,11 +57,11 @@ async function Path() {
                   return (
                     <li key={lesson.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                       <div className="flex flex-col">
-                        <span className="font-semibold">{lesson.position <= 7 ? `${unit.position}.${lesson.position} ` : ""}{lesson.title["pt-BR"]}</span>
-                        <span className="text-small text-ink-muted">{lesson.canDo["pt-BR"]}</span>
+                        <span className="font-semibold">{lesson.position <= 7 ? `${unit.position}.${lesson.position} ` : ""}{pickText(lesson.title, inst)}</span>
+                        <span className="text-small text-ink-muted">{pickText(lesson.canDo, inst)}</span>
                       </div>
                       {status === "locked" ? (
-                        <span className="text-small text-ink-muted">Conclua a aula anterior</span>
+                        <span className="text-small text-ink-muted">{t.path.locked}</span>
                       ) : (
                         <Link
                           href={`/learn/${lesson.id}`}
@@ -63,7 +69,7 @@ async function Path() {
                             status === "completed" || status === "mastered" ? "border border-grid text-ink-muted" : "bg-ai text-on-ai"
                           }`}
                         >
-                          {status === "completed" || status === "mastered" ? `${STATUS_LABEL[status]} · Refazer` : STATUS_LABEL[status]}
+                          {status === "completed" || status === "mastered" ? `${STATUS_LABEL[status]} · ${t.path.redo}` : STATUS_LABEL[status]}
                         </Link>
                       )}
                     </li>
@@ -72,18 +78,19 @@ async function Path() {
               </ol>
             </div>
           ))}
-          <p className="text-small text-ink-muted">Próximas unidades em preparação. O conteúdo ainda não foi revisado por falantes nativos.</p>
+          <p className="text-small text-ink-muted">{t.path.upcoming}</p>
         </section>
       ))}
     </div>
   );
 }
 
-export default function LearnPage() {
+export default async function LearnPage() {
+  const t = await getMessages();
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 py-12">
-      <h1 className="text-h1 font-semibold">Trilha</h1>
-      <Suspense fallback={<p className="text-ink-muted">Carregando…</p>}>
+      <h1 className="text-h1 font-semibold">{t.path.title}</h1>
+      <Suspense fallback={<p className="text-ink-muted">{t.common.loading}</p>}>
         <Path />
       </Suspense>
     </main>
