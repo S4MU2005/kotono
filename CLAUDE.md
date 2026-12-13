@@ -13,7 +13,7 @@ Plataforma web para aprender japonês e coreano. A interface começa em portugu�
 
 ## Estado atual
 
-Fases 1 a 3 na branch `fase-1-fundacao`: fundação; motores (correção dos 12 exercícios, FSRS, domínio, plano diário); conteúdo da unidade 1 de japonês e coreano no ritmo "aprender fazendo"; identidade "papel, tinta e carimbo" (ver `docs/DESIGN_SYSTEM.md`); onboarding (`/onboarding`), painel (`/dashboard`), revisões (`/review`), vocabulário (`/vocab`), escrita (`/writing`), trilha e aula. Próxima: fase 4 (Alpha pessoal), ver `docs/ROADMAP.md`.
+Fases 1 a 3 na branch `fase-1-fundacao` (também no GitHub privado `S4MU2005/kotono`, branch padrão): fundação; motores (correção dos 12 exercícios, FSRS, domínio, plano diário); conteúdo da unidade 1 de japonês e coreano no ritmo "aprender fazendo"; identidade "papel, tinta e carimbo" (ver `docs/DESIGN_SYSTEM.md`); onboarding (`/onboarding`), painel (`/dashboard`), revisões (`/review`), vocabulário (`/vocab`), escrita (`/writing`), trilha e aula. Próxima: fase 4 (Alpha pessoal), ver `docs/ROADMAP.md`.
 
 Supabase: o código lê `.env.local` (modelo em `.env.example`). As migrações estão aplicadas no projeto `kotono`. O conteúdo vive em `/content` (fonte da verdade, lido pelo servidor) e é copiado para o banco, necessário para gravar tentativas. Hoje o banco tem a cópia enxuta (só ids e tipos, gerada por `npm run content:lean` e aplicada pelo conector do Supabase em 2026-12-12). Ao mudar ids de conteúdo, reaplique a cópia (enxuta pelo conector, ou completa com `npm run db:seed`, que precisa de `SUPABASE_SECRET_KEY`). Os testes de RLS rodam localmente com PGlite, sem Docker.
 
