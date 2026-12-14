@@ -164,6 +164,21 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     ...base,
+    /**
+     * "Qual forma usar?": a mesma frase em 2 ou 3 registros. Quem fala, com quem e onde decide a
+     * forma; as opções não trazem o rótulo do registro (seria entregar a resposta).
+     */
+    type: z.literal("register_choice"),
+    payload: z.object({
+      speaker: localizedText,
+      listener: localizedText,
+      situation: localizedText,
+      options: z.array(option).min(2).max(3),
+    }),
+    answerKey: choiceKey,
+  }),
+  z.object({
+    ...base,
     type: z.literal("roleplay"),
     payload: z.object({
       scenario: localizedText,
@@ -187,7 +202,14 @@ export const exerciseSchema = z.discriminatedUnion("type", [
 export type ExerciseDefinition = z.input<typeof exerciseSchema>;
 export type ExerciseType = ExerciseDefinition["type"];
 
-const line = z.object({ speaker: z.string(), text: z.string().min(1), romanization: z.string().optional(), translation: localizedText });
+const line = z.object({
+  speaker: z.string(),
+  text: z.string().min(1),
+  romanization: z.string().optional(),
+  translation: localizedText,
+  /** Outras grafias que o reconhecimento de fala pode devolver para a mesma frase (ex.: com kanji). */
+  speechAccept: z.array(z.string().min(1)).optional(),
+});
 
 export const blockSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("character_intro"), itemIds: z.array(id).min(1) }),
@@ -348,7 +370,8 @@ function answerKeyProblems(ex: ExerciseDefinition): string[] {
   switch (ex.type) {
     case "multiple_choice":
     case "audio_to_text":
-    case "character_recognition": {
+    case "character_recognition":
+    case "register_choice": {
       const ids = ex.payload.options.map((o) => o.id);
       if (!ids.includes(ex.answerKey.correct)) problems.push(`opção correta inexistente: ${ex.answerKey.correct}`);
       for (const key of Object.keys(ex.answerKey.byOption ?? {})) {

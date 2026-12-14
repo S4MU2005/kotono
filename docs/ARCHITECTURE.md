@@ -13,7 +13,8 @@
 | Japonês | `wanakana` (MIT) | Entrada romaji → kana e detecção de script |
 | Coreano | `es-hangul` (MIT) | Montar e desmontar sílabas e jamo, para correção parcial |
 | Ordem dos traços | KanjiVG (CC BY-SA 3.0) para kana e kanji; SVGs próprios para os 40 jamo do Hangul | Dados abertos. A licença exige atribuição e compartilhamento igual **dos dados derivados**; isso fica registrado em `THIRD_PARTY.md` |
-| Áudio (MVP) | Web Speech API do navegador, atrás de uma interface `TTSProvider` | Custo zero. A qualidade varia por aparelho, e a interface deixa isso claro. Depois: áudio pré-gerado ou gravado por nativos, servido de storage |
+| Áudio (MVP) | Pré-gerado com a voz neural do Azure (nível gratuito F0) em `public/audio`; a voz do navegador cobre o idioma que ainda não foi gerado | Mesma voz em qualquer navegador (o Opera não tem voz japonesa). O script roda na máquina do dono; a chave não vai para a Vercel nem para o navegador. Detalhes na seção 5 |
+| Fala (MVP) | Reconhecimento do navegador (`SpeechRecognition`, Chrome e Edge), com consentimento | Confere se a frase foi entendida, sem nota de pronúncia. Nada vai para o servidor do Kotono; fora do Chrome e do Edge, o passo vira gravar e comparar |
 | Testes | Vitest 5, Playwright 1.66, Testing Library | Unitários (domínio), integração (RLS) e E2E (fluxos) |
 | Hospedagem | Vercel (Hobby no desenvolvimento; Pro no uso comercial) | Integração nativa com o Next.js |
 
@@ -129,7 +130,16 @@ interface LLMProvider { chat(messages, opts): AsyncIterable<Chunk> }
 interface PronunciationProvider { assess(audio, reference): Promise<Assessment | 'unavailable'> }
 ```
 
-No MVP só existe `BrowserTTSProvider`. Os outros retornam `unavailable`, e a interface não mostra esses recursos. Os provedores de IA rodam só no servidor; as chaves ficam em variáveis de ambiente sem o prefixo `NEXT_PUBLIC_`.
+No MVP:
+- **Áudio:**
+  - `npm run audio:generate` coleta todos os textos com som do conteúdo (`src/modules/audio/collect.ts`), chama a API REST do Azure com `fetch` (sem SDK) e grava MP3 em `public/audio/{ja|ko}/`.
+  - Os textos visíveis na tela usam um hash do texto (`t-….mp3`). Os áudios-pergunta (escolha por áudio e ditado) usam o id do exercício (`x-<id>.mp3`): quando o idioma está completo, o navegador recebe só o endereço, e o texto falado (a resposta) fica no servidor.
+  - `content/audio-manifest.json` guarda a impressão de (voz + texto) de cada arquivo e os caracteres gastos por mês. O script regera só o que mudou e para antes de 400 mil caracteres por mês.
+  - `src/modules/audio/ready.ts`, gerado pelo script, diz quais idiomas estão completos.
+  - O `content:build` informa a cobertura e falha se `ready.ts` estiver desatualizado. Com `AUDIO_STRICT=1`, também falha quando falta qualquer arquivo.
+- **Fala:** `useRecognition` (navegador) + `compareSpeech` (`src/modules/speech/compare.ts`, puro), que compara a transcrição com a frase usando a mesma normalização das respostas digitadas.
+
+O tutor de IA e a avaliação de pronúncia não existem no MVP, e a interface não mostra esses recursos. Os provedores de IA rodam só no servidor; as chaves ficam em variáveis de ambiente sem o prefixo `NEXT_PUBLIC_`.
 
 ## 6. Segurança e privacidade
 
@@ -150,7 +160,7 @@ Textos de interface em `src/modules/i18n/pt-BR.ts`, com chaves tipadas. As expli
 
 | Fase | Item | Custo |
 | --- | --- | --- |
-| Desenvolvimento e Alpha | Supabase Free (o projeto pausa após 1 semana sem atividade), Vercel Hobby (uso pessoal, não comercial), Web Speech API | **US$ 0/mês** |
+| Desenvolvimento e Alpha | Supabase Free (o projeto pausa após 1 semana sem atividade), Vercel Hobby (uso pessoal, não comercial), Azure Speech F0 (500 mil caracteres por mês grátis; a unidade 1 inteira usa cerca de 1 mil), Web Speech API | **US$ 0/mês** |
 | Beta fechado | Igual, mais um domínio | cerca de US$ 15/ano |
 | Lançamento comercial | Vercel Pro (US$ 20/mês por usuário), Supabase Pro (a partir de US$ 25/mês) | cerca de US$ 45/mês + uso |
 | Com professor de IA | API de LLM paga por uso | A medir no Alpha da fase 8; definir uma cota por usuário antes de cobrar |

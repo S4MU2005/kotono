@@ -1,16 +1,17 @@
 "use client";
 
-import { useI18n } from "@/components/i18n/i18n-provider";
+import { useContentText, useI18n } from "@/components/i18n/i18n-provider";
 import { useEffect } from "react";
 import { AudioButton } from "@/components/learning/audio-button";
 import { CharacterStage } from "@/components/learning/character-stage";
 import type { ExerciseViewProps } from "./types";
 
-type ChoiceType = "multiple_choice" | "audio_to_text" | "character_recognition";
+type ChoiceType = "multiple_choice" | "audio_to_text" | "character_recognition" | "register_choice";
 
-/** Múltipla escolha, escolha por áudio e reconhecimento de caractere. Teclas 1–9 escolhem. */
+/** Múltipla escolha, escolha por áudio, reconhecimento de caractere e registro. Teclas 1–9 escolhem. */
 export function ChoiceExercise({ exercise, answer, onAnswer, disabled }: ExerciseViewProps<ChoiceType>) {
   const { t } = useI18n();
+  const tx = useContentText();
   const options = exercise.payload.options;
   const selected = answer && "optionId" in answer ? answer.optionId : null;
   const optionLang = exercise.type === "multiple_choice" && exercise.payload.questionLang !== "pt-BR" ? undefined : exercise.type === "character_recognition" ? undefined : exercise.lang;
@@ -31,12 +32,22 @@ export function ChoiceExercise({ exercise, answer, onAnswer, disabled }: Exercis
       {exercise.type === "character_recognition" ? (
         <CharacterStage text={exercise.payload.char} lang={exercise.lang} />
       ) : null}
+      {exercise.type === "register_choice" ? (
+        <dl className="paper-card grid gap-x-4 gap-y-1 rounded-[var(--radius-panel)] border-l-4 border-review p-4 sm:grid-cols-[auto_1fr]">
+          <dt className="text-small text-ink-muted">{t.exercise.register.speaker}</dt>
+          <dd>{tx(exercise.payload.speaker)}</dd>
+          <dt className="text-small text-ink-muted">{t.exercise.register.listener}</dt>
+          <dd>{tx(exercise.payload.listener)}</dd>
+          <dt className="text-small text-ink-muted">{t.exercise.register.situation}</dt>
+          <dd>{tx(exercise.payload.situation)}</dd>
+        </dl>
+      ) : null}
       {exercise.type === "multiple_choice" ? (
         <p className="text-target-lg" lang={exercise.payload.questionLang === "pt-BR" ? "pt-BR" : exercise.lang}>
           {exercise.payload.question}
         </p>
       ) : null}
-      {exercise.type === "audio_to_text" ? <AudioButton text={exercise.payload.audioText} lang={exercise.lang} showSlow /> : null}
+      {exercise.type === "audio_to_text" ? <AudioButton text={exercise.payload.audioText} src={exercise.payload.audioSrc} lang={exercise.lang} showSlow /> : null}
       <div role="radiogroup" aria-label={t.exercise.options} className="grid gap-3 sm:grid-cols-2">
         {options.map((option, i) => {
           const isSelected = selected === option.id;

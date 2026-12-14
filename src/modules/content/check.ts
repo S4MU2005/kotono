@@ -19,6 +19,7 @@ export function selfCheckExercise(ex: ExerciseDefinition): string[] {
     case "multiple_choice":
     case "audio_to_text":
     case "character_recognition":
+    case "register_choice":
       expectCorrect({ optionId: ex.answerKey.correct }, "a opção correta");
       break;
     case "word_order":

@@ -19,6 +19,7 @@ export const EXPECTED_MS: Record<ExerciseType, number> = {
   match_pairs: 20_000,
   error_identification: 12_000,
   roleplay: 25_000,
+  register_choice: 12_000,
 };
 
 export type AttemptForGrading = {

@@ -7,8 +7,10 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 // Segredos e gabaritos de exercícios: nenhum dos dois pode chegar ao navegador.
 const patterns = [/sb_secret_/, /service_role/, /\bsk-[A-Za-z0-9]{16,}/, /answerKey/, /knownErrors/];
-const secret = process.env.SUPABASE_SECRET_KEY;
-const literal = secret && secret.length > 8 ? secret : null;
+// Valores literais das chaves do .env.local (as que existirem nesta máquina).
+const literals = ["SUPABASE_SECRET_KEY", "AZURE_SPEECH_KEY"]
+  .map((name) => [name, process.env[name]])
+  .filter(([, value]) => value && value.length > 8);
 
 function* walk(dir) {
   for (const entry of readdirSync(dir)) {
@@ -26,7 +28,9 @@ if (!existsSync(STATIC_DIR)) {
 const leaks = [];
 for (const file of walk(STATIC_DIR)) {
   const content = readFileSync(file, "utf8");
-  if (literal && content.includes(literal)) leaks.push(`${path.relative(process.cwd(), file)} (SUPABASE_SECRET_KEY)`);
+  for (const [name, value] of literals) {
+    if (content.includes(value)) leaks.push(`${path.relative(process.cwd(), file)} (${name})`);
+  }
   for (const pattern of patterns) {
     if (pattern.test(content)) leaks.push(`${path.relative(process.cwd(), file)} (${pattern.source.slice(0, 20)})`);
   }

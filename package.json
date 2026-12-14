@@ -14,7 +14,8 @@
     "postbuild": "node scripts/check-client-secrets.mjs",
     "content:build": "tsx --tsconfig tsconfig.json scripts/content-build.ts",
     "db:seed": "tsx --tsconfig tsconfig.json scripts/db-seed.mts",
-    "content:lean": "tsx --tsconfig tsconfig.json scripts/content-lean.ts"
+    "content:lean": "tsx --tsconfig tsconfig.json scripts/content-lean.ts",
+    "audio:generate": "tsx --tsconfig tsconfig.json scripts/audio-generate.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

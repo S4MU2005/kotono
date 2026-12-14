@@ -6,6 +6,8 @@ import { AudioButton } from "@/components/learning/audio-button";
 import { CharacterStage } from "@/components/learning/character-stage";
 import { Button } from "@/components/ui/button";
 import { useRomanization } from "@/components/learning/use-romanization";
+import { SpeakLine } from "@/components/learning/speak-line";
+import { useRecognition } from "@/components/learning/use-recognition";
 import type { LearningItem, LessonBlock } from "@/modules/content/schema";
 
 type Lang = "ja" | "ko";
@@ -48,7 +50,7 @@ export function VocabIntro({ items, lang }: { items: LearningItem[]; lang: Lang 
   );
 }
 
-type Line = { speaker: string; text: string; romanization?: string; translation: { "pt-BR": string } };
+type Line = { speaker: string; text: string; romanization?: string; translation: { "pt-BR": string }; speechAccept?: string[] };
 
 export function Dialogue({ lines, lang, title }: { lines: Line[]; lang: Lang; title?: string }) {
   const { t } = useI18n();
@@ -100,7 +102,10 @@ export function Grammar({ block, lang }: { block: Extract<LessonBlock, { kind: "
   );
 }
 
-/** Shadowing: ouvir, repetir junto e gravar para comparar. A gravação fica só no navegador. */
+/**
+ * Shadowing + Speak: ouvir, repetir junto e, no Chrome e no Edge, falar para o reconhecimento
+ * conferir se a frase foi entendida. A gravação para comparar fica só no navegador.
+ */
 export function Shadowing({ lines, lang }: { lines: Line[]; lang: Lang }) {
   const { t } = useI18n();
   const tx = useContentText();
@@ -109,6 +114,7 @@ export function Shadowing({ lines, lang }: { lines: Line[]; lang: Lang }) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
+  const { supported: canRecognize } = useRecognition(lang);
 
   const toggle = async () => {
     if (recording) {
@@ -141,12 +147,14 @@ export function Shadowing({ lines, lang }: { lines: Line[]; lang: Lang }) {
     <div className="flex flex-col gap-4">
       <h3 className="text-h2">{t.lesson.shadowingTitle}</h3>
       <p className="text-ink-muted">{t.lesson.shadowingHelp}</p>
+      <p className="text-small text-ink-muted">{canRecognize ? t.lesson.speak.note : t.lesson.speak.unavailable}</p>
       {lines.map((line, i) => (
         <div key={i} className="flex flex-col gap-1">
           <span lang={lang} className="text-target-lg">{line.text}</span>
           {showRoman && line.romanization ? <span className="text-small text-ink-muted">{line.romanization}</span> : null}
           <span className="text-ink-muted">{tx(line.translation)}</span>
           <span className="mt-1"><AudioButton text={line.text} lang={lang} showSlow /></span>
+          <SpeakLine text={line.text} accept={line.speechAccept} lang={lang} />
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-3">

@@ -165,3 +165,30 @@ describe("idioma das explicações", () => {
     expect(evaluateExercise(mc, { optionId: "a" }).verdict).toBe("Correto!");
   });
 });
+
+describe("registro: Qual forma usar?", () => {
+  const reg: ExerciseDefinition = {
+    id: "e.reg", type: "register_choice", lang: "ja", prompt: L("Qual forma usar?"),
+    targets: [{ itemId: "ja.g.wa-desu", facet: "usage" }],
+    payload: {
+      speaker: L("Você"), listener: L("Um professor"), situation: L("Primeira aula"),
+      options: [{ id: "a", text: "マリアです。" }, { id: "b", text: "マリアだよ。" }],
+    },
+    answerKey: { correct: "a", explanation: L("Com um professor, use です."), byOption: { b: L("だよ é casual.") } },
+  };
+  it("forma adequada ao contexto é correta", () => {
+    expect(evaluateExercise(reg, { optionId: "a" }).correct).toBe(true);
+  });
+  it("forma inadequada explica o porquê do contexto e marca a tag de uso", () => {
+    const r = evaluateExercise(reg, { optionId: "b" });
+    expect(r.correct).toBe(false);
+    expect(r.explanation).toBe("だよ é casual. Com um professor, use です.");
+    expect(r.correctAnswer).toBe("マリアです。");
+    expect(r.errorTags).toContain("miss:ja.g.wa-desu:usage");
+  });
+  it("o cliente recebe o contexto e as opções, mas não o gabarito", () => {
+    const pub = publicExercise(reg);
+    expect(JSON.stringify(pub)).not.toContain("だよ é casual");
+    expect(pub.type === "register_choice" && pub.payload.situation["pt-BR"]).toBe("Primeira aula");
+  });
+});

@@ -129,7 +129,7 @@ async function Dashboard() {
               <span className="text-display font-bold text-stamp">{d.dayStreak}</span>
               <span>{d.dayStreak === 1 ? t.dashboard.streakDay : t.dashboard.streakDays}</span>
             </p>
-            <p className="text-small text-ink-muted">{format(t.dashboard.weekMinutes, { minutes: d.weekMinutes })}</p>
+            <p className="text-small text-ink-muted">{d.weekMinutes === 0 && d.weekPracticed ? t.dashboard.weekUnderMinute : format(t.dashboard.weekMinutes, { minutes: d.weekMinutes })}</p>
           </Card>
 
           {d.passport ? (

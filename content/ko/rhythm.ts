@@ -36,10 +36,10 @@ export const koreanRhythm: Record<string, RhythmStep[]> = {
     { words: ["ko.w.jeo", "ko.w.brazil-saram", "ko.w.hoesawon", "ko.w.uisa", "ko.w.ireum"] }, { use: 1 },
     { use: 2 }, { ex: [1, 2, 5] },
     { use: 3 }, { ex: [3, 4] },
-    { ex: [6, 7] }, { use: 5 },
+    { ex: [6, 7, 8] }, { use: 5 },
   ],
   "ko.l1.u1.7": [
     { words: ["ko.p.mwoyeyo", "ko.w.ireum"] }, { use: 1 }, { use: 2 }, { ex: [3] },
-    { use: 3 }, { ex: [1, 2] }, { use: 4 }, { ex: [4, 5, 6] }, { use: 6 },
+    { use: 3 }, { ex: [1, 2] }, { use: 4 }, { ex: [4, 5, 6, 7] }, { use: 6 },
   ],
 };

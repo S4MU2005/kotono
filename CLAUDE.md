@@ -13,7 +13,7 @@ Plataforma web para aprender japonês e coreano. A interface começa em portugu�
 
 ## Estado atual
 
-Fases 1 a 3.5 na branch `fase-1-fundacao` (também no GitHub privado `S4MU2005/kotono`, branch padrão): fundação; motores; conteúdo da unidade 1 de japonês e coreano; identidade "papel, tinta e carimbo"; onboarding, painel, revisões, vocabulário, escrita, trilha e aula; interface em português e inglês (`/pt`, `/en`) com idioma das explicações separado; trilhas por objetivo (viagem, cultura, estudos). Estratégia aprovada: `docs/STRATEGY_REVISION.md`. Próxima: fase 4 (fala e áudio).
+Fases 1 a 3.5 na branch `fase-1-fundacao` (também no GitHub privado `S4MU2005/kotono`, branch padrão): fundação; motores; conteúdo da unidade 1 de japonês e coreano; identidade "papel, tinta e carimbo"; onboarding, painel, revisões, vocabulário, escrita, trilha e aula; interface em português e inglês (`/pt`, `/en`) com idioma das explicações separado; trilhas por objetivo (viagem, cultura, estudos). Estratégia aprovada: `docs/STRATEGY_REVISION.md`. Fase 4 (fala e áudio) em andamento: passo Speak, exercício "Qual forma usar?" e o pipeline de áudio pré-gerado prontos; falta gerar o áudio (`npm run audio:generate`, precisa da conta Azure do dono) e ligar `AUDIO_STRICT=1`.
 
 Supabase: o código lê `.env.local` (modelo em `.env.example`). As migrações estão aplicadas no projeto `kotono`. O conteúdo vive em `/content` (fonte da verdade, lido pelo servidor) e é copiado para o banco, necessário para gravar tentativas. Hoje o banco tem a cópia enxuta (só ids e tipos, gerada por `npm run content:lean` e aplicada pelo conector do Supabase em 2026-12-12). Ao mudar ids de conteúdo, reaplique a cópia (enxuta pelo conector, ou completa com `npm run db:seed`, que precisa de `SUPABASE_SECRET_KEY`). Os testes de RLS rodam localmente com PGlite, sem Docker.
 
@@ -65,6 +65,7 @@ Operações irreversíveis, contratar ou ativar serviços pagos, publicar em pro
 - `npm run build`: build de produção; o `postbuild` falha se houver segredo ou gabarito no bundle do cliente
 - `npm run content:build`: valida o conteúdo (schema, integridade, autocheck do gabarito) e gera `supabase/seed/content.sql`
 - `npm run db:seed`: carrega o conteúdo completo no Supabase (usa `SUPABASE_SECRET_KEY`)
+- `npm run audio:generate`: gera os MP3 do conteúdo com o Azure (`-- --dry-run` só conta caracteres). Precisa de `AZURE_SPEECH_KEY` e `AZURE_SPEECH_REGION` no `.env.local`
 - `npm run content:lean`: regera `supabase/seed/lean.sql` (cópia enxuta). O teste `lean-sync` falha quando o conteúdo muda e a cópia não foi regerada; depois de regerar, aplique o arquivo no Supabase
 
 @AGENTS.md

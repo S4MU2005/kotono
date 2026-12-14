@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Stamp } from "@/components/learning/stamp";
 import { useSound } from "@/components/learning/use-sound";
-import { useSpeech } from "@/components/learning/use-speech";
+import { useAudio } from "@/components/learning/use-audio";
 import type { PublicExercise } from "@/modules/exercises/public";
 import type { Evaluation } from "@/modules/exercises/evaluate";
 import { previewAttempt, submitAttempt, submitSelfCheck } from "@/server/actions/learning";
@@ -23,6 +23,7 @@ function ExerciseView(props: ExerciseViewProps) {
     case "multiple_choice":
     case "audio_to_text":
     case "character_recognition":
+    case "register_choice":
       return <ChoiceExercise {...(props as ExerciseViewProps<typeof exercise.type>)} />;
     case "fill_blank":
     case "dictation":
@@ -67,7 +68,7 @@ export function ExerciseRunner({ exercise, onDone, streak = 0, showPrompt = true
   const startedAt = useRef<number>(0);
   const [round, setRound] = useState(0);
   const { play } = useSound();
-  const { available: hasVoice } = useSpeech(exercise.lang);
+  const { canPlay: hasVoice } = useAudio(exercise.lang);
 
   useEffect(() => {
     startedAt.current = performance.now();

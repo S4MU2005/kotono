@@ -476,7 +476,7 @@ export const koreanUnit1: Course = {
               explanation: L("는 depois de vogal (저는), 은 depois de 받침 (선생님은). Marca o tópico, como は em japonês. 저 é o \"eu\" educado."),
               examples: [{ text: "저는 회사원이에요.", translation: L("Eu sou funcionário(a) de empresa."), register: "polite" }],
             },
-            { kind: "exercises", exerciseIds: ["ko.l1.u1.6.e1", "ko.l1.u1.6.e2", "ko.l1.u1.6.e3", "ko.l1.u1.6.e4", "ko.l1.u1.6.e5", "ko.l1.u1.6.e6", "ko.l1.u1.6.e7"] },
+            { kind: "exercises", exerciseIds: ["ko.l1.u1.6.e1", "ko.l1.u1.6.e2", "ko.l1.u1.6.e3", "ko.l1.u1.6.e4", "ko.l1.u1.6.e5", "ko.l1.u1.6.e6", "ko.l1.u1.6.e7", "ko.l1.u1.6.e8"] },
             { kind: "summary", recap: L("저는 + nome/profissão + 이에요/예요. Com 받침: 이에요; sem: 예요."), itemIds: ["ko.g.eun-neun", "ko.g.ieyo-yeyo", "ko.w.jeo", "ko.w.hoesawon", "ko.w.uisa"] },
           ],
           exercises: [
@@ -537,6 +537,28 @@ export const koreanUnit1: Course = {
               payload: { audioText: "회사원이에요", options: [{ id: "a", text: "회사원이에요" }, { id: "b", text: "의사예요" }, { id: "c", text: "학생이에요" }] },
               answerKey: { correct: "a", explanation: L("회사원이에요 = sou funcionário(a) de empresa. Ouça a ligação: 회사워니에요.") },
             },
+            {
+              id: "ko.l1.u1.6.e8", type: "register_choice", lang: "ko", prompt: L("Qual forma usar?"),
+              targets: [{ itemId: "ko.g.ieyo-yeyo", facet: "usage" }, { itemId: "ko.p.annyeong", facet: "usage" }],
+              payload: {
+                speaker: L("Você (Maria)"),
+                listener: L("Uma professora coreana que você acabou de conhecer"),
+                situation: L("Primeiro dia de um curso de coreano"),
+                options: [
+                  { id: "a", text: "안녕하세요. 저는 마리아예요." },
+                  { id: "b", text: "안녕. 나는 마리아야." },
+                  { id: "c", text: "안녕하세요. 나는 마리아예요." },
+                ],
+              },
+              answerKey: {
+                correct: "a",
+                explanation: L("Com quem você acabou de conhecer, use o 해요체 (예요) e o \"eu\" humilde 저."),
+                byOption: {
+                  b: L("안녕, 나 e 야 são 반말, a fala casual entre amigos próximos ou com quem é mais novo. Com uma professora, soa desrespeitoso."),
+                  c: L("A terminação 예요 está educada, mas 나 é o \"eu\" casual. Com uma professora, use 저."),
+                },
+              },
+            },
           ],
         },
         // ───────────────────────────── 1.7
@@ -578,7 +600,7 @@ export const koreanUnit1: Course = {
               title: L("Nomes e títulos"),
               text: L("Com desconhecidos, não se usa 너 (você casual). Prefira o nome + 씨, ou o título: 선생님. Idade e hierarquia influenciam o tratamento; você vai ver isso aos poucos."),
             },
-            { kind: "exercises", exerciseIds: ["ko.l1.u1.7.e1", "ko.l1.u1.7.e2", "ko.l1.u1.7.e3", "ko.l1.u1.7.e4", "ko.l1.u1.7.e5", "ko.l1.u1.7.e6"] },
+            { kind: "exercises", exerciseIds: ["ko.l1.u1.7.e1", "ko.l1.u1.7.e2", "ko.l1.u1.7.e3", "ko.l1.u1.7.e4", "ko.l1.u1.7.e5", "ko.l1.u1.7.e6", "ko.l1.u1.7.e7"] },
             { kind: "summary", recap: L("Você pergunta o nome (이름이 뭐예요?), pergunta pela entonação e nega com 이/가 아니에요."), itemIds: ["ko.g.anieyo", "ko.p.mwoyeyo", "ko.w.ireum"] },
           ],
           exercises: [
@@ -642,6 +664,28 @@ export const koreanUnit1: Course = {
               targets: [{ itemId: "ko.w.ireum", facet: "writing" }],
               payload: { audioText: "이름" },
               answerKey: { accepted: ["이름"], model: "이름", explanation: L("이름 (ireum) = nome. 름 tem 받침 ㅁ.") },
+            },
+            {
+              id: "ko.l1.u1.7.e7", type: "register_choice", lang: "ko", prompt: L("Qual forma usar?"),
+              targets: [{ itemId: "ko.p.mwoyeyo", facet: "usage" }],
+              payload: {
+                speaker: L("Você"),
+                listener: L("Alguém da sua idade que você acabou de conhecer"),
+                situation: L("Num evento de intercâmbio, você quer saber o nome da pessoa"),
+                options: [
+                  { id: "a", text: "이름이 뭐예요?" },
+                  { id: "b", text: "이름이 뭐야?" },
+                  { id: "c", text: "너 이름이 뭐예요?" },
+                ],
+              },
+              answerKey: {
+                correct: "a",
+                explanation: L("Mesmo com alguém da sua idade, no primeiro encontro se usa o 해요체: 이름이 뭐예요?"),
+                byOption: {
+                  b: L("뭐야 é 반말 (casual). Só depois de ficarem próximos, e se os dois combinarem, é que se passa para 반말."),
+                  c: L("너 é o \"você\" casual e não se usa com desconhecidos. Em coreano, em geral se omite o \"você\"."),
+                },
+              },
             },
           ],
         },

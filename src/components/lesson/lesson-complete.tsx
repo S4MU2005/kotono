@@ -72,7 +72,7 @@ export function LessonComplete({ lesson, completedLessonIds, correct, answered, 
           </div>
           <div className="paper-card rounded-[8px] px-2 py-3">
             <dt className="text-small text-ink-muted">{t.lesson.studyTime}</dt>
-            <dd className="text-h2 font-bold">{format(t.lesson.minutes, { minutes })}</dd>
+            <dd className="text-h2 font-bold">{minutes === 0 && answered > 0 ? t.lesson.underMinute : format(t.lesson.minutes, { minutes })}</dd>
           </div>
         </dl>
 

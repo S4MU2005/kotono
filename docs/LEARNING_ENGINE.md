@@ -99,8 +99,9 @@ Cada tipo é um módulo com schema Zod, componente de UI e `evaluate()` puro, co
 | 10 | Reconhecer caractere | Sim | Kana, Hangul ou kanji |
 | 11 | Conjugação | Sim | Forma pedida → digitação |
 | 12 | Roleplay roteirizado | Sim | Escolhas num diálogo ramificado |
+| 13 | Qual forma usar? (`register_choice`) | Sim | A mesma frase em 2 ou 3 registros; quem fala, com quem e onde decide. As opções não mostram o rótulo do registro. Explicação por opção. Alvo: a faceta `usage` |
 | — | Ordem dos traços | Não | Animação + traçado guiado, sem nota no MVP |
-| — | Shadowing | Não | Gravar e comparar; autoavaliação que não entra no FSRS |
+| — | Shadowing + Speak | Não | Repetir junto; no Chrome e no Edge, o reconhecimento do navegador confere se a frase foi entendida ("entendi: X" ou "o reconhecimento entendeu X", nunca "você pronunciou errado"). Fora deles, gravar e comparar. Não entra no FSRS |
 
 Ficam para depois: escrita manual com correção de traço, leitura com interpretação longa (Immersion), conversa livre e avaliação de pronúncia.
 

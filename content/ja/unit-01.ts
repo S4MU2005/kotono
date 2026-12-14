@@ -355,10 +355,10 @@ export const japaneseUnit1: Course = {
               ],
               contrast: L("Não confunda: a partícula は (wa) e o kana わ (wa) soam igual, mas a partícula sempre se escreve は."),
             },
-            { kind: "exercises", exerciseIds: ["ja.l1.u1.4.e1", "ja.l1.u1.4.e2", "ja.l1.u1.4.e3", "ja.l1.u1.4.e4", "ja.l1.u1.4.e5", "ja.l1.u1.4.e6", "ja.l1.u1.4.e7"] },
+            { kind: "exercises", exerciseIds: ["ja.l1.u1.4.e1", "ja.l1.u1.4.e2", "ja.l1.u1.4.e3", "ja.l1.u1.4.e4", "ja.l1.u1.4.e5", "ja.l1.u1.4.e6", "ja.l1.u1.4.e7", "ja.l1.u1.4.e8"] },
             {
               kind: "shadowing",
-              lines: [{ speaker: "", text: "はじめまして。よろしくおねがいします。", romanization: "hajimemashite. yoroshiku onegaishimasu.", translation: L("Muito prazer. Conto com você.") }],
+              lines: [{ speaker: "", text: "はじめまして。よろしくおねがいします。", romanization: "hajimemashite. yoroshiku onegaishimasu.", translation: L("Muito prazer. Conto com você."), speechAccept: ["はじめまして。よろしくお願いします。", "初めまして。よろしくお願いします。", "初めまして。宜しくお願いします。"] }],
             },
             { kind: "summary", recap: L("Para se apresentar: はじめまして。(nome)です。よろしくおねがいします。"), itemIds: ["ja.p.hajimemashite", "ja.p.yoroshiku", "ja.w.watashi", "ja.g.wa-desu"] },
           ],
@@ -429,6 +429,28 @@ export const japaneseUnit1: Course = {
                 unnatural: [{ pattern: "(はじめまして)たなかさんです(よろしくおねがいします)", note: L("Não use さん para si mesmo.") }],
               },
             },
+            {
+              id: "ja.l1.u1.4.e8", type: "register_choice", lang: "ja", prompt: L("Qual forma usar?"),
+              targets: [{ itemId: "ja.p.yoroshiku", facet: "usage" }, { itemId: "ja.g.wa-desu", facet: "usage" }],
+              payload: {
+                speaker: L("Você (Maria)"),
+                listener: L("Um professor que você acabou de conhecer"),
+                situation: L("Primeiro dia de um curso de japonês"),
+                options: [
+                  { id: "a", text: "はじめまして。マリアです。よろしくおねがいします。" },
+                  { id: "b", text: "マリアだよ。よろしく。" },
+                  { id: "c", text: "はじめまして。マリアさんです。よろしくおねがいします。" },
+                ],
+              },
+              answerKey: {
+                correct: "a",
+                explanation: L("Com alguém que você acabou de conhecer, e ainda mais um professor, use です e a forma completa よろしくおねがいします."),
+                byOption: {
+                  b: L("だよ é a forma simples (casual) de です, e よろしく sem おねがいします também é casual: cabe entre amigos, não com um professor no primeiro dia."),
+                  c: L("さん é um tratamento de respeito para os outros. Nunca se usa com o próprio nome."),
+                },
+              },
+            },
           ],
         },
         // ───────────────────────────── 1.5
@@ -463,7 +485,7 @@ export const japaneseUnit1: Course = {
               title: L("ブラジル em katakana"),
               text: L("Nomes de países estrangeiros, como ブラジル (Burajiru), são escritos em katakana, o outro silabário. Você vai aprendê-lo na unidade 2; por enquanto, reconheça a palavra pelo formato."),
             },
-            { kind: "exercises", exerciseIds: ["ja.l1.u1.5.e1", "ja.l1.u1.5.e2", "ja.l1.u1.5.e3", "ja.l1.u1.5.e4", "ja.l1.u1.5.e5", "ja.l1.u1.5.e6", "ja.l1.u1.5.e7"] },
+            { kind: "exercises", exerciseIds: ["ja.l1.u1.5.e1", "ja.l1.u1.5.e2", "ja.l1.u1.5.e3", "ja.l1.u1.5.e4", "ja.l1.u1.5.e5", "ja.l1.u1.5.e6", "ja.l1.u1.5.e7", "ja.l1.u1.5.e8"] },
             { kind: "summary", recap: L("País + じん = pessoa daquele país: にほんじん, ブラジルじん."), itemIds: ["ja.w.nihon", "ja.w.burajiru", "ja.w.jin"] },
           ],
           exercises: [
@@ -517,6 +539,24 @@ export const japaneseUnit1: Course = {
               payload: { audioText: "にほん" },
               answerKey: { accepted: ["にほん"], model: "にほん", explanation: L("にほん (nihon) = Japão.") },
             },
+            {
+              id: "ja.l1.u1.5.e8", type: "register_choice", lang: "ja", prompt: L("Qual forma usar?"),
+              targets: [{ itemId: "ja.g.wa-desu", facet: "usage" }],
+              payload: {
+                speaker: L("Você (Maria)"),
+                listener: L("A recepcionista de um hotel"),
+                situation: L("No check-in, ela pergunta a sua nacionalidade"),
+                options: [
+                  { id: "a", text: "ブラジルじんです。" },
+                  { id: "b", text: "ブラジルじんだよ。" },
+                ],
+              },
+              answerKey: {
+                correct: "a",
+                explanation: L("Com desconhecidos e em atendimento, a frase termina com です, a forma educada."),
+                byOption: { b: L("だよ é a forma simples (casual) de です. Com uma funcionária de hotel que você não conhece, soa íntimo demais.") },
+              },
+            },
           ],
         },
         // ───────────────────────────── 1.6
@@ -561,7 +601,7 @@ export const japaneseUnit1: Course = {
               explanation: L("の liga dois substantivos; o segundo é o principal. にほんごの せんせい = professor de japonês. A ordem é inversa à do português."),
               examples: [{ text: "にほんごの せんせいです。", translation: L("Sou professor(a) de japonês.") }],
             },
-            { kind: "exercises", exerciseIds: ["ja.l1.u1.6.e1", "ja.l1.u1.6.e2", "ja.l1.u1.6.e3", "ja.l1.u1.6.e4", "ja.l1.u1.6.e5", "ja.l1.u1.6.e6", "ja.l1.u1.6.e7"] },
+            { kind: "exercises", exerciseIds: ["ja.l1.u1.6.e1", "ja.l1.u1.6.e2", "ja.l1.u1.6.e3", "ja.l1.u1.6.e4", "ja.l1.u1.6.e5", "ja.l1.u1.6.e6", "ja.l1.u1.6.e7", "ja.l1.u1.6.e8"] },
             { kind: "summary", recap: L("か faz pergunta, じゃないです nega, の liga substantivos. Nunca use さん para si mesmo."), itemIds: ["ja.g.ka", "ja.g.janai", "ja.g.no", "ja.w.gakusei", "ja.w.kaishain", "ja.w.sensei"] },
           ],
           exercises: [
@@ -628,6 +668,28 @@ export const japaneseUnit1: Course = {
                 byOption: { b: L("はい com じゃないです se contradiz: \"sim, não sou\"."), d: L("すみません pede desculpas; aqui cabe そうですか.") },
               },
             },
+            {
+              id: "ja.l1.u1.6.e8", type: "register_choice", lang: "ja", prompt: L("Qual forma usar?"),
+              targets: [{ itemId: "ja.g.ka", facet: "usage" }, { itemId: "ja.g.san", facet: "usage" }],
+              payload: {
+                speaker: L("Você, no primeiro dia de estágio"),
+                listener: L("Tanaka, um colega mais velho da empresa"),
+                situation: L("Você quer saber se ele é funcionário da empresa"),
+                options: [
+                  { id: "a", text: "たなかさんは かいしゃいんですか。" },
+                  { id: "b", text: "たなかさん、かいしゃいん？" },
+                  { id: "c", text: "たなかは かいしゃいんですか。" },
+                ],
+              },
+              answerKey: {
+                correct: "a",
+                explanation: L("Com um colega mais velho no trabalho: nome + さん e pergunta educada com ですか."),
+                byOption: {
+                  b: L("Sem です e só com a entonação, a pergunta fica casual: serve entre amigos, não com um colega mais velho que você acabou de conhecer."),
+                  c: L("Sem さん, chamar alguém pelo sobrenome soa rude. Para os outros, use sempre o nome + さん."),
+                },
+              },
+            },
           ],
         },
         // ───────────────────────────── 1.7
@@ -654,7 +716,7 @@ export const japaneseUnit1: Course = {
                 { speaker: "やまだ", text: "わたしは にほんごの せんせいです。よろしくおねがいします。", romanization: "watashi wa nihongo no sensei desu. yoroshiku onegaishimasu.", translation: L("Eu sou professor de japonês. Prazer.") },
               ],
             },
-            { kind: "exercises", exerciseIds: ["ja.l1.u1.7.e1", "ja.l1.u1.7.e2", "ja.l1.u1.7.e3", "ja.l1.u1.7.e4", "ja.l1.u1.7.e5", "ja.l1.u1.7.e6"] },
+            { kind: "exercises", exerciseIds: ["ja.l1.u1.7.e1", "ja.l1.u1.7.e2", "ja.l1.u1.7.e3", "ja.l1.u1.7.e4", "ja.l1.u1.7.e5", "ja.l1.u1.7.e6", "ja.l1.u1.7.e7"] },
             { kind: "summary", recap: L("Você consegue se apresentar, dizer de onde é e o que faz, e perguntar o mesmo. Isso é a tarefa can-do da unidade 1."), itemIds: [] },
           ],
           exercises: [
@@ -711,6 +773,24 @@ export const japaneseUnit1: Course = {
               targets: [{ itemId: "ja.g.wa-desu", facet: "usage" }],
               payload: { segments: ["わたしわ", "ブラジルじん", "です。"], translation: L("Eu sou brasileiro(a).") },
               answerKey: { wrongIndex: 0, correction: "わたしは", tag: "particle.wa_ha", explanation: L("A partícula de tópico se escreve は, mesmo soando wa.") },
+            },
+            {
+              id: "ja.l1.u1.7.e7", type: "register_choice", lang: "ja", prompt: L("Qual forma usar?"),
+              targets: [{ itemId: "ja.p.hai", facet: "usage" }, { itemId: "ja.g.no", facet: "usage" }],
+              payload: {
+                speaker: L("Você (Maria)"),
+                listener: L("Yamada, o seu professor de japonês"),
+                situation: L("Ele pergunta: マリアさんは にほんごの がくせいですか。"),
+                options: [
+                  { id: "a", text: "はい、にほんごの がくせいです。" },
+                  { id: "b", text: "うん、にほんごの がくせいだよ。" },
+                ],
+              },
+              answerKey: {
+                correct: "a",
+                explanation: L("Com o professor, responda com はい e termine com です."),
+                byOption: { b: L("うん (sim casual) e だよ (forma simples de です) são para amigos próximos. Com um professor, soam desrespeitosos.") },
+              },
             },
           ],
         },

@@ -28,7 +28,7 @@ export function TextExercise({ exercise, answer, onAnswer, onSubmit, disabled }:
           {exercise.payload.translation ? <p className="text-ink-muted">{tx(exercise.payload.translation)}</p> : null}
         </div>
       ) : null}
-      {exercise.type === "dictation" ? <AudioButton text={exercise.payload.audioText} lang={lang} showSlow /> : null}
+      {exercise.type === "dictation" ? <AudioButton text={exercise.payload.audioText} src={exercise.payload.audioSrc} lang={lang} showSlow /> : null}
       {exercise.type === "contextual_translation" ? (
         <div className="flex flex-col gap-1">
           <p className="text-ink-muted">{tx(exercise.payload.situation)}</p>

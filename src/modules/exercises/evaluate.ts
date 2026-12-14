@@ -27,6 +27,7 @@ const answerSchemas = {
   multiple_choice: choice,
   audio_to_text: choice,
   character_recognition: choice,
+  register_choice: choice,
   fill_blank: text,
   dictation: text,
   contextual_translation: text,
@@ -110,7 +111,8 @@ export function evaluateExercise(ex: ExerciseDefinition, answer: unknown, locale
   switch (ex.type) {
     case "multiple_choice":
     case "audio_to_text":
-    case "character_recognition": {
+    case "character_recognition":
+    case "register_choice": {
       const optionId = a.optionId as string;
       const correct = optionId === ex.answerKey.correct;
       const specific = ex.answerKey.byOption?.[optionId];

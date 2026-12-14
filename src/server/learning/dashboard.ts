@@ -63,6 +63,8 @@ export type DashboardData = {
   nextLesson: { id: string; title: string; canDo: string; unitTitle: string } | null;
   dayStreak: number;
   weekMinutes: number;
+  /** Houve prática na semana (mesmo que some menos de 1 minuto). */
+  weekPracticed: boolean;
   competences: Record<Competence, CompetenceScore>;
   weak: WeakSpot[];
   passport: { unitTitle: string; stamps: (PassportStamp & { done: boolean })[] } | null;
@@ -117,6 +119,7 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
     nextLesson: next ? { id: next.lesson.id, title: pickText(next.lesson.title, locale), canDo: pickText(next.lesson.canDo, locale), unitTitle: pickText(next.unit.title, locale) } : null,
     dayStreak: stats.dayStreak,
     weekMinutes: Math.round((attempts.data ?? []).reduce((s, a) => s + (a.time_ms as number), 0) / 60_000),
+    weekPracticed: (attempts.data ?? []).length > 0,
     competences,
     weak,
     passport: {
