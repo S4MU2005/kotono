@@ -75,7 +75,7 @@ export const japaneseMission1 = lesson("ja", {
     {
       ex: [
         x.transform(6, "g.janai:u", "にほんじんです", ["negativa educada (não sou japonês/japonesa)", "polite negative (I'm not Japanese)"], "にほんじんじゃないです",
-          ["にほんじん{じゃないです|じゃありません|ではありません}"], ["です → じゃないです.", "です → じゃないです."]),
+          ["にほんじん{じゃないです|じゃありません|ではないです|ではありません}"], ["です → じゃないです.", "です → じゃないです."]),
         x.dictation(13, "w.gakusei:w", "がくせい", ["がくせい (gakusei) = estudante. Repare no dakuten de が.", "がくせい (gakusei) = student. Notice the dakuten on が."]),
         x.spot(14, "g.wa-desu:u", "わたしわ|ブラジルじん|です。", ["Eu sou brasileiro(a).", "I'm Brazilian."], 0, "わたしは", "particle.wa_ha",
           ["A partícula de tópico soa wa, mas se escreve は.", "The topic particle sounds like wa but is written は."]),

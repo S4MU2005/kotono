@@ -12,6 +12,8 @@ export async function generateMetadata() {
   return { title: t.meta.writing };
 }
 
+const isKatakana = (text: string) => /^[\u30a1-\u30fc]+$/.test(text);
+
 async function Writing() {
   const userId = await getCurrentUserId();
   const db = await createSupabaseServerClient();
@@ -28,7 +30,16 @@ async function Writing() {
       <p className="text-ink-muted">
         {language === "ja" ? t.writing.jaIntro : t.writing.koIntro} {t.writing.help}
       </p>
-      <ScriptTable chars={chars} lang={language} />
+      {language === "ja" ? (
+        (["hiragana", "katakana"] as const).map((script) => (
+          <section key={script} aria-labelledby={script} className="flex flex-col gap-3">
+            <h2 id={script} className="text-h2">{t.writing[script]}</h2>
+            <ScriptTable chars={chars.filter((c) => (script === "katakana") === isKatakana(c.text))} lang={language} />
+          </section>
+        ))
+      ) : (
+        <ScriptTable chars={chars} lang={language} />
+      )}
     </div>
   );
 }

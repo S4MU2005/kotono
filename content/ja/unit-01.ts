@@ -623,7 +623,7 @@ export const japaneseUnit1: Course = {
               targets: [{ itemId: "ja.g.janai", facet: "usage" }],
               payload: { base: "がくせいです", form: L("negativa educada (não sou estudante)") },
               answerKey: {
-                accepted: ["がくせい{じゃないです|じゃありません|ではありません}"],
+                accepted: ["がくせい{じゃないです|じゃありません|ではないです|ではありません}"],
                 model: "がくせいじゃないです",
                 explanation: L("です → じゃないです. ではありません é mais formal e também está certo."),
                 knownErrors: [{ pattern: "がくせいないです", tag: "negation.janai", feedback: L("Falta じゃ: a negativa de です é じゃないです.") }],
@@ -640,7 +640,7 @@ export const japaneseUnit1: Course = {
               targets: [{ itemId: "ja.g.janai", facet: "usage" }, { itemId: "ja.p.iie", facet: "meaning_recall" }],
               payload: { situation: L("Alguém pergunta se você é professor(a). Você não é."), source: L("Não, não sou professor(a).") },
               answerKey: {
-                accepted: ["いいえ(わたしは)せんせい{じゃないです|じゃありません|ではありません}"],
+                accepted: ["いいえ(わたしは)せんせい{じゃないです|じゃありません|ではないです|ではありません}"],
                 model: "いいえ、せんせいじゃないです。",
                 explanation: L("いいえ + せんせい + じゃないです."),
               },

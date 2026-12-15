@@ -297,7 +297,9 @@ export const en: Messages = {
   },
   writing: {
     title: "Writing",
-    jaIntro: "Unit 1 hiragana (with dakuten).",
+    jaIntro: "The two Japanese syllabaries.",
+    hiragana: "Hiragana",
+    katakana: "Katakana",
     koIntro: "Hangul jamo: vowels and consonants.",
     help: "Tap a character to hear it and see the hint. The green dot marks what you've mastered for reading.",
     characters: "Characters",

@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:lessons": "playwright test -c playwright.preview.config.ts",
     "test:e2e": "playwright test",
     "postbuild": "node scripts/check-client-secrets.mjs",
     "content:build": "tsx --tsconfig tsconfig.json scripts/content-build.ts",

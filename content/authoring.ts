@@ -34,6 +34,10 @@ type Def = { n: number; def: Record<string, unknown>; variants: { track: Track; 
 type Known = Record<string, readonly [tag: string, feedback: Txt]>;
 type KeyOpts = { script?: "katakana"; known?: Known; unnatural?: Record<string, Txt> };
 
+/** Quem usa o teclado japonês do sistema pode responder com kanji; na produção, isso também está certo. */
+const KANJI: [kana: string, kanji: string][] = [["おちゃ", "お茶"], ["ぎゅうにゅう", "牛乳"], ["ひとつ", "一つ|1つ"], ["ふたつ", "二つ|2つ"], ["みず", "水"], ["なんですか", "何ですか"], ["おねがいします", "お願いします"]];
+const withKanji = (accepted: string[]) => accepted.map((pattern) => KANJI.reduce((s, [kana, kanji]) => s.replaceAll(kana, `{${kana}|${kanji}}`), pattern));
+
 const letters = "abcdefghijklmnopqrstuvwxyz";
 
 function textKey(model: string, accepted: string[], explanation: Txt, o: KeyOpts = {}): TextKey {
@@ -95,9 +99,9 @@ export function exercises(lang: Lang) {
       make(n, "dictation", spec, ["Escreva o que ouvir.", "Write what you hear."], { audioText }, textKey(audioText, o.accepted ?? [audioText], why, o)),
     /** Dizer algo numa situação, a partir de uma fala no idioma das explicações. */
     translate: (n: number, spec: string, situation: Txt, source: Txt, model: string, accepted: string[], why: Txt, o?: KeyOpts) =>
-      make(n, "contextual_translation", spec, [`Escreva em ${language[0]}.`, `Write it in ${language[1]}.`], { situation: loc(situation), source: loc(source) }, textKey(model, accepted, why, o)),
+      make(n, "contextual_translation", spec, [`Escreva em ${language[0]}.`, `Write it in ${language[1]}.`], { situation: loc(situation), source: loc(source) }, textKey(model, withKanji(accepted), why, o)),
     produce: (n: number, spec: string, prompt: Txt, task: Txt, hints: string[], model: string, accepted: string[], why: Txt, o?: KeyOpts) =>
-      make(n, "sentence_production", spec, prompt, { task: loc(task), hints }, textKey(model, accepted, why, o)),
+      make(n, "sentence_production", spec, prompt, { task: loc(task), hints }, textKey(model, withKanji(accepted), why, o)),
     transform: (n: number, spec: string, base: string, form: Txt, model: string, accepted: string[], why: Txt, o?: KeyOpts) =>
       make(n, "conjugation", spec, ["Transforme.", "Change the form."], { base, form: loc(form) }, textKey(model, accepted, why, o)),
     spot: (n: number, spec: string, segments: string, translation: Txt, wrongIndex: number, correction: string, tag: string, why: Txt) =>

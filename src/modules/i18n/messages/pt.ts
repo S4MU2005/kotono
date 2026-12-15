@@ -299,7 +299,9 @@ export const pt = {
   },
   writing: {
     title: "Escrita",
-    jaIntro: "Hiragana da unidade 1 (com dakuten).",
+    jaIntro: "Os dois silabários do japonês.",
+    hiragana: "Hiragana",
+    katakana: "Katakana",
     koIntro: "Jamo do Hangul: vogais e consoantes.",
     help: "Toque num caractere para ouvir e ver a dica. O ponto verde marca o que você já domina na leitura.",
     characters: "Caracteres",
