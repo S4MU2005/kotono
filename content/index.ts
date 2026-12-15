@@ -6,6 +6,9 @@ import { japaneseRhythm } from "./ja/rhythm";
 import { koreanUnit1 } from "./ko/unit-01";
 import { koreanRhythm } from "./ko/rhythm";
 import { attach } from "./attach";
+import { koreanScenes } from "./ko/scenes";
+import { koreanUnit2 } from "./ko/unit-02";
+import { koreanUnit2Items } from "./ko/unit-02-items";
 import { japaneseScenes } from "./ja/scenes";
 import { withRhythm } from "./rhythm";
 
@@ -20,5 +23,5 @@ const extend = (course: Course, ...units: { unit: Unit; items: LearningItem[] }[
 /** Todos os cursos publicados, já no ritmo "aprender fazendo". Acrescente aqui cada unidade nova. */
 export const courses: Course[] = [
   attach(extend(withRhythm(japaneseUnit1, japaneseRhythm), { unit: japaneseUnit2, items: japaneseUnit2Items }), japaneseScenes),
-  attach(withRhythm(koreanUnit1, koreanRhythm), {}),
+  attach(extend(withRhythm(koreanUnit1, koreanRhythm), { unit: koreanUnit2, items: koreanUnit2Items }), koreanScenes),
 ];

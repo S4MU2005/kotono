@@ -113,6 +113,25 @@ export const drills: Record<string, Drill> = {
       ko.gap(21, "g.anieyo:u", ["이 ou 가?", "이 or 가?"], "저는 선생님", " 아니에요.", ["Eu não sou professor(a).", "I'm not a teacher."], "이|가", ["님 tem 받침: 이.", "님 has a 받침: 이."], { 가: ["particle.i_ga", ["가 é para palavras sem 받침.", "가 is for words with no 받침."]] }),
     ] }],
   },
+  "demo.distance_ko": {
+    contrast: ["Pense em quem está perto da coisa. Perto de mim: 이거. Perto de você: 그거. Longe dos dois: 저거. Por isso 이거 뭐예요? costuma receber a resposta 그거….", "Think about who is near the thing. Near me: 이거. Near you: 그거. Far from both: 저거. That's why 이거 뭐예요? often gets the answer 그거…."],
+  },
+  "negation.eopseoyo": {
+    contrast: ["있어요 tem um contrário próprio: 없어요. Não se põe 안 na frente. E \"não é\" é outra coisa: 아니에요.", "있어요 has its own opposite: 없어요. You don't put 안 in front. And \"is not\" is something else: 아니에요."],
+    extra: [{ lesson: "ko.l1.u2.3", items: [
+      ko.transform(21, "g.isseoyo:u", "시간이 있어요", ["o contrário: não ter", "the opposite: not have"], "시간이 없어요", ["시간(이) {없어요|없습니다}"], ["있어요 → 없어요.", "있어요 → 없어요."], { known: { "시간(이) {안 있어요|안있어요}": ["negation.eopseoyo", ["Use a palavra própria: 없어요.", "Use the separate word: 없어요."]] } }),
+      ko.translate(22, "w.keompyuteo:c g.isseoyo:u", ["Alguém pede para usar um computador na sala do clube.", "Someone asks to use a computer in the club room."], ["Não há computador.", "There's no computer."], "컴퓨터가 없어요.", ["컴퓨터{가|는} {없어요|없습니다}", "컴퓨터 {없어요|없습니다}"], ["컴퓨터가 + 없어요.", "컴퓨터가 + 없어요."], { known: { "{컴퓨터|컴퓨터가|컴퓨터는} {안 있어요|안있어요}": ["negation.eopseoyo", ["있어요 não leva 안. Diga 없어요.", "있어요 doesn't take 안. Say 없어요."]] } }),
+    ] }],
+  },
+  "particle.e": {
+    contrast: ["에 marca onde algo está: 학교에 있어요 = está na escola. 이/가 marca a coisa que existe: 학교가 있어요 = há uma escola.", "에 marks where something is: 학교에 있어요 = is at school. 이/가 marks the thing that exists: 학교가 있어요 = there's a school."],
+  },
+  "position.order": {
+    contrast: ["Em coreano, a referência vem antes da posição: 책상 위에 = mesa + em cima. Comece pelo objeto que serve de referência.", "In Korean, the reference comes before the position: 책상 위에 = desk + on top. Start with the object you're using as a reference."],
+  },
+  "number.sino_order": {
+    contrast: ["Depois de 십, soma: 십오 = 15. Antes de 십, multiplica: 오십 = 50. E dez é só 십, sem 일.", "After 십, you add: 십오 = 15. Before 십, you multiply: 오십 = 50. And ten is just 십, with no 일."],
+  },
   "batchim.missing": {
     contrast: ["O 받침 é curto e sem vogal depois, por isso escapa fácil. Antes de escrever, repita a palavra e preste atenção em como a boca fecha: 책 para no ㄱ.", "The 받침 is short, with no vowel after it, so it's easy to miss. Before writing, repeat the word and notice how your mouth closes: 책 stops at ㄱ."],
     extra: [{ lesson: "ko.l1.u1.5", items: [
