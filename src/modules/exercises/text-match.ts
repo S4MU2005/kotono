@@ -1,5 +1,5 @@
 import { disassemble } from "es-hangul";
-import { toHiragana } from "wanakana";
+import { toHiragana, toKatakana } from "wanakana";
 import type { Language, LocalizedText, TextKey } from "@/modules/content/schema";
 import { pickText } from "@/modules/i18n/content";
 import type { InstructionLocale } from "@/modules/i18n/locales";
@@ -10,9 +10,9 @@ const PUNCTUATION = /[。、．，.,!?！？「」『』"'“”‘’…~〜・
 export function normalizeAnswer(lang: Language, input: string): string {
   let s = input.normalize("NFKC").replace(PUNCTUATION, " ").trim().replace(/\s+/g, " ").toLowerCase();
   if (lang === "ja") {
-    // Romaji e katakana viram hiragana; kanji passam intactos. Antes da unidade de katakana,
-    // ブラジル e ぶらじる contam como a mesma resposta (limitação conhecida, rever na U2).
-    s = toHiragana(s.replace(/ /g, ""), { passRomaji: false });
+    // Romaji e katakana viram hiragana; kanji passam intactos e o ー é mantido. Quando o exercício
+    // cobra katakana (`script` no gabarito), matchTextAnswer usa a comparação estrita.
+    s = toHiragana(s.replace(/ /g, ""), { passRomaji: false, convertLongVowelMark: false });
   }
   return s;
 }
@@ -27,17 +27,55 @@ export function expandPattern(pattern: string): string[] {
   return choices.flatMap((choice) => expandPattern(before + choice + after));
 }
 
+const VOWEL_OF: Record<string, string> = {};
+for (const [vowel, row] of Object.entries({
+  あ: "あかさたなはまやらわがざだばぱぁゃ",
+  い: "いきしちにひみりぎじぢびぴぃ",
+  う: "うくすつぬふむゆるぐずづぶぷぅゅ",
+  え: "えけせてねへめれげぜでべぺぇ",
+  お: "おこそとのほもよろをごぞどぼぽぉょ",
+})) {
+  for (const ch of row) VOWEL_OF[ch] = vowel;
+}
+
+/** こーひー aceita também こおひい e こうひい: quem digita em hiragana alonga a vogal de outro jeito. */
+function longVowelMatch(input: string, pattern: string): boolean {
+  if (!pattern.includes("ー") || input.length !== pattern.length) return false;
+  return Array.from(pattern).every((ch, i) => {
+    if (input[i] === ch) return true;
+    if (ch !== "ー" || i === 0) return false;
+    const vowel = VOWEL_OF[pattern[i - 1]];
+    return input[i] === vowel || (vowel === "お" && input[i] === "う") || (vowel === "え" && input[i] === "い");
+  });
+}
+
+/** Comparação que respeita o silabário: romaji vira katakana, hiragana continua hiragana. */
+function strictKatakana(input: string): string {
+  const s = input.normalize("NFKC").replace(PUNCTUATION, "").replace(/\s+/g, "").toLowerCase();
+  return /[a-z]/.test(s) ? toKatakana(s) : s;
+}
+
 function matches(lang: Language, normalizedInput: string, pattern: string, ignoreSpaces = false) {
   const strip = (s: string) => (ignoreSpaces ? s.replace(/ /g, "") : s);
   const target = strip(normalizedInput);
-  return expandPattern(pattern).some((variant) => strip(normalizeAnswer(lang, variant)) === target);
+  return expandPattern(pattern).some((variant) => {
+    const expected = strip(normalizeAnswer(lang, variant));
+    return expected === target || (lang === "ja" && longVowelMatch(target, expected));
+  });
 }
 
 export type TextMatch =
   | { kind: "accepted"; note?: string }
   | { kind: "unnatural"; note: string }
   | { kind: "known_error"; tag: string; feedback: string }
+  /** Palavra certa, silabário errado (hiragana onde se escreve katakana). */
+  | { kind: "wrong_script"; feedback: string }
   | { kind: "unknown" };
+
+const KATAKANA_NOTE: Record<InstructionLocale, string> = {
+  "pt-BR": "A palavra está certa, mas ela se escreve em katakana.",
+  en: "The word is right, but it's written in katakana.",
+};
 
 
 const SPACING_NOTE: Record<InstructionLocale, string> = {
@@ -50,7 +88,13 @@ export function matchTextAnswer(lang: Language, input: string, key: TextKey, loc
   const normalized = normalizeAnswer(lang, input);
   if (!normalized) return { kind: "unknown" };
 
-  if (key.accepted.some((p) => matches(lang, normalized, p))) return { kind: "accepted" };
+  if (key.script === "katakana") {
+    const strict = strictKatakana(input);
+    if (key.accepted.some((p) => expandPattern(p).some((v) => strictKatakana(v) === strict))) return { kind: "accepted" };
+    if (key.accepted.some((p) => matches(lang, normalized, p))) return { kind: "wrong_script", feedback: KATAKANA_NOTE[locale] };
+  } else if (key.accepted.some((p) => matches(lang, normalized, p))) {
+    return { kind: "accepted" };
+  }
 
   if (lang === "ko" && key.accepted.some((p) => matches(lang, normalized, p, true))) {
     return {

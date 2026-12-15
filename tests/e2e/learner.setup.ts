@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { createServerClient } from "@supabase/ssr";
 import { test as setup } from "@playwright/test";
+import { signInLearner } from "./learner-account";
 
 /**
  * Entra com a conta de teste (E2E_USER_EMAIL / E2E_USER_PASSWORD no .env.local) e salva a sessão
@@ -11,28 +11,16 @@ export const LEARNER_STATE = "tests/e2e/.auth/learner.json";
 
 setup("sessão do aluno de teste", async () => {
   mkdirSync("tests/e2e/.auth", { recursive: true });
-  const email = process.env.E2E_USER_EMAIL;
-  const password = process.env.E2E_USER_PASSWORD;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!email || !password || !url || !key) {
+  const learner = await signInLearner();
+  if (!learner) {
     writeFileSync(LEARNER_STATE, JSON.stringify({ cookies: [], origins: [] }));
     return;
   }
-
-  const jar = new Map<string, string>();
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-      setAll: (cookies) => cookies.forEach(({ name, value }) => (value ? jar.set(name, value) : jar.delete(name))),
-    },
-  });
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error || !data.user) throw new Error(`Login do usuário de teste falhou: ${error?.message}`);
+  const { db, userId, jar } = learner;
 
   // Começo limpo: o RLS só deixa apagar as linhas do próprio usuário de teste.
   for (const table of ["review_logs", "memory_states", "error_events", "attempts", "lesson_progress", "enrollments", "learning_profiles"]) {
-    const { error: delError } = await supabase.from(table).delete().eq("user_id", data.user.id);
+    const { error: delError } = await db.from(table).delete().eq("user_id", userId);
     if (delError) throw new Error(`Limpeza de ${table} falhou: ${delError.message}`);
   }
 

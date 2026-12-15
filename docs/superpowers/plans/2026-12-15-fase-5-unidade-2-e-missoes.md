@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Status:** aguardando aprovação do dono do produto.
+**Status:** aprovado pelo dono em 2026-12-15 (meta de variantes: 40% dos exercícios com situação; japonês primeiro; inglês junto).
 
 **Goal:** conteúdo e motor para o Alpha durar semanas: unidade 2 dos dois idiomas, Missão no fim de cada unidade, erros recorrentes com jornada até a superação e a tela "Você".
 

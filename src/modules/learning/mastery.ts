@@ -1,6 +1,9 @@
 import type { Facet } from "@/modules/content/schema";
 import type { Grade } from "./grading";
+import { COMPETENCES, type Competence } from "./competences";
 import { retrievability, type MemoryCard } from "./memory";
+
+export { COMPETENCES, type Competence };
 
 export type FacetStatus = "new" | "learning" | "known";
 
@@ -11,18 +14,7 @@ export function facetStatus(card: MemoryCard | null): FacetStatus {
   return inReview && card.reps >= 2 ? "known" : "learning";
 }
 
-export const COMPETENCES = [
-  "vocabulary",
-  "grammar",
-  "reading",
-  "writing",
-  "listening",
-  "conversation",
-  "pronunciation",
-] as const;
-export type Competence = (typeof COMPETENCES)[number];
-
-const FACET_TO_COMPETENCE: Record<Facet, Competence> = {
+export const FACET_TO_COMPETENCE: Record<Facet, Competence> = {
   meaning_recognition: "vocabulary",
   meaning_recall: "vocabulary",
   usage: "grammar",

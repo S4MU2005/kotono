@@ -4,6 +4,7 @@
  */
 import type { Course } from "../../src/modules/content/schema";
 import { L, char, grammar, phrase, word } from "../helpers";
+import { koreanMission1 } from "./mission-01";
 
 const j = (id: string, text: string, roman: string, mnemonic?: string) => char("ko", `ko.jamo.${id}`, text, roman, mnemonic);
 
@@ -689,77 +690,7 @@ export const koreanUnit1: Course = {
             },
           ],
         },
-        // ───────────────────────────── Avaliação
-        {
-          id: "ko.l1.u1.a",
-          position: 8,
-          title: L("Avaliação da unidade 1"),
-          canDo: L("Mostrar o que você aprendeu em leitura, escuta, vocabulário e gramática."),
-          prerequisites: ["ko.l1.u1.7"],
-          isAssessment: true,
-          blocks: [
-            { kind: "exercises", exerciseIds: ["ko.l1.u1.a.e1", "ko.l1.u1.a.e2", "ko.l1.u1.a.e3", "ko.l1.u1.a.e4", "ko.l1.u1.a.e5", "ko.l1.u1.a.e6", "ko.l1.u1.a.e7", "ko.l1.u1.a.e8"] },
-            { kind: "summary", recap: L("Os itens que você errou entraram nas suas revisões."), itemIds: [] },
-          ],
-          exercises: [
-            {
-              id: "ko.l1.u1.a.e1", type: "character_recognition", lang: "ko", prompt: L("Como se lê?"),
-              targets: [{ itemId: "ko.jamo.yeo", facet: "reading" }],
-              payload: { char: "여", options: [{ id: "yeo", text: "yeo" }, { id: "ya", text: "ya" }, { id: "yo", text: "yo" }] },
-              answerKey: { correct: "yeo", explanation: L("ㅕ: dois galhos para dentro = yeo.") },
-            },
-            {
-              id: "ko.l1.u1.a.e2", type: "audio_to_text", lang: "ko", prompt: L("Qual foi?"),
-              targets: [{ itemId: "ko.w.ppul", facet: "listening" }],
-              payload: { audioText: "뿔", options: [{ id: "a", text: "불" }, { id: "b", text: "풀" }, { id: "c", text: "뿔" }] },
-              answerKey: { correct: "c", explanation: L("뿔 (ppul): tenso, sem sopro.") },
-            },
-            {
-              id: "ko.l1.u1.a.e3", type: "fill_blank", lang: "ko", prompt: L("이에요 ou 예요?"),
-              targets: [{ itemId: "ko.g.ieyo-yeyo", facet: "usage" }],
-              payload: { before: "저는 선생님", after: ".", translation: L("Eu sou professor(a)."), options: ["이에요", "예요"] },
-              answerKey: { accepted: ["이에요"], model: "이에요", explanation: L("님 tem 받침: 이에요."), knownErrors: [{ pattern: "예요", tag: "copula.ieyo_yeyo", feedback: L("예요 é para palavras sem 받침.") }] },
-            },
-            {
-              id: "ko.l1.u1.a.e4", type: "multiple_choice", lang: "ko", prompt: L("Como se diz \"leite\"?"),
-              targets: [{ itemId: "ko.w.uyu", facet: "meaning_recall" }],
-              payload: { question: "leite", questionLang: "pt-BR", options: [{ id: "a", text: "우유" }, { id: "b", text: "오이" }, { id: "c", text: "아이" }] },
-              answerKey: { correct: "a", explanation: L("우유 = leite.") },
-            },
-            {
-              id: "ko.l1.u1.a.e5", type: "dictation", lang: "ko", prompt: L("Escreva o que ouvir."),
-              targets: [{ itemId: "ko.w.chaek", facet: "writing" }],
-              payload: { audioText: "책" },
-              answerKey: { accepted: ["책"], model: "책", explanation: L("책 = livro.") },
-            },
-            {
-              id: "ko.l1.u1.a.e6", type: "match_pairs", lang: "ko", prompt: L("Associe."),
-              targets: [{ itemId: "ko.w.namu", facet: "meaning_recognition" }, { itemId: "ko.w.bada", facet: "meaning_recognition" }, { itemId: "ko.w.hanguk", facet: "meaning_recognition" }],
-              payload: {
-                left: ["나무", "바다", "한국"].map((t, i) => ({ id: `l${i}`, text: t, lang: "ko" as const })),
-                right: ["árvore", "mar", "Coreia"].map((t, i) => ({ id: `r${i}`, text: t, lang: "pt-BR" as const })),
-              },
-              answerKey: { pairs: { l0: "r0", l1: "r1", l2: "r2" }, explanation: L("나무 árvore · 바다 mar · 한국 Coreia.") },
-            },
-            {
-              id: "ko.l1.u1.a.e7", type: "error_identification", lang: "ko", prompt: L("Toque no trecho com erro."),
-              targets: [{ itemId: "ko.g.anieyo", facet: "usage" }],
-              payload: { segments: ["아니요,", "의사이", "아니에요."], translation: L("Não, não sou médico(a).") },
-              answerKey: { wrongIndex: 1, correction: "의사가", tag: "particle.i_ga", explanation: L("의사 termina em vogal: 가 아니에요.") },
-            },
-            {
-              id: "ko.l1.u1.a.e8", type: "contextual_translation", lang: "ko", prompt: L("Apresente-se em coreano."),
-              targets: [{ itemId: "ko.w.brazil-saram", facet: "meaning_recall" }, { itemId: "ko.g.eun-neun", facet: "usage" }],
-              payload: { situation: L("Alguém quer saber de onde você é."), source: L("Eu sou brasileiro(a).") },
-              answerKey: {
-                accepted: ["(저는) 브라질 사람이에요"],
-                model: "저는 브라질 사람이에요.",
-                explanation: L("저는 + 브라질 사람 + 이에요."),
-                unnatural: [{ pattern: "나는 브라질 사람이에요", note: L("나는 é casual; com desconhecidos use 저는.") }],
-              },
-            },
-          ],
-        },
+        koreanMission1,
       ],
     },
   ],

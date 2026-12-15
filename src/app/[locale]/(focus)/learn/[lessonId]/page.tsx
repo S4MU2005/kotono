@@ -6,7 +6,7 @@ import { LessonPlayer } from "@/components/lesson/lesson-player";
 import { catalog } from "@/server/content/catalog";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
 import { getLearningLanguages } from "@/server/learning/dashboard";
-import { getLessonView, getProgress, isUnlocked } from "@/server/learning/queries";
+import { getLessonView, getProgress, isStamped, isUnlocked } from "@/server/learning/queries";
 import { getInstructionLocale } from "@/server/i18n/instruction";
 import { getMessages } from "@/server/i18n/messages";
 import { InstructionProvider } from "@/components/i18n/i18n-provider";
@@ -35,8 +35,10 @@ async function Lesson({ params }: { params: Promise<{ lessonId: string }> }) {
       </main>
     );
   }
-  const startBlock = own?.status === "in_progress" ? own.currentBlock : 0;
-  const completed = [...progress].filter(([, p]) => p.status === "completed" || p.status === "mastered").map(([id]) => id);
+  // Missão sem rodada iniciada (progresso antigo) recomeça da abertura, que é onde a rodada é criada.
+  const resumable = own?.status === "in_progress" && (!entry.lesson.isAssessment || own.mission);
+  const startBlock = resumable ? own.currentBlock : 0;
+  const completed = entry.unit.lessons.filter((l) => isStamped(l, progress)).map((l) => l.id);
   return (
     <InstructionProvider locale={instruction}>
       <LessonPlayer lesson={view} startBlock={startBlock} completedLessonIds={completed} />

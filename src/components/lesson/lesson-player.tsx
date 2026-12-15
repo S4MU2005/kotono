@@ -10,9 +10,9 @@ import { RomanizationToggle } from "@/components/learning/romanization-toggle";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { VoiceNotice } from "@/components/learning/audio-button";
 import { useSound } from "@/components/learning/use-sound";
-import { completeLesson, saveLessonProgress, type CompletionStats } from "@/server/actions/learning";
+import { completeLesson, saveLessonProgress, startMission, type CompletionStats } from "@/server/actions/learning";
 import type { LessonView } from "@/server/learning/queries";
-import { CharacterIntro, Dialogue, Grammar, Shadowing, VocabIntro } from "./blocks";
+import { CharacterIntro, Dialogue, Grammar, MissionBrief, Shadowing, VocabIntro } from "./blocks";
 import { LessonComplete } from "./lesson-complete";
 
 type Step = { blockIndex: number; exerciseId?: string };
@@ -81,14 +81,28 @@ export function LessonPlayer({
     });
   };
 
-  const next = () => {
-    if (isLast) return finish();
+  const advance = () => {
     const nextStep = steps[index + 1];
     setIndex(index + 1);
     window.scrollTo({ top: 0 });
     if (mode === "live" && nextStep.blockIndex !== step.blockIndex) {
       void saveLessonProgress({ lessonId: lesson.id, blockIndex: nextStep.blockIndex });
     }
+  };
+
+  const next = () => {
+    if (isLast) return finish();
+    if (block.kind !== "mission_brief" || mode !== "live") return advance();
+    // A rodada precisa existir no servidor antes da primeira resposta.
+    startTransition(async () => {
+      const res = await startMission({ lessonId: lesson.id });
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setError(null);
+      advance();
+    });
   };
 
   const onExerciseDone = (result: ExerciseResult) => {
@@ -106,7 +120,7 @@ export function LessonPlayer({
     return (
       <LessonComplete
         lesson={lesson}
-        completedLessonIds={[...new Set([...completedLessonIds, lesson.id])]}
+        completedLessonIds={finished.mission && !finished.mission.stamped ? completedLessonIds : [...new Set([...completedLessonIds, lesson.id])]}
         correct={results.filter((r) => r.correct).length}
         answered={answered}
         bestStreak={bestStreak}
@@ -181,6 +195,7 @@ export function LessonPlayer({
             {block.kind === "dialogue" ? <Dialogue lines={block.lines} lang={lesson.language} /> : null}
             {block.kind === "grammar" ? <Grammar block={block} lang={lesson.language} /> : null}
             {block.kind === "shadowing" ? <Shadowing lines={block.lines} lang={lesson.language} /> : null}
+            {block.kind === "mission_brief" ? <MissionBrief scene={block.scene} goals={block.goals} /> : null}
             {block.kind === "culture" ? <p className="paper-card max-w-prose rounded-[var(--radius-panel)] p-5 leading-relaxed">{tx(block.text)}</p> : null}
             {block.kind === "summary" ? (
               <div className="flex flex-col gap-4">
@@ -190,7 +205,7 @@ export function LessonPlayer({
             ) : null}
             <div className="flex flex-col gap-2">
               <Button onClick={next} disabled={pending} className="min-w-40 self-start">
-                {isLast ? (pending ? t.common.saving : t.lesson.finish) : t.common.continue}
+                {isLast ? (pending ? t.common.saving : t.lesson.finish) : block.kind === "mission_brief" ? t.lesson.mission.start : t.common.continue}
               </Button>
               {error ? (
                 <p role="alert" className="text-stamp">

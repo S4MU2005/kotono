@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { catalog } from "@/server/content/catalog";
 import { createLearningRepo } from "@/server/db/learning-repo";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
@@ -8,6 +9,7 @@ import { processAttempt, processSelfCheck } from "@/server/learning/process-atte
 import { getStudyStats } from "@/server/learning/queries";
 import { getActionMessages } from "@/server/i18n/messages";
 import { getActionInstructionLocale } from "@/server/i18n/instruction";
+import { scoreMission, type MissionAttempt, type MissionResult, type MissionState } from "@/modules/learning/mission";
 import { evaluateExercise, type Evaluation } from "@/modules/exercises/evaluate";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -94,14 +96,58 @@ export async function saveLessonProgress(raw: unknown): Promise<Result<null>> {
   return error ? { ok: false, error: await friendly(error) } : { ok: true, data: null };
 }
 
-export type CompletionStats = { dayStreak: number; dueByTomorrow: number };
+const lessonInput = z.object({ lessonId: z.string().max(120) });
+
+async function readMission(db: SupabaseClient, lessonId: string) {
+  const { data } = await db.from("lesson_progress").select("status, mission").eq("lesson_id", lessonId).maybeSingle();
+  return { status: data?.status as string | undefined, mission: (data?.mission as MissionState | null) ?? null };
+}
+
+/** Começa uma rodada da Missão: só as tentativas a partir de agora contam para a nota. */
+export async function startMission(raw: unknown): Promise<Result<null>> {
+  const parsed = lessonInput.safeParse(raw);
+  const entry = parsed.success ? catalog.lesson(parsed.data.lessonId) : null;
+  if (!entry?.lesson.isAssessment) return { ok: false, error: (await getActionMessages()).errors.invalidLesson };
+  const ctx = await context();
+  if (!ctx) return { ok: false, error: (await getActionMessages()).common.sessionExpired };
+  const current = await readMission(ctx.db, entry.lesson.id);
+  const now = new Date().toISOString();
+  // Refazer não tira o carimbo já ganho.
+  const mission: MissionState = { startedAt: now, ...(current.mission?.passedAt ? { passedAt: current.mission.passedAt } : {}) };
+  const status = current.status === "completed" || current.status === "mastered" ? current.status : "in_progress";
+  const { error } = await ctx.db
+    .from("lesson_progress")
+    .upsert({ user_id: ctx.userId, lesson_id: entry.lesson.id, status, current_block: 0, mission, updated_at: now });
+  return error ? { ok: false, error: await friendly(error) } : { ok: true, data: null };
+}
+
+export type CompletionStats = { dayStreak: number; dueByTomorrow: number; mission?: MissionResult & { stamped: boolean } };
 
 export async function completeLesson(raw: unknown): Promise<Result<CompletionStats>> {
-  const parsed = z.object({ lessonId: z.string().max(120) }).safeParse(raw);
-  if (!parsed.success || !catalog.lesson(parsed.data.lessonId)) return { ok: false, error: (await getActionMessages()).errors.invalidLesson };
+  const parsed = lessonInput.safeParse(raw);
+  const entry = parsed.success ? catalog.lesson(parsed.data.lessonId) : null;
+  if (!parsed.success || !entry) return { ok: false, error: (await getActionMessages()).errors.invalidLesson };
   const ctx = await context();
   if (!ctx) return { ok: false, error: (await getActionMessages()).common.sessionExpired };
   const now = new Date().toISOString();
+
+  let mission: MissionState | undefined;
+  if (entry.lesson.isAssessment) {
+    const state = (await readMission(ctx.db, entry.lesson.id)).mission;
+    if (!state) return { ok: false, error: (await getActionMessages()).errors.missionNotStarted };
+    const { data, error } = await ctx.db
+      .from("attempts")
+      .select("exercise_id, answer, created_at")
+      .in("exercise_id", entry.lesson.exercises.map((e) => e.id))
+      .gte("created_at", state.startedAt)
+      .order("created_at", { ascending: true })
+      .limit(500);
+    if (error) return { ok: false, error: await friendly(error) };
+    const attempts: MissionAttempt[] = (data ?? []).map((r) => ({ exerciseId: r.exercise_id as string, answer: r.answer, createdAt: r.created_at as string }));
+    const result = scoreMission(entry.lesson.exercises, attempts, state.startedAt);
+    const passedAt = state.passedAt ?? (result.passed ? now : undefined);
+    mission = { startedAt: state.startedAt, result, ...(passedAt ? { passedAt } : {}) };
+  }
   const { error } = await ctx.db.from("lesson_progress").upsert({
     user_id: ctx.userId,
     lesson_id: parsed.data.lessonId,
@@ -109,10 +155,11 @@ export async function completeLesson(raw: unknown): Promise<Result<CompletionSta
     current_block: 0,
     completed_at: now,
     updated_at: now,
+    ...(mission ? { mission } : {}),
   });
   if (error) return { ok: false, error: await friendly(error) };
   const stats = await getStudyStats(ctx.db);
-  return { ok: true, data: { dayStreak: stats.dayStreak, dueByTomorrow: stats.dueByTomorrow } };
+  return { ok: true, data: { dayStreak: stats.dayStreak, dueByTomorrow: stats.dueByTomorrow, ...(mission?.result ? { mission: { ...mission.result, stamped: Boolean(mission.passedAt) } } : {}) } };
 }
 
 /** Só em desenvolvimento: corrige sem login e sem salvar (página /design/lesson). */

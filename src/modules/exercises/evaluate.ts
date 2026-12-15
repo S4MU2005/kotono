@@ -54,6 +54,7 @@ const VERDICTS: Record<InstructionLocale, { right: string; notYet: string; unkno
 // Seguro porque a avaliação é síncrona: nenhuma outra chamada roda no meio dela.
 let current: InstructionLocale = "pt-BR";
 const pt = (l: LocalizedText) => pickText(l, current);
+const plain = (t: string | LocalizedText) => (typeof t === "string" ? t : pt(t));
 
 function missTags(ex: ExerciseDefinition) {
   return ex.targets.map((t) => `miss:${t.itemId}:${t.facet}`);
@@ -83,6 +84,8 @@ function evaluateText(ex: ExerciseDefinition, key: TextKey, input: string): Eval
         correctAnswer: key.model,
         errorTags: [m.tag, ...missTags(ex)],
       });
+    case "wrong_script":
+      return result(ex, false, `${m.feedback} ${explanation}`, { correctAnswer: key.model, errorTags: ["script.katakana", ...missTags(ex)] });
     case "unknown": {
       if (ex.type === "sentence_production" || ex.type === "contextual_translation") {
         return {
@@ -117,7 +120,8 @@ export function evaluateExercise(ex: ExerciseDefinition, answer: unknown, locale
       const correct = optionId === ex.answerKey.correct;
       const specific = ex.answerKey.byOption?.[optionId];
       const explanation = correct || !specific ? pt(ex.answerKey.explanation) : `${pt(specific)} ${pt(ex.answerKey.explanation)}`;
-      const right = ex.payload.options.find((o) => o.id === ex.answerKey.correct)?.text;
+      const rightText = ex.payload.options.find((o) => o.id === ex.answerKey.correct)?.text;
+      const right = rightText === undefined ? undefined : plain(rightText);
       return result(ex, correct, explanation, correct ? {} : { correctAnswer: right });
     }
     case "fill_blank":

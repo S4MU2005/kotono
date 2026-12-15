@@ -139,7 +139,7 @@ async function Dashboard() {
                   <li
                     key={s.lessonId}
                     title={s.title}
-                    className={`grid aspect-square place-items-center text-xl ${d.language === "ja" ? "rounded-full" : "rounded-[6px]"} ${
+                    className={`grid aspect-square place-items-center text-xl ${s.isMission ? "rounded-[8px] ring-2 ring-offset-2 ring-offset-sheet ring-current/40" : d.language === "ja" ? "rounded-full" : "rounded-[6px]"} ${
                       s.done ? "-rotate-6 border-[3px] border-stamp text-stamp" : "border-[1.5px] border-dashed border-grid text-grid"
                     }`}
                   >

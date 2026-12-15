@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { completeLessons } from "./learner-account";
+import { walkLesson } from "./solve";
 
 /**
  * Fluxo completo com login (onboarding → aula → revisão → painel), em português e em inglês.
@@ -44,6 +46,37 @@ test("português: onboarding, primeira aula, revisão e painel", async ({ page }
   await page.goto("/pt/dashboard");
   await expect(page.getByText("Sequência")).toBeVisible();
   await expect(page.getByRole("region", { name: "Sequência" })).toContainText(/1\s*dia seguido/);
+});
+
+test("Missão: abaixo de 70% numa habilidade, fica pendente sem bloquear a trilha", async ({ page }) => {
+  test.setTimeout(240_000);
+  await completeLessons(["ja.l1.u1.7"]);
+  await page.goto("/pt/learn/ja.l1.u1.a");
+  await page.screenshot({ path: "test-results/missao-abertura.png", fullPage: true });
+  await walkLesson(page, { missRegister: true });
+  await expect(page.getByRole("heading", { name: "Missão concluída, ainda sem o carimbo" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("region", { name: "Sua nota por habilidade" })).toContainText("50%");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "test-results/missao-pendente.png", fullPage: true });
+  await page.goto("/pt/learn");
+  await expect(page.getByRole("link", { name: "Pendente · Refazer a Missão" })).toBeVisible();
+});
+
+test("Missão: com tudo certo, ganha o carimbo e as notas", async ({ page }) => {
+  test.setTimeout(240_000);
+  await completeLessons(["ja.l1.u1.7"]);
+
+  await page.goto("/pt/learn/ja.l1.u1.a");
+  await walkLesson(page);
+  await expect(page.getByRole("heading", { name: "Missão cumprida!" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Você ganhou o carimbo especial da unidade.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Sua nota por habilidade" })).toContainText("✓ 100%");
+
+  await page.waitForTimeout(800);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: "test-results/missao-cumprida.png", fullPage: true });
+  await page.goto("/pt/learn");
+  await expect(page.getByRole("link", { name: /Missão cumprida · Refazer/ })).toBeVisible();
 });
 
 test("inglês: o painel e a conta aparecem em inglês para o mesmo aluno", async ({ page }) => {

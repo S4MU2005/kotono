@@ -11,7 +11,7 @@ import { publicExercise, type PublicExercise } from "@/modules/exercises/public"
 import { catalog } from "@/server/content/catalog";
 import { pickText } from "@/modules/i18n/content";
 import type { InstructionLocale } from "@/modules/i18n/locales";
-import { getProgress, getStudyStats, isUnlocked, lessonGlyph, type PassportStamp } from "./queries";
+import { getProgress, getStudyStats, isStamped, isUnlocked, passportStamp, type PassportStamp } from "./queries";
 
 export type Language = "ja" | "ko";
 
@@ -124,10 +124,7 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
     weak,
     passport: {
       unitTitle: pickText(unit.title, locale),
-      stamps: unit.lessons.map((l) => {
-        const s = progress.get(l.id)?.status;
-        return { lessonId: l.id, glyph: lessonGlyph(l, language), title: pickText(l.title, locale), done: s === "completed" || s === "mastered" };
-      }),
+      stamps: unit.lessons.map((l) => ({ ...passportStamp(l, language, locale), done: isStamped(l, progress) })),
     },
     otherLanguage: (["ja", "ko"] as const).find((l) => l !== language && !languages.some((x) => x.language === l)) ?? null,
   };
@@ -142,6 +139,7 @@ export async function loadReviewSession(
   mode: "due" | "practice",
   limit: number,
   track: Track = "culture",
+  locale: InstructionLocale = "pt-BR",
   now = new Date(),
 ): Promise<ReviewSessionData> {
   const rows = await memoryRows(db, language);
@@ -164,7 +162,7 @@ export async function loadReviewSession(
   const upcoming = rows.filter((r) => r.due_at > nowIso).map((r) => r.due_at).sort();
   return {
     language,
-    exercises: ids.map((id) => publicExercise(catalog.exercise(id)!.exercise)),
+    exercises: ids.map((id) => publicExercise(catalog.exercise(id)!.exercise, { locale })),
     dueTotal: rows.filter((r) => r.due_at <= nowIso).length,
     nextDueAt: upcoming[0] ?? null,
     mode,

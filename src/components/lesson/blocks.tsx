@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useRomanization } from "@/components/learning/use-romanization";
 import { SpeakLine } from "@/components/learning/speak-line";
 import { useRecognition } from "@/components/learning/use-recognition";
-import type { LearningItem, LessonBlock } from "@/modules/content/schema";
+import type { LearningItem, LessonBlock, LocalizedText } from "@/modules/content/schema";
 
 type Lang = "ja" | "ko";
 
@@ -162,6 +162,26 @@ export function Shadowing({ lines, lang }: { lines: Line[]; lang: Lang }) {
         {url ? <audio controls src={url} className="h-11" /> : null}
       </div>
       {error ? <p className="text-small text-ink-muted">{error}</p> : null}
+    </div>
+  );
+}
+
+/** Abertura da Missão: a cena, o que conseguir e como ela é avaliada. */
+export function MissionBrief({ scene, goals }: { scene: LocalizedText; goals: LocalizedText[] }) {
+  const { t } = useI18n();
+  const tx = useContentText();
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="paper-card max-w-prose rounded-[var(--radius-panel)] p-5 text-lg leading-relaxed">{tx(scene)}</p>
+      <div className="flex flex-col gap-2">
+        <h2 className="font-semibold">{t.lesson.mission.goals}</h2>
+        <ul className="flex list-disc flex-col gap-1 pl-5">
+          {goals.map((g, i) => (
+            <li key={i}>{tx(g)}</li>
+          ))}
+        </ul>
+      </div>
+      <p className="max-w-prose text-small text-ink-muted">{t.lesson.mission.rule}</p>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import type { LearningItem, Lesson } from "@/modules/content/schema";
 import { dayStreak, startOfLocalDayAfter } from "@/modules/learning/streak";
 import { pickText } from "@/modules/i18n/content";
 import { coverage } from "@/modules/content/coverage";
+import type { MissionState } from "@/modules/learning/mission";
 import { resolveExerciseId } from "@/modules/content/tracks";
 import type { Track } from "@/modules/content/schema";
 import type { InstructionLocale } from "@/modules/i18n/locales";
@@ -31,13 +32,25 @@ export async function getStudyStats(db: SupabaseClient, now = new Date()) {
 
 export type LessonStatus = "not_started" | "in_progress" | "completed" | "mastered";
 
-export async function getProgress(): Promise<Map<string, { status: LessonStatus; currentBlock: number }>> {
+export type LessonProgress = { status: LessonStatus; currentBlock: number; mission: MissionState | null };
+
+export async function getProgress(): Promise<Map<string, LessonProgress>> {
   const db = await createSupabaseServerClient();
-  const map = new Map<string, { status: LessonStatus; currentBlock: number }>();
+  const map = new Map<string, LessonProgress>();
   if (!db) return map;
-  const { data } = await db.from("lesson_progress").select("lesson_id, status, current_block");
-  for (const row of data ?? []) map.set(row.lesson_id, { status: row.status as LessonStatus, currentBlock: row.current_block });
+  const { data } = await db.from("lesson_progress").select("lesson_id, status, current_block, mission");
+  for (const row of data ?? []) {
+    map.set(row.lesson_id, { status: row.status as LessonStatus, currentBlock: row.current_block, mission: (row.mission as MissionState | null) ?? null });
+  }
   return map;
+}
+
+/** Ganha o carimbo: aula concluída, ou Missão aprovada (concluir sem passar deixa pendente). */
+export function isStamped(lesson: Lesson, progress: Map<string, Pick<LessonProgress, "status" | "mission">>): boolean {
+  const p = progress.get(lesson.id);
+  if (!p) return false;
+  if (lesson.isAssessment) return Boolean(p.mission?.passedAt);
+  return p.status === "completed" || p.status === "mastered";
 }
 
 export function isUnlocked(lesson: Lesson, progress: Map<string, { status: LessonStatus }>) {
@@ -47,7 +60,7 @@ export function isUnlocked(lesson: Lesson, progress: Map<string, { status: Lesso
   });
 }
 
-export type PassportStamp = { lessonId: string; glyph: string; title: string };
+export type PassportStamp = { lessonId: string; glyph: string; title: string; isMission: boolean };
 
 export type LessonView = {
   id: string;
@@ -84,12 +97,14 @@ export function getLessonView(lessonId: string, locale: InstructionLocale = "pt-
   }
   const learnedItemIds = lesson.blocks.flatMap((b) => (b.kind === "character_intro" || b.kind === "vocab_intro" ? b.itemIds : []));
   const lessons = unit.lessons;
-  const index = lessons.findIndex((l) => l.id === lesson.id);
+  // A última aula da unidade leva à Missão, e a Missão leva à primeira aula da unidade seguinte.
+  const path = course.units.flatMap((u) => u.lessons);
+  const index = path.findIndex((l) => l.id === lesson.id);
   return {
     id: lesson.id,
     language: course.language,
-    passport: lessons.map((l) => ({ lessonId: l.id, glyph: lessonGlyph(l, course.language), title: pickText(l.title, locale) })),
-    nextLessonId: lessons[index + 1]?.id ?? null,
+    passport: lessons.map((l) => passportStamp(l, course.language, locale)),
+    nextLessonId: path[index + 1]?.id ?? null,
     learnedItemIds,
     usesFallback: locale !== "pt-BR" && coverage({ lesson, items: Object.values(items) }, locale).ratio < 1,
     title: pickText(lesson.title, locale),
@@ -103,11 +118,15 @@ export function getLessonView(lessonId: string, locale: InstructionLocale = "pt-
         .filter((ex) => !ex.variantOf)
         .map((ex) => {
           const shown = resolveExerciseId(lesson, ex.id, track);
-          return [ex.id, publicExercise(lesson.exercises.find((e) => e.id === shown)!)];
+          return [ex.id, publicExercise(lesson.exercises.find((e) => e.id === shown)!, { locale })];
         }),
     ),
     items,
   };
+}
+
+export function passportStamp(lesson: Lesson, language: "ja" | "ko", locale: InstructionLocale): PassportStamp {
+  return { lessonId: lesson.id, glyph: lessonGlyph(lesson, language), title: pickText(lesson.title, locale), isMission: Boolean(lesson.isAssessment) };
 }
 
 /** Símbolo do carimbo de uma aula no passaporte: o primeiro caractere apresentado nela. */

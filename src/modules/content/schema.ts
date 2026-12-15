@@ -53,7 +53,9 @@ export const learningItemSchema = z.object({
 });
 export type LearningItem = z.input<typeof learningItemSchema>;
 
-const option = z.object({ id, text: z.string().min(1) });
+/** Texto na língua-alvo (string) ou no idioma das explicações (localizado). `publicExercise` entrega já resolvido. */
+const textOrLocalized = z.union([z.string().min(1), localizedText]);
+const option = z.object({ id, text: textOrLocalized });
 
 /** Gabarito de resposta digitada. Padrões aceitam `(opcional)` e `{a|b}`. */
 export const textKeySchema = z.object({
@@ -61,6 +63,8 @@ export const textKeySchema = z.object({
   /** Resposta modelo mostrada ao aluno. */
   model: z.string().min(1),
   explanation: localizedText,
+  /** A resposta precisa estar em katakana (o campo já escreve katakana). Sem isto, hiragana e katakana valem igual. */
+  script: z.literal("katakana").optional(),
   unnatural: z.array(z.object({ pattern: z.string().min(1), note: localizedText })).optional(),
   knownErrors: z
     .array(z.object({ pattern: z.string().min(1), tag: z.string().min(1), feedback: localizedText }))
@@ -90,7 +94,8 @@ export const exerciseSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("multiple_choice"),
-    payload: z.object({ question: z.string().min(1), questionLang: z.enum(["ja", "ko", "pt-BR"]), options: z.array(option).min(2) }),
+    /** questionLang "pt-BR" = idioma das explicações. */
+    payload: z.object({ question: textOrLocalized, questionLang: z.enum(["ja", "ko", "pt-BR"]), options: z.array(option).min(2) }),
     answerKey: choiceKey,
   }),
   z.object({
@@ -114,8 +119,8 @@ export const exerciseSchema = z.discriminatedUnion("type", [
     ...base,
     type: z.literal("match_pairs"),
     payload: z.object({
-      left: z.array(z.object({ id, text: z.string(), lang: z.enum(["ja", "ko", "pt-BR"]) })).min(2),
-      right: z.array(z.object({ id, text: z.string(), lang: z.enum(["ja", "ko", "pt-BR"]) })).min(2),
+      left: z.array(z.object({ id, text: textOrLocalized, lang: z.enum(["ja", "ko", "pt-BR"]) })).min(2),
+      right: z.array(z.object({ id, text: textOrLocalized, lang: z.enum(["ja", "ko", "pt-BR"]) })).min(2),
     }),
     answerKey: z.object({ pairs: z.record(z.string(), z.string()), explanation: localizedText }),
   }),
@@ -226,6 +231,8 @@ export const blockSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("exercises"), exerciseIds: z.array(id).min(1) }),
   z.object({ kind: z.literal("shadowing"), lines: z.array(line).min(1) }),
   z.object({ kind: z.literal("culture"), title: localizedText, text: localizedText }),
+  /** Abertura da Missão: onde você está e o que precisa conseguir. */
+  z.object({ kind: z.literal("mission_brief"), scene: localizedText, goals: z.array(localizedText).min(1) }),
   z.object({ kind: z.literal("summary"), recap: localizedText, itemIds: z.array(id) }),
 ]);
 export type LessonBlock = z.input<typeof blockSchema>;
@@ -236,7 +243,7 @@ export const lessonSchema = z.object({
   title: localizedText,
   canDo: localizedText,
   prerequisites: z.array(id),
-  /** Avaliação de unidade: itens interleaved, nota por competência. */
+  /** Missão da unidade: cena com objetivo, nota por competência (src/modules/learning/mission.ts). */
   isAssessment: z.boolean().optional(),
   blocks: z.array(blockSchema).min(1),
   exercises: z.array(exerciseSchema),
@@ -365,8 +372,16 @@ export function validateCourse(course: Course): ValidationIssue[] {
   return issues;
 }
 
+/** Com `script: "katakana"` o campo só escreve katakana: uma resposta com hiragana seria impossível de digitar. */
+const KATAKANA_ONLY = /^[\u30a1-\u30fa\u30fc\s、。・！？!?.,(){}|]+$/;
+
 function answerKeyProblems(ex: ExerciseDefinition): string[] {
   const problems: string[] = [];
+  if ("script" in ex.answerKey && ex.answerKey.script === "katakana") {
+    for (const text of [ex.answerKey.model, ...ex.answerKey.accepted]) {
+      if (!KATAKANA_ONLY.test(text)) problems.push(`${ex.id}: "${text}" não é só katakana, mas o campo só escreve katakana`);
+    }
+  }
   switch (ex.type) {
     case "multiple_choice":
     case "audio_to_text":

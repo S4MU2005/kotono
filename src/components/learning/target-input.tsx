@@ -12,13 +12,15 @@ type Props = {
   onSubmit: () => void;
   disabled?: boolean;
   label: string;
+  /** "katakana": o romaji vira katakana (e - vira ー). */
+  script?: "katakana";
 };
 
 /**
  * Campo de resposta na língua-alvo. Japonês: romaji vira kana enquanto digita (wanakana).
  * Coreano: aceita o teclado coreano do sistema ou o teclado na tela.
  */
-export function TargetInput({ lang, value, onChange, onSubmit, disabled, label }: Props) {
+export function TargetInput({ lang, value, onChange, onSubmit, disabled, label, script }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const [showKeyboard, setShowKeyboard] = useState(lang === "ko");
   const { t } = useI18n();
@@ -26,14 +28,14 @@ export function TargetInput({ lang, value, onChange, onSubmit, disabled, label }
   useEffect(() => {
     const el = ref.current;
     if (lang !== "ja" || !el) return;
-    bind(el, { IMEMode: true });
+    bind(el, { IMEMode: script === "katakana" ? "toKatakana" : true });
     const sync = () => onChange(el.value);
     el.addEventListener("input", sync);
     return () => {
       el.removeEventListener("input", sync);
       unbind(el);
     };
-  }, [lang, onChange]);
+  }, [lang, onChange, script]);
 
   return (
     <div className="flex flex-col gap-3">
@@ -60,7 +62,7 @@ export function TargetInput({ lang, value, onChange, onSubmit, disabled, label }
         className="min-h-12 rounded-[var(--radius-control)] border border-grid bg-sheet px-4 text-target-lg"
       />
       {lang === "ja" ? (
-        <p className="text-small text-ink-muted">{t.exercise.romajiHelp}</p>
+        <p className="text-small text-ink-muted">{script === "katakana" ? t.exercise.katakanaHelp : t.exercise.romajiHelp}</p>
       ) : (
         <>
           <button type="button" onClick={() => setShowKeyboard((s) => !s)} className="self-start text-small text-ai underline-offset-4 hover:underline">

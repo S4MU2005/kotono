@@ -1,6 +1,6 @@
 "use client";
 
-import { useContentText, useI18n } from "@/components/i18n/i18n-provider";
+import { useContentText, useI18n, useInstructionLocale } from "@/components/i18n/i18n-provider";
 import { useEffect } from "react";
 import { AudioButton } from "@/components/learning/audio-button";
 import { CharacterStage } from "@/components/learning/character-stage";
@@ -12,6 +12,7 @@ type ChoiceType = "multiple_choice" | "audio_to_text" | "character_recognition" 
 export function ChoiceExercise({ exercise, answer, onAnswer, disabled }: ExerciseViewProps<ChoiceType>) {
   const { t } = useI18n();
   const tx = useContentText();
+  const instruction = useInstructionLocale();
   const options = exercise.payload.options;
   const selected = answer && "optionId" in answer ? answer.optionId : null;
   const optionLang = exercise.type === "multiple_choice" && exercise.payload.questionLang !== "pt-BR" ? undefined : exercise.type === "character_recognition" ? undefined : exercise.lang;
@@ -43,7 +44,7 @@ export function ChoiceExercise({ exercise, answer, onAnswer, disabled }: Exercis
         </dl>
       ) : null}
       {exercise.type === "multiple_choice" ? (
-        <p className="text-target-lg" lang={exercise.payload.questionLang === "pt-BR" ? "pt-BR" : exercise.lang}>
+        <p className="text-target-lg" lang={exercise.payload.questionLang === "pt-BR" ? instruction : exercise.lang}>
           {exercise.payload.question}
         </p>
       ) : null}

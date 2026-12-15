@@ -72,7 +72,7 @@ export function TextExercise({ exercise, answer, onAnswer, onSubmit, disabled }:
           ))}
         </div>
       ) : (
-        <TargetInput lang={lang} value={text} onChange={setText} onSubmit={onSubmit} disabled={disabled} label={t.exercise.yourAnswer} />
+        <TargetInput lang={lang} value={text} onChange={setText} onSubmit={onSubmit} disabled={disabled} label={t.exercise.yourAnswer} script={exercise.script} />
       )}
     </div>
   );

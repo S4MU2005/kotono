@@ -4,6 +4,7 @@
  */
 import type { Course } from "../../src/modules/content/schema";
 import { L, char, grammar, phrase, word } from "../helpers";
+import { japaneseMission1 } from "./mission-01";
 
 const k = (id: string, text: string, roman: string, mnemonic?: string) => char("ja", `ja.kana.${id}`, text, roman, mnemonic);
 
@@ -794,72 +795,7 @@ export const japaneseUnit1: Course = {
             },
           ],
         },
-        // ───────────────────────────── Avaliação
-        {
-          id: "ja.l1.u1.a",
-          position: 8,
-          title: L("Avaliação da unidade 1"),
-          canDo: L("Mostrar o que você aprendeu em leitura, escuta, vocabulário e gramática."),
-          prerequisites: ["ja.l1.u1.7"],
-          isAssessment: true,
-          blocks: [
-            { kind: "exercises", exerciseIds: ["ja.l1.u1.a.e1", "ja.l1.u1.a.e2", "ja.l1.u1.a.e3", "ja.l1.u1.a.e4", "ja.l1.u1.a.e5", "ja.l1.u1.a.e6", "ja.l1.u1.a.e7", "ja.l1.u1.a.e8"] },
-            { kind: "summary", recap: L("Os itens que você errou entraram nas suas revisões."), itemIds: [] },
-          ],
-          exercises: [
-            {
-              id: "ja.l1.u1.a.e1", type: "character_recognition", lang: "ja", prompt: L("Como se lê?"),
-              targets: [{ itemId: "ja.kana.ne", facet: "reading" }],
-              payload: { char: "ね", options: [{ id: "ne", text: "ne" }, { id: "nu", text: "nu" }, { id: "re", text: "re" }] },
-              answerKey: { correct: "ne", explanation: L("ね (ne): o gato com o rabo enrolado."), byOption: { re: L("れ (re) não tem o laço no final.") } },
-            },
-            {
-              id: "ja.l1.u1.a.e2", type: "audio_to_text", lang: "ja", prompt: L("Ouça e escolha."),
-              targets: [{ itemId: "ja.p.sumimasen", facet: "listening" }],
-              payload: { audioText: "すみません", options: [{ id: "a", text: "すみません" }, { id: "b", text: "そうですか" }, { id: "c", text: "こんばんは" }] },
-              answerKey: { correct: "a", explanation: L("すみません = com licença / desculpe.") },
-            },
-            {
-              id: "ja.l1.u1.a.e3", type: "multiple_choice", lang: "ja", prompt: L("Como se diz \"professor(a)\"?"),
-              targets: [{ itemId: "ja.w.sensei", facet: "meaning_recall" }],
-              payload: { question: "professor(a)", questionLang: "pt-BR", options: [{ id: "a", text: "せんせい" }, { id: "b", text: "がくせい" }, { id: "c", text: "かいしゃいん" }] },
-              answerKey: { correct: "a", explanation: L("せんせい = professor(a).") },
-            },
-            {
-              id: "ja.l1.u1.a.e4", type: "fill_blank", lang: "ja", prompt: L("Complete com a partícula certa."),
-              targets: [{ itemId: "ja.g.no", facet: "usage" }],
-              payload: { before: "にほんご", after: "せんせいです。", translation: L("Sou professor(a) de japonês."), options: ["の", "は", "か"] },
-              answerKey: { accepted: ["の"], model: "の", explanation: L("の liga os dois substantivos: professor de japonês."), knownErrors: [{ pattern: "は", tag: "particle.no_wa", feedback: L("は marcaria o tópico; aqui é \"professor DE japonês\".") }] },
-            },
-            {
-              id: "ja.l1.u1.a.e5", type: "dictation", lang: "ja", prompt: L("Escreva o que ouvir."),
-              targets: [{ itemId: "ja.w.sushi", facet: "writing" }],
-              payload: { audioText: "すし" },
-              answerKey: { accepted: ["すし"], model: "すし", explanation: L("すし (sushi).") },
-            },
-            {
-              id: "ja.l1.u1.a.e6", type: "conjugation", lang: "ja", prompt: L("Passe para a negativa educada."),
-              targets: [{ itemId: "ja.g.janai", facet: "usage" }],
-              payload: { base: "にほんじんです", form: L("negativa educada (não sou japonês)") },
-              answerKey: { accepted: ["にほんじん{じゃないです|じゃありません|ではありません}"], model: "にほんじんじゃないです", explanation: L("です → じゃないです.") },
-            },
-            {
-              id: "ja.l1.u1.a.e7", type: "match_pairs", lang: "ja", prompt: L("Associe."),
-              targets: [{ itemId: "ja.w.asa", facet: "meaning_recognition" }, { itemId: "ja.w.kasa", facet: "meaning_recognition" }, { itemId: "ja.w.isu", facet: "meaning_recognition" }],
-              payload: {
-                left: ["あさ", "かさ", "いす"].map((t, i) => ({ id: `l${i}`, text: t, lang: "ja" as const })),
-                right: ["manhã", "guarda-chuva", "cadeira"].map((t, i) => ({ id: `r${i}`, text: t, lang: "pt-BR" as const })),
-              },
-              answerKey: { pairs: { l0: "r0", l1: "r1", l2: "r2" }, explanation: L("あさ manhã · かさ guarda-chuva · いす cadeira.") },
-            },
-            {
-              id: "ja.l1.u1.a.e8", type: "contextual_translation", lang: "ja", prompt: L("Responda em japonês."),
-              targets: [{ itemId: "ja.g.ka", facet: "usage" }, { itemId: "ja.w.jin", facet: "meaning_recall" }],
-              payload: { situation: L("Você quer saber se Tanaka é japonês."), source: L("Tanaka, você é japonês?") },
-              answerKey: { accepted: ["たなかさんは にほんじんですか"], model: "たなかさんは にほんじんですか。", explanation: L("Nome + さん + は + にほんじん + ですか.") },
-            },
-          ],
-        },
+        japaneseMission1,
       ],
     },
   ],

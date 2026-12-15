@@ -3,7 +3,7 @@ import { localeRedirect } from "@/server/i18n/locale";
 import { LocalLink as Link } from "@/components/nav/local-link";
 import { Suspense } from "react";
 import { catalog } from "@/server/content/catalog";
-import { getProgress, isUnlocked, type LessonStatus } from "@/server/learning/queries";
+import { getProgress, isStamped, isUnlocked, type LessonStatus } from "@/server/learning/queries";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
 import { getLearningLanguages } from "@/server/learning/dashboard";
 import { getInstructionLocale } from "@/server/i18n/instruction";
@@ -54,10 +54,11 @@ async function Path() {
                   const p = progress.get(lesson.id);
                   const unlocked = isUnlocked(lesson, progress);
                   const status: LessonStatus | "locked" = !unlocked && !p ? "locked" : p?.status ?? "not_started";
+                  const missionPending = Boolean(lesson.isAssessment && status === "completed" && !isStamped(lesson, progress));
                   return (
                     <li key={lesson.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                       <div className="flex flex-col">
-                        <span className="font-semibold">{lesson.position <= 7 ? `${unit.position}.${lesson.position} ` : ""}{pickText(lesson.title, inst)}</span>
+                        <span className="font-semibold">{!lesson.isAssessment ? `${unit.position}.${lesson.position} ` : ""}{pickText(lesson.title, inst)}</span>
                         <span className="text-small text-ink-muted">{pickText(lesson.canDo, inst)}</span>
                       </div>
                       {status === "locked" ? (
@@ -66,10 +67,14 @@ async function Path() {
                         <Link
                           href={`/learn/${lesson.id}`}
                           className={`min-h-11 rounded-[var(--radius-control)] px-4 py-2.5 text-small font-semibold ${
-                            status === "completed" || status === "mastered" ? "border border-grid text-ink-muted" : "bg-ai text-on-ai"
+                            !missionPending && (status === "completed" || status === "mastered") ? "border border-grid text-ink-muted" : "bg-ai text-on-ai"
                           }`}
                         >
-                          {status === "completed" || status === "mastered" ? `${STATUS_LABEL[status]} · ${t.path.redo}` : STATUS_LABEL[status]}
+                          {missionPending
+                            ? t.path.missionPending
+                            : status === "completed" || status === "mastered"
+                              ? `${lesson.isAssessment ? t.path.missionPassed : STATUS_LABEL[status]} · ${t.path.redo}`
+                              : STATUS_LABEL[status]}
                         </Link>
                       )}
                     </li>

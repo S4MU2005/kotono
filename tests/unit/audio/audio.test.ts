@@ -64,12 +64,12 @@ describe("áudio-pergunta no navegador", () => {
     answerKey: { model: "すし", accepted: [], explanation: L("すし.") },
   };
   it("com o áudio pronto, manda só o endereço, sem o texto falado", () => {
-    const pub = publicExercise(dictation, { ja: true, ko: false });
+    const pub = publicExercise(dictation, { audioReady: { ja: true, ko: false } });
     expect(JSON.stringify(pub)).not.toContain("すし");
     expect(pub.type === "dictation" && pub.payload.audioSrc).toBe("/audio/ja/x-ja.x.e1.mp3");
   });
   it("sem o áudio, manda o texto para a voz do navegador", () => {
-    const pub = publicExercise(dictation, { ja: false, ko: false });
+    const pub = publicExercise(dictation, { audioReady: { ja: false, ko: false } });
     expect(pub.type === "dictation" && pub.payload.audioText).toBe("すし");
   });
 });

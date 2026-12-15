@@ -62,6 +62,14 @@ describe("RLS dos dados do aluno", () => {
     ).rejects.toThrow(/row-level security/i);
   });
 
+  it("a Missão de A só é vista e alterada por A", async () => {
+    await db.asUser(A, `insert into public.lesson_progress (user_id, lesson_id, status, mission) values ($1, 'ja.l1.u1.1', 'in_progress', '{"startedAt":"2026-01-01T00:00:00Z"}')`, [A]);
+    expect(await db.asUser(B, `select mission from public.lesson_progress`)).toHaveLength(0);
+    await db.asUser(B, `update public.lesson_progress set mission = '{"passedAt":"2026-01-01T00:00:00Z"}'`);
+    const rows = await db.asUser(A, `select mission from public.lesson_progress`);
+    expect(rows[0].mission).toEqual({ startedAt: "2026-01-01T00:00:00Z" });
+  });
+
   it("anon não lê dados de aluno", async () => {
     await expect(db.asAnon(`select * from public.memory_states`)).rejects.toThrow(/permission denied/i);
   });

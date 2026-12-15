@@ -1,6 +1,8 @@
-import type { ExerciseDefinition } from "@/modules/content/schema";
+import type { ExerciseDefinition, LocalizedText } from "@/modules/content/schema";
 import { exerciseAudioPath } from "@/modules/audio/paths";
 import { AUDIO_READY } from "@/modules/audio/ready";
+import { pickText } from "@/modules/i18n/content";
+import type { InstructionLocale } from "@/modules/i18n/locales";
 import { seededShuffle } from "./shuffle";
 
 type AudioQuestionType = "audio_to_text" | "dictation";
@@ -11,39 +13,62 @@ type AudioQuestionType = "audio_to_text" | "dictation";
  */
 export type PublicAudio = { audioSrc: string; audioText?: undefined } | { audioText: string; audioSrc?: undefined };
 
-type Public<T extends ExerciseDefinition> = T["type"] extends AudioQuestionType
-  ? Pick<T, "id" | "type" | "lang" | "prompt"> & { payload: Omit<T["payload"], "audioText"> & PublicAudio }
-  : Pick<T, "id" | "type" | "lang" | "prompt" | "payload">;
+/** Textos "string ou localizado" chegam ao navegador já como string, no idioma das explicações. */
+type Plain<T> = string extends T ? Exclude<T, LocalizedText> : T extends (infer U)[] ? Plain<U>[] : T extends object ? { [K in keyof T]: Plain<T[K]> } : T;
 
-/**
- * Opções em ordem embaralhada e estável. No conteúdo, a resposta certa costuma ser escrita primeiro;
- * sem isto, clicar sempre na primeira opção acertaria quase tudo.
- */
-function shuffledPayload(ex: ExerciseDefinition): ExerciseDefinition["payload"] {
-  if (ex.type === "roleplay") {
-    return {
-      ...ex.payload,
-      turns: ex.payload.turns.map((turn, i) => (turn.speaker === "learner" ? { ...turn, options: seededShuffle(turn.options, `${ex.id}:${i}`) } : turn)),
-    };
-  }
-  if ("options" in ex.payload && ex.payload.options) {
-    return { ...ex.payload, options: seededShuffle<unknown>(ex.payload.options, ex.id) } as ExerciseDefinition["payload"];
-  }
-  return ex.payload;
-}
+type Public<T extends ExerciseDefinition> = Pick<T, "id" | "type" | "lang" | "prompt"> & {
+  payload: T["type"] extends AudioQuestionType ? Omit<Plain<T["payload"]>, "audioText"> & PublicAudio : Plain<T["payload"]>;
+  /** Silabário que o campo de resposta escreve. */
+  script?: "katakana";
+};
 
 /** Versão do exercício que pode ir ao navegador: sem gabarito e sem alvos internos. */
 export type PublicExercise = {
   [T in ExerciseDefinition as T["type"]]: Public<T>;
 }[ExerciseDefinition["type"]];
 
-export function publicExercise(ex: ExerciseDefinition, audioReady: Record<"ja" | "ko", boolean> = AUDIO_READY): PublicExercise {
-  const { id, type, lang, prompt } = ex;
-  const payload = shuffledPayload(ex);
-  if ((ex.type === "audio_to_text" || ex.type === "dictation") && audioReady[ex.lang]) {
-    const { audioText: _spoken, ...rest } = payload as { audioText: string };
-    void _spoken;
-    return { id, type, lang, prompt, payload: { ...rest, audioSrc: exerciseAudioPath(ex.lang, ex.id) } } as PublicExercise;
+type Options = { id: string; text: string | LocalizedText }[];
+
+/**
+ * Textos no idioma das explicações e opções em ordem embaralhada e estável. No conteúdo, a resposta
+ * certa costuma ser escrita primeiro; sem isto, clicar sempre na primeira opção acertaria quase tudo.
+ */
+function publicPayload(ex: ExerciseDefinition, locale: InstructionLocale) {
+  const plain = (t: string | LocalizedText) => (typeof t === "string" ? t : pickText(t, locale));
+  const options = (list: Options, seed: string) => seededShuffle(list, seed).map((o) => ({ ...o, text: plain(o.text) }));
+  switch (ex.type) {
+    case "roleplay":
+      return {
+        ...ex.payload,
+        turns: ex.payload.turns.map((turn, i) => (turn.speaker === "learner" ? { ...turn, options: options(turn.options, `${ex.id}:${i}`) } : turn)),
+      };
+    case "multiple_choice":
+      return { ...ex.payload, question: plain(ex.payload.question), options: options(ex.payload.options, ex.id) };
+    case "audio_to_text":
+    case "character_recognition":
+    case "register_choice":
+      return { ...ex.payload, options: options(ex.payload.options, ex.id) };
+    case "fill_blank":
+      return ex.payload.options ? { ...ex.payload, options: seededShuffle(ex.payload.options, ex.id) } : ex.payload;
+    case "match_pairs": {
+      const side = (list: { id: string; text: string | LocalizedText; lang: string }[]) => list.map((x) => ({ ...x, text: plain(x.text) }));
+      return { left: side(ex.payload.left), right: side(ex.payload.right) };
+    }
+    default:
+      return ex.payload;
   }
-  return { id, type, lang, prompt, payload } as PublicExercise;
+}
+
+export function publicExercise(
+  ex: ExerciseDefinition,
+  { locale = "pt-BR", audioReady = AUDIO_READY }: { locale?: InstructionLocale; audioReady?: Record<"ja" | "ko", boolean> } = {},
+): PublicExercise {
+  const { id, type, lang, prompt } = ex;
+  const payload: Record<string, unknown> = { ...publicPayload(ex, locale) };
+  if ((ex.type === "audio_to_text" || ex.type === "dictation") && audioReady[ex.lang]) {
+    delete payload.audioText;
+    payload.audioSrc = exerciseAudioPath(ex.lang, ex.id);
+  }
+  const script = "script" in ex.answerKey ? ex.answerKey.script : undefined;
+  return { id, type, lang, prompt, payload, ...(script ? { script } : {}) } as unknown as PublicExercise;
 }
