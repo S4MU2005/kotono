@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "language": {
+      "type": "string",
+      "enum": [
+        "ja",
+        "ko"
+      ]
+    },
+    "original": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "correct",
+        "acceptable_unnatural",
+        "incorrect",
+        "cannot_judge"
+      ]
+    },
+    "corrected": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "points": {
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "quote": {
+            "type": "string",
+            "minLength": 1
+          },
+          "correction": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "comprehension",
+              "grammar",
+              "register",
+              "vocabulary",
+              "spelling",
+              "naturalness"
+            ]
+          },
+          "tag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "knowledgeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*$"
+            }
+          }
+        },
+        "required": [
+          "quote",
+          "correction",
+          "category",
+          "tag",
+          "why",
+          "knowledgeIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "registerUsed": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "low"
+      ]
+    }
+  },
+  "required": [
+    "language",
+    "original",
+    "verdict",
+    "corrected",
+    "points",
+    "registerUsed",
+    "confidence"
+  ],
+  "additionalProperties": false
+}

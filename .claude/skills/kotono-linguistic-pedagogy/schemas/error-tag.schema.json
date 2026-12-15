@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "tag": {
+      "type": "string",
+      "pattern": "^[a-z]+\\.[a-z0-9_]+$"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "ja",
+        "ko"
+      ]
+    },
+    "label": {
+      "type": "object",
+      "properties": {
+        "pt-BR": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "pt-BR",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "contrast": {
+      "type": "object",
+      "properties": {
+        "pt-BR": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "pt-BR",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "l1": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "pt",
+          "en",
+          "ko",
+          "ja",
+          "any"
+        ]
+      }
+    },
+    "evidenceLevel": {
+      "type": "string",
+      "enum": [
+        "study",
+        "contrastive_analysis",
+        "hypothesis"
+      ]
+    },
+    "drillExerciseIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      }
+    }
+  },
+  "required": [
+    "tag",
+    "language",
+    "label",
+    "contrast",
+    "l1",
+    "evidenceLevel",
+    "drillExerciseIds"
+  ],
+  "additionalProperties": false
+}

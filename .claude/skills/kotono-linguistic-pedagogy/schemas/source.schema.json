@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "study",
+        "institutional",
+        "dataset",
+        "ai_evaluation"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authors": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "year": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "doi": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "verification": {
+      "type": "string",
+      "enum": [
+        "page_read",
+        "abstract_read",
+        "metadata_only",
+        "search_only",
+        "not_confirmed"
+      ]
+    },
+    "checkedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "finding": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "limits": {
+      "type": "string",
+      "minLength": 1
+    },
+    "usedFor": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "licence": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ingest": {
+          "type": "string",
+          "enum": [
+            "yes",
+            "lookup_only",
+            "no"
+          ]
+        },
+        "commercial": {
+          "type": "string",
+          "enum": [
+            "allowed",
+            "forbidden",
+            "ambiguous",
+            "unknown"
+          ]
+        },
+        "shareAlike": {
+          "type": "boolean"
+        },
+        "attribution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name",
+        "ingest",
+        "commercial",
+        "shareAlike",
+        "attribution",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "title",
+    "authors",
+    "year",
+    "url",
+    "verification",
+    "checkedAt",
+    "finding",
+    "limits",
+    "usedFor"
+  ],
+  "additionalProperties": false
+}

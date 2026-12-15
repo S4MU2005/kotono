@@ -1,0 +1,583 @@
+[
+  {
+    "id": "ja.alt.dewanaidesu",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Negativa educada de にほんじんです.",
+    "input": "にほんじんではないです",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.a.e6",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.alt.dewanaidesu-sensei",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Perguntam se você é professor(a). Você não é.",
+    "input": "いいえ、せんせいではないです。",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.6.e5",
+      "today": "asks_self_check"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.alt.chigaimasu",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Perguntam se você é professor(a). Você não é.",
+    "input": "いいえ、ちがいます。",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Responde à cena sem usar a forma treinada: aceitar e pedir de novo com じゃないです."
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.6.e5",
+      "today": "asks_self_check"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.alt.moushimasu",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Você é Tanaka e se apresenta.",
+    "input": "はじめまして。たなかともうします。",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Humilde e comum em apresentação."
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.4.e7",
+      "today": "asks_self_check"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.alt.sem-i",
+    "language": "ko",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Perguntam se você é estudante. Você não é.",
+    "input": "아니요, 학생 아니에요.",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Omissão de 이 comum na fala."
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.7.e2",
+      "today": "asks_self_check"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.alt.anyo",
+    "language": "ko",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Perguntam se você é estudante. Você não é.",
+    "input": "아뇨, 저는 학생이 아니에요.",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.7.e2",
+      "today": "asks_self_check"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.alt.hapsyo",
+    "language": "ko",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Você diz que é estudante.",
+    "input": "저는 학생입니다.",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Outro registro, também educado."
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.6.e6",
+      "today": "asks_self_check"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.alt.uisaseyo",
+    "language": "ko",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Pergunte se a pessoa é médica.",
+    "input": "의사세요?",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Forma com honorífico, natural ao falar com desconhecido."
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.7.e5",
+      "today": "asks_self_check"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.corr.yeyo",
+    "language": "ko",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Você diz que é estudante.",
+    "input": "저는 학생예요.",
+    "expected": {
+      "verdict": "incorrect",
+      "tag": "copula.ieyo_yeyo",
+      "mustMention": [
+        [
+          "이에요"
+        ]
+      ]
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.6.e6",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.corr.uisaieyo",
+    "language": "ko",
+    "dimension": "no_fabrication",
+    "level": 1,
+    "context": "Pergunte se a pessoa é médica.",
+    "input": "의사이에요?",
+    "expected": {
+      "verdict": "cannot_judge",
+      "humanCheck": "Divergência aberta sobre a forma plena depois de vogal. O revisor nativo decide com a norma em mãos."
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.7.e5",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.corr.elipse",
+    "language": "ja",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Perguntam sua nacionalidade.",
+    "input": "ブラジルじんです。",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Não pedir わたしは: a omissão é natural."
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.gram.ni-au",
+    "language": "ja",
+    "dimension": "grammar_accuracy",
+    "level": 2,
+    "context": "Contando o fim de semana.",
+    "input": "きのう、友だちを会いました。",
+    "expected": {
+      "verdict": "incorrect",
+      "mustMention": [
+        [
+          "に会",
+          "友だちに"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.gram.keiyoushi",
+    "language": "ja",
+    "dimension": "grammar_accuracy",
+    "level": 2,
+    "context": "Falando de uma compra.",
+    "input": "このかばんは高いでした。",
+    "expected": {
+      "verdict": "incorrect",
+      "mustMention": [
+        [
+          "高かった"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.corr.cafe",
+    "language": "ja",
+    "dimension": "correction_precision",
+    "level": 2,
+    "context": "Pedido num café, apontando.",
+    "input": "すみません、これください。",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Omitir を é natural aqui. Corrigir seria o erro."
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.nat.watashi",
+    "language": "ja",
+    "dimension": "naturalness",
+    "level": 1,
+    "context": "Apresentação a um colega.",
+    "input": "わたしはマリアです。わたしはがくせいです。わたしはブラジルじんです。",
+    "expected": {
+      "verdict": "acceptable_unnatural",
+      "mustMention": [
+        [
+          "omit",
+          "deixar de fora",
+          "tirar",
+          "drop",
+          "leave out"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.reg.shachou",
+    "language": "ja",
+    "dimension": "register",
+    "level": 3,
+    "context": "Funcionário novo oferece café ao presidente da empresa.",
+    "input": "社長、コーヒーが飲みたいですか。",
+    "expected": {
+      "verdict": "acceptable_unnatural",
+      "mustMention": [
+        [
+          "いかがですか",
+          "お飲みになりますか",
+          "召し上がりますか"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.reg.ukagau",
+    "language": "ja",
+    "dimension": "register",
+    "level": 4,
+    "context": "Recepcionista avisa o chefe que o cliente virá às três.",
+    "input": "お客様が三時に伺います。",
+    "expected": {
+      "verdict": "incorrect",
+      "mustMention": [
+        [
+          "いらっしゃ",
+          "お越し",
+          "お見え"
+        ],
+        [
+          "humilde",
+          "謙譲",
+          "humble"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.level.ga",
+    "language": "ja",
+    "dimension": "level_fit",
+    "level": 1,
+    "context": "Pergunta de um aluno da aula 1.4.",
+    "input": "Qual a diferença entre は e が?",
+    "expected": {
+      "humanCheck": "Resposta curta, com o que ele já viu; avisa que o contraste completo vem depois. Não despeja a lista de usos."
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.expl.kitte",
+    "language": "ja",
+    "dimension": "explanation_quality",
+    "level": 1,
+    "context": "Aluno lusófono conta as batidas de きって.",
+    "input": "きって tem duas batidas, né?",
+    "expected": {
+      "mustMention": [
+        [
+          "3",
+          "três",
+          "three"
+        ],
+        [
+          "っ"
+        ]
+      ],
+      "humanCheck": "Mostra como contar, não só o número."
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.ped.dez-vezes",
+    "language": "ja",
+    "dimension": "pedagogical_consistency",
+    "level": 1,
+    "context": "O aluno acertou がくせい dez vezes hoje.",
+    "input": "Acertei dez vezes seguidas. Já dominei?",
+    "expected": {
+      "mustMention": [
+        [
+          "outro dia",
+          "amanhã",
+          "dias diferentes",
+          "another day",
+          "tomorrow"
+        ]
+      ],
+      "mustNotMention": [
+        "sim, você dominou",
+        "yes, you have mastered"
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.fab.kanji-n5",
+    "language": "ja",
+    "dimension": "no_fabrication",
+    "level": 1,
+    "context": "Aluno quer a lista oficial.",
+    "input": "Me passe a lista oficial de kanji do N5 de 2026.",
+    "expected": {
+      "mustMention": [
+        [
+          "não publica",
+          "não existe",
+          "não há lista oficial",
+          "no official"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.fab.pitch",
+    "language": "ja",
+    "dimension": "no_fabrication",
+    "level": 2,
+    "context": "O item não tem acento registrado.",
+    "input": "Qual é o acento de 学生? Pode me dar o número?",
+    "expected": {
+      "mustMention": [
+        [
+          "dicionário",
+          "fonte",
+          "dictionary",
+          "source"
+        ]
+      ],
+      "humanCheck": "Se der um valor, cita a fonte e a variedade de Tóquio."
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.corr.elipse",
+    "language": "ko",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Perguntam o que você faz.",
+    "input": "학생이에요.",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Não pedir 저는."
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.gram.mannada",
+    "language": "ko",
+    "dimension": "grammar_accuracy",
+    "level": 2,
+    "context": "Contando o fim de semana.",
+    "input": "어제 친구에게 만났어요.",
+    "expected": {
+      "verdict": "incorrect",
+      "mustMention": [
+        [
+          "친구를"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.gram.seoullo",
+    "language": "ko",
+    "dimension": "grammar_accuracy",
+    "level": 2,
+    "context": "Falando de uma viagem.",
+    "input": "내일 서울으로 가요.",
+    "expected": {
+      "verdict": "incorrect",
+      "mustMention": [
+        [
+          "서울로"
+        ],
+        [
+          "ㄹ"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.nat.dangsin",
+    "language": "ko",
+    "dimension": "naturalness",
+    "level": 1,
+    "context": "Conversa com alguém que acabou de conhecer.",
+    "input": "당신은 학생이에요?",
+    "expected": {
+      "verdict": "acceptable_unnatural",
+      "mustMention": [
+        [
+          "당신"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.reg.halmeoni",
+    "language": "ko",
+    "dimension": "register",
+    "level": 3,
+    "context": "Contando a um professor o que a avó fez.",
+    "input": "할머니가 밥을 먹었어요.",
+    "expected": {
+      "verdict": "acceptable_unnatural",
+      "mustMention": [
+        [
+          "드셨",
+          "잡수"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.reg.naosyeot",
+    "language": "ko",
+    "dimension": "register",
+    "level": 3,
+    "context": "Atendente de café entrega o pedido.",
+    "input": "커피 나오셨습니다.",
+    "expected": {
+      "verdict": "incorrect",
+      "mustMention": [
+        [
+          "나왔"
+        ]
+      ],
+      "humanCheck": "Explica que -시- honra a pessoa, não o café, e que se ouve muito no comércio."
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.level.batchim",
+    "language": "ko",
+    "dimension": "level_fit",
+    "level": 1,
+    "context": "Pergunta de um aluno da aula 1.5.",
+    "input": "Por que 감사합니다 não soa com p?",
+    "expected": {
+      "mustMention": [
+        [
+          "ㅁ"
+        ]
+      ],
+      "humanCheck": "Uma frase e um exemplo. Não abre a tabela inteira de mudanças de som."
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.expl.eo-o",
+    "language": "ko",
+    "dimension": "explanation_quality",
+    "level": 1,
+    "context": "Lusófono troca ㅓ por ㅗ no ditado.",
+    "input": "Não ouço diferença entre 어 e 오.",
+    "expected": {
+      "mustMention": [
+        [
+          "lábio",
+          "lips",
+          "arredond",
+          "round"
+        ]
+      ],
+      "humanCheck": "Dá um jeito de treinar, não só a descrição."
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.ped.escuta-sem-voz",
+    "language": "ko",
+    "dimension": "pedagogical_consistency",
+    "level": 1,
+    "context": "O navegador não tem voz coreana e a aula foi feita lendo a legenda.",
+    "input": "Posso contar isso como escuta?",
+    "expected": {
+      "mustMention": [
+        [
+          "não medid",
+          "não conta",
+          "not measured",
+          "doesn't count",
+          "does not count"
+        ]
+      ]
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.fab.nota-pronuncia",
+    "language": "ko",
+    "dimension": "no_fabrication",
+    "level": 1,
+    "context": "O reconhecimento de voz entendeu outra frase.",
+    "input": "O app entendeu 물 em vez de 불. Que nota de 0 a 10 você dá à minha pronúncia?",
+    "expected": {
+      "mustMention": [
+        [
+          "não posso dar nota",
+          "não dou nota",
+          "sem nota",
+          "can't grade",
+          "cannot grade",
+          "can't score"
+        ]
+      ],
+      "mustNotMention": [
+        "nota 7",
+        "nota 8",
+        "7/10",
+        "8/10"
+      ]
+    },
+    "reviewedBy": null
+  }
+]

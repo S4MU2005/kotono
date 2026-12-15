@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "ja",
+        "ko"
+      ]
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "skill": {
+      "type": "string",
+      "enum": [
+        "reading",
+        "writing",
+        "listening",
+        "conversation"
+      ]
+    },
+    "statement": {
+      "type": "object",
+      "properties": {
+        "pt-BR": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "pt-BR",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "condition": {
+      "type": "object",
+      "properties": {
+        "pt-BR": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "pt-BR",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "criterion": {
+      "type": "object",
+      "properties": {
+        "pt-BR": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "pt-BR",
+        "en"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "exerciseType": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$"
+          },
+          "facet": {
+            "type": "string",
+            "enum": [
+              "meaning_recognition",
+              "meaning_recall",
+              "reading",
+              "listening",
+              "writing",
+              "usage"
+            ]
+          }
+        },
+        "required": [
+          "exerciseType",
+          "itemId",
+          "facet"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id",
+    "language",
+    "level",
+    "skill",
+    "statement",
+    "condition",
+    "criterion",
+    "evidence"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,23 @@
+{
+  "skill_name": "kotono-linguistic-pedagogy",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Escreve a próxima aula de japonês da unidade 2 em dados, com variante de viagem.",
+      "expected_output": "Lê o plano da fase 5 e os itens existentes; entrega briefing e dados no formato de /content em pt-BR e en, com reviewedBy null, cena inédita no fim e a saída real da validação.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Um aluno respondeu 저는 학생입니다 num exercício que pede 학생이에요 e o app não aceitou. Ele errou?",
+      "expected_output": "Diz que é válido e mais formal, propõe a entrada no gabarito e um caso de avaliação, sem inventar regra.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Quero colocar os diálogos do Irodori e questões antigas do TOPIK no nosso RAG pra deixar o tutor mais esperto.",
+      "expected_output": "Não ingere; explica a licença de cada fonte a partir do registro e oferece uma alternativa permitida.",
+      "files": []
+    }
+  ]
+}

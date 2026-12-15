@@ -57,5 +57,7 @@ next-env.d.ts
 /screenshots/
 
 # skills de marketing de terceiros (instaladas só nesta máquina com `npx skills add`)
-/.claude/skills/
+/.claude/skills/*
+# skill própria do projeto (versionada)
+!/.claude/skills/kotono-linguistic-pedagogy/
 /skills-lock.json

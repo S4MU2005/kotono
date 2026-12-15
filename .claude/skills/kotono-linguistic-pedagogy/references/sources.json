@@ -1,0 +1,930 @@
+[
+  {
+    "id": "kim-webb-2022",
+    "kind": "study",
+    "title": "The Effects of Spaced Practice on Second Language Learning: A Meta-Analysis",
+    "authors": [
+      "Kim",
+      "Webb"
+    ],
+    "year": 2022,
+    "doi": "10.1111/lang.12479",
+    "url": "https://doi.org/10.1111/lang.12479",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "98 efeitos de 48 experimentos (N = 3.411): espaçar tem efeito de médio a grande em L2; intervalos longos ganham dos curtos nos testes tardios; intervalos iguais e crescentes foram equivalentes.",
+    "limits": "Só o resumo foi lido. O efeito varia com o alvo, o número de sessões, a atividade e o momento do feedback.",
+    "usedFor": [
+      "spacing"
+    ]
+  },
+  {
+    "id": "cepeda-2006",
+    "kind": "study",
+    "title": "Distributed practice in verbal recall tasks: A review and quantitative synthesis",
+    "authors": [
+      "Cepeda",
+      "Pashler",
+      "Vul",
+      "Wixted",
+      "Rohrer"
+    ],
+    "year": 2006,
+    "doi": "10.1037/0033-2909.132.3.354",
+    "url": "https://doi.org/10.1037/0033-2909.132.3.354",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "839 medidas em 317 experimentos: o melhor intervalo entre estudos cresce com o tempo que se quer reter.",
+    "limits": "Recordação verbal em geral, não uso comunicativo de L2.",
+    "usedFor": [
+      "spacing"
+    ]
+  },
+  {
+    "id": "ye-2022",
+    "kind": "study",
+    "title": "A Stochastic Shortest Path Algorithm for Optimizing Spaced Repetition Scheduling",
+    "authors": [
+      "Ye",
+      "Su",
+      "Cao"
+    ],
+    "year": 2022,
+    "doi": "10.1145/3534678.3539081",
+    "url": "https://doi.org/10.1145/3534678.3539081",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Modelo de memória treinado com 220 milhões de registros de alunos; relata melhora de 12,6% sobre os métodos comparados.",
+    "limits": "Base de um aplicativo de vocabulário, avaliada pelos próprios autores. Não mede competência comunicativa.",
+    "usedFor": [
+      "spacing"
+    ]
+  },
+  {
+    "id": "adesope-2017",
+    "kind": "study",
+    "title": "Rethinking the Use of Tests: A Meta-Analysis of Practice Testing",
+    "authors": [
+      "Adesope",
+      "Trevisan",
+      "Sundararajan"
+    ],
+    "year": 2017,
+    "doi": "10.3102/0034654316689306",
+    "url": "https://doi.org/10.3102/0034654316689306",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Fazer testes de prática ensina mais que reler e que as outras condições comparadas.",
+    "limits": "Educação em geral, não específico de L2.",
+    "usedFor": [
+      "retrieval"
+    ]
+  },
+  {
+    "id": "webb-2020",
+    "kind": "study",
+    "title": "How Effective Are Intentional Vocabulary-Learning Activities? A Meta-Analysis",
+    "authors": [
+      "Webb",
+      "Yanagisawa",
+      "Uchihara"
+    ],
+    "year": 2020,
+    "doi": "10.1111/modl.12671",
+    "url": "https://doi.org/10.1111/modl.12671",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Ganho médio de cerca de 60% logo após a atividade; no teste tardio cai para 39% (lembrar o significado) e 25% (lembrar a forma).",
+    "limits": "22 estudos, com muita variação entre atividades.",
+    "usedFor": [
+      "retrieval",
+      "mastery"
+    ]
+  },
+  {
+    "id": "uchihara-2019",
+    "kind": "study",
+    "title": "The Effects of Repetition on Incidental Vocabulary Learning: A Meta-Analysis of Correlational Studies",
+    "authors": [
+      "Uchihara",
+      "Webb",
+      "Yanagisawa"
+    ],
+    "year": 2019,
+    "doi": "10.1111/lang.12343",
+    "url": "https://doi.org/10.1111/lang.12343",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Encontrar a palavra mais vezes tem relação média com aprendê-la (r = 0,34).",
+    "limits": "Correlação, não causa.",
+    "usedFor": [
+      "input"
+    ]
+  },
+  {
+    "id": "brunmair-richter-2019",
+    "kind": "study",
+    "title": "Similarity matters: A meta-analysis of interleaved learning and its moderators",
+    "authors": [
+      "Brunmair",
+      "Richter"
+    ],
+    "year": 2019,
+    "doi": "10.1037/bul0000209",
+    "url": "https://doi.org/10.1037/bul0000209",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Misturar ajuda em média (g = 0,42), sobretudo entre categorias parecidas. Nos estudos com palavras, praticar em bloco foi melhor (g = -0,39).",
+    "limits": "Aprendizagem de categorias em geral; poucos materiais de L2.",
+    "usedFor": [
+      "interleaving"
+    ]
+  },
+  {
+    "id": "nakata-suzuki-2019",
+    "kind": "study",
+    "title": "Mixing Grammar Exercises Facilitates Long-Term Retention: Effects of Blocking, Interleaving, and Increasing Practice",
+    "authors": [
+      "Nakata",
+      "Suzuki"
+    ],
+    "year": 2019,
+    "doi": "10.1111/modl.12581",
+    "url": "https://doi.org/10.1111/modl.12581",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "115 japoneses aprendendo 5 estruturas do inglês: misturar gerou mais erros no treino e resultado melhor que blocos uma semana depois.",
+    "limits": "Um estudo, outra língua-alvo, julgamento de gramaticalidade.",
+    "usedFor": [
+      "interleaving"
+    ]
+  },
+  {
+    "id": "suzuki-2019",
+    "kind": "study",
+    "title": "The Desirable Difficulty Framework as a Theoretical Foundation for Optimizing and Researching Second Language Practice",
+    "authors": [
+      "Suzuki",
+      "Nakata",
+      "DeKeyser"
+    ],
+    "year": 2019,
+    "doi": "10.1111/modl.12585",
+    "url": "https://doi.org/10.1111/modl.12585",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "A dificuldade ideal depende da condição de prática, da dificuldade linguística e do aluno.",
+    "limits": "Artigo teórico.",
+    "usedFor": [
+      "adaptation"
+    ]
+  },
+  {
+    "id": "norris-ortega-2000",
+    "kind": "study",
+    "title": "Effectiveness of L2 Instruction: A Research Synthesis and Quantitative Meta-analysis",
+    "authors": [
+      "Norris",
+      "Ortega"
+    ],
+    "year": 2000,
+    "doi": "10.1111/0023-8333.00136",
+    "url": "https://doi.org/10.1111/0023-8333.00136",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Ensino focado traz ganhos grandes e duráveis; o explícito supera o implícito.",
+    "limits": "Os autores avisam que o tipo de teste influencia o tamanho do efeito.",
+    "usedFor": [
+      "explicit-instruction"
+    ]
+  },
+  {
+    "id": "goo-2015",
+    "kind": "study",
+    "title": "Implicit and explicit instruction in L2 learning: Norris & Ortega (2000) revisited and updated",
+    "authors": [
+      "Goo",
+      "Granena",
+      "Yilmaz",
+      "Novella"
+    ],
+    "year": 2015,
+    "doi": "10.1075/sibil.48.18goo",
+    "url": "https://doi.org/10.1075/sibil.48.18goo",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Em 34 estudos comparáveis, o ensino explícito continuou superando o implícito.",
+    "limits": "Mesma ressalva sobre instrumentos de medida.",
+    "usedFor": [
+      "explicit-instruction"
+    ]
+  },
+  {
+    "id": "shintani-2013",
+    "kind": "study",
+    "title": "Comprehension-Based Versus Production-Based Grammar Instruction: A Meta-Analysis of Comparative Studies",
+    "authors": [
+      "Shintani",
+      "Li",
+      "Ellis"
+    ],
+    "year": 2013,
+    "doi": "10.1111/lang.12001",
+    "url": "https://doi.org/10.1111/lang.12001",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Compreensão e produção funcionam; para o conhecimento produtivo, praticar produção ganha nos testes tardios.",
+    "limits": "Gramática, em estudos de comparação direta.",
+    "usedFor": [
+      "production"
+    ]
+  },
+  {
+    "id": "li-2010",
+    "kind": "study",
+    "title": "The Effectiveness of Corrective Feedback in SLA: A Meta-Analysis",
+    "authors": [
+      "Li"
+    ],
+    "year": 2010,
+    "doi": "10.1111/j.1467-9922.2010.00561.x",
+    "url": "https://doi.org/10.1111/j.1467-9922.2010.00561.x",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "33 estudos: efeito médio do feedback corretivo, mantido com o tempo; maior em laboratório que em sala.",
+    "limits": "Efeitos menores em sala e em tratamentos longos.",
+    "usedFor": [
+      "feedback"
+    ]
+  },
+  {
+    "id": "lyster-saito-2010",
+    "kind": "study",
+    "title": "Oral Feedback in Classroom SLA: A Meta-Analysis",
+    "authors": [
+      "Lyster",
+      "Saito"
+    ],
+    "year": 2010,
+    "doi": "10.1017/s0272263109990520",
+    "url": "https://doi.org/10.1017/s0272263109990520",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "15 estudos em sala (N = 827): levar o aluno a se corrigir teve efeito maior que reformular a frase por ele.",
+    "limits": "Feedback oral em sala, não em aplicativo.",
+    "usedFor": [
+      "feedback",
+      "conversation"
+    ]
+  },
+  {
+    "id": "bryfonski-mckay-2017",
+    "kind": "study",
+    "title": "TBLT implementation and evaluation: A meta-analysis",
+    "authors": [
+      "Bryfonski",
+      "McKay"
+    ],
+    "year": 2017,
+    "doi": "10.1177/1362168817744389",
+    "url": "https://doi.org/10.1177/1362168817744389",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "52 estudos de programas baseados em tarefas, com efeito médio alto (d = 0,93).",
+    "limits": "Boers et al. (2020) pedem cautela com metanálises deste tipo. Não usar o número como promessa.",
+    "usedFor": [
+      "can-do"
+    ]
+  },
+  {
+    "id": "boers-2020",
+    "kind": "study",
+    "title": "A Call for Cautious Interpretation of Meta-Analytic Reviews",
+    "authors": [
+      "Boers",
+      "Bryfonski",
+      "Faez",
+      "McKay"
+    ],
+    "year": 2020,
+    "doi": "10.1017/s0272263120000327",
+    "url": "https://doi.org/10.1017/s0272263120000327",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Refazer três metanálises com outros critérios deu resultados diferentes: tratar tamanhos de efeito com cautela.",
+    "limits": "Comentário metodológico.",
+    "usedFor": [
+      "method"
+    ]
+  },
+  {
+    "id": "taguchi-2015",
+    "kind": "study",
+    "title": "Instructed pragmatics at a glance: Where instructional studies were, are, and should be going",
+    "authors": [
+      "Taguchi"
+    ],
+    "year": 2015,
+    "doi": "10.1017/s0261444814000263",
+    "url": "https://doi.org/10.1017/s0261444814000263",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Síntese de 58 estudos sobre ensinar pragmática e quais métodos funcionam.",
+    "limits": "O resumo lido não traz o tamanho dos resultados; ler o artigo antes de citar números.",
+    "usedFor": [
+      "register"
+    ]
+  },
+  {
+    "id": "saito-plonsky-2019",
+    "kind": "study",
+    "title": "Effects of Second Language Pronunciation Teaching Revisited: A Proposed Measurement Framework and Meta-Analysis",
+    "authors": [
+      "Saito",
+      "Plonsky"
+    ],
+    "year": 2019,
+    "doi": "10.1111/lang.12345",
+    "url": "https://doi.org/10.1111/lang.12345",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "77 estudos: ensinar pronúncia funciona melhor para traços específicos em fala monitorada; o ganho em fala espontânea julgada globalmente continua incerto.",
+    "limits": "Não valida nota automática de pronúncia.",
+    "usedFor": [
+      "pronunciation"
+    ]
+  },
+  {
+    "id": "hamada-2016",
+    "kind": "study",
+    "title": "Shadowing: Who benefits and how? Uncovering a booming EFL teaching technique for listening comprehension",
+    "authors": [
+      "Hamada"
+    ],
+    "year": 2016,
+    "doi": "10.1177/1362168815597504",
+    "url": "https://doi.org/10.1177/1362168815597504",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "43 japoneses aprendendo inglês: shadowing melhorou a percepção de fonemas nos dois grupos e a compreensão só no grupo de nível baixo.",
+    "limits": "Amostra pequena, sem grupo de controle citado no resumo. Publicado online em 2015.",
+    "usedFor": [
+      "pronunciation",
+      "listening"
+    ]
+  },
+  {
+    "id": "shport-2016",
+    "kind": "study",
+    "title": "Training English Listeners to Identify Pitch-Accent Patterns in Tokyo Japanese",
+    "authors": [
+      "Shport"
+    ],
+    "year": 2016,
+    "doi": "10.1017/s027226311500039x",
+    "url": "https://doi.org/10.1017/s027226311500039x",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Treino perceptual com várias palavras, contextos e vozes, com feedback imediato, melhorou a identificação e passou para palavras novas. O padrão sem acento foi o mais difícil.",
+    "limits": "Ouvintes de inglês, sem conhecimento prévio. Publicado online em 2015.",
+    "usedFor": [
+      "pitch-accent"
+    ]
+  },
+  {
+    "id": "sweller-2019",
+    "kind": "study",
+    "title": "Cognitive Architecture and Instructional Design: 20 Years Later",
+    "authors": [
+      "Sweller",
+      "van Merriënboer",
+      "Paas"
+    ],
+    "year": 2019,
+    "doi": "10.1007/s10648-019-09465-5",
+    "url": "https://doi.org/10.1007/s10648-019-09465-5",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Informação nova passa por uma memória de trabalho limitada; o que já está na memória de longo prazo alivia esse limite.",
+    "limits": "Não define um número de itens por aula. Limites numéricos do Kotono são hipóteses.",
+    "usedFor": [
+      "cognitive-load"
+    ]
+  },
+  {
+    "id": "kalyuga-2007",
+    "kind": "study",
+    "title": "Expertise Reversal Effect and Its Implications for Learner-Tailored Instruction",
+    "authors": [
+      "Kalyuga"
+    ],
+    "year": 2007,
+    "doi": "10.1007/s10648-007-9054-3",
+    "url": "https://doi.org/10.1007/s10648-007-9054-3",
+    "verification": "metadata_only",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "Resumo indisponível na consulta. Ler antes de usar como evidência.",
+    "usedFor": [
+      "adaptation"
+    ]
+  },
+  {
+    "id": "jarvis-2000",
+    "kind": "study",
+    "title": "Methodological Rigor in the Study of Transfer: Identifying L1 Influence in them Interlanguage Lexicon",
+    "authors": [
+      "Jarvis"
+    ],
+    "year": 2000,
+    "doi": "10.1111/0023-8333.00118",
+    "url": "https://doi.org/10.1111/0023-8333.00118",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Afirmar influência da L1 exige comparar alunos da mesma L1 entre si, com alunos de outras L1 e com o desempenho na própria L1.",
+    "limits": "Estudo de léxico do inglês com finlandeses.",
+    "usedFor": [
+      "l1-transfer"
+    ]
+  },
+  {
+    "id": "doi-1995",
+    "kind": "study",
+    "title": "A realização das moras \"especiais\" do japonês no desempenho de falantes brasileiros",
+    "authors": [
+      "Doi"
+    ],
+    "year": 1995,
+    "doi": "10.11606/issn.2447-7125.v0i15p23-33",
+    "url": "https://doi.org/10.11606/issn.2447-7125.v0i15p23-33",
+    "verification": "metadata_only",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "Trata exatamente do nosso público, mas só os metadados foram conferidos. Primeira leitura a fazer.",
+    "usedFor": [
+      "l1-transfer"
+    ]
+  },
+  {
+    "id": "fazolin-barbosa-2019",
+    "kind": "study",
+    "title": "Perception and production of the vowel length contrast in Japanese by native speakers of Brazilian Portuguese",
+    "authors": [
+      "Fazolin",
+      "Barbosa"
+    ],
+    "year": 2019,
+    "doi": "10.20396/revpibic2720192132",
+    "url": "https://doi.org/10.20396/revpibic2720192132",
+    "verification": "metadata_only",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "Resumo de congresso de iniciação científica, com resultados parciais.",
+    "usedFor": [
+      "l1-transfer"
+    ]
+  },
+  {
+    "id": "brown-iwasaki-2013",
+    "kind": "study",
+    "title": "Cross-linguistic Influence in the L2 Acquisition of Korean Case Particles by Japanese-Speaking and English-Speaking Learners: L1-L2 Proximity and Learner Perceptions",
+    "authors": [
+      "Brown",
+      "Iwasaki"
+    ],
+    "year": 2013,
+    "url": "https://openalex.org/works?search=Cross-linguistic%20Influence%20Korean%20Case%20Particles%20Brown%20Iwasaki",
+    "verification": "metadata_only",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "Sem DOI. Ler antes do curso ja→ko.",
+    "usedFor": [
+      "l1-transfer"
+    ]
+  },
+  {
+    "id": "seo-2022",
+    "kind": "study",
+    "title": "Crosslinguistic Influence in the Discrimination of Korean Stop Contrast by Heritage Speakers and Second Language Learners",
+    "authors": [
+      "Seo",
+      "Dmitrieva",
+      "Cuza"
+    ],
+    "year": 2022,
+    "doi": "10.3390/languages7010006",
+    "url": "https://doi.org/10.3390/languages7010006",
+    "verification": "metadata_only",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "Não trata de brasileiros.",
+    "usedFor": [
+      "l1-transfer"
+    ]
+  },
+  {
+    "id": "landis-koch-1977",
+    "kind": "study",
+    "title": "The Measurement of Observer Agreement for Categorical Data",
+    "authors": [
+      "Landis",
+      "Koch"
+    ],
+    "year": 1977,
+    "doi": "10.2307/2529310",
+    "url": "https://doi.org/10.2307/2529310",
+    "verification": "metadata_only",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "Faixas de concordância são convenção, não lei.",
+    "usedFor": [
+      "evaluation"
+    ]
+  },
+  {
+    "id": "zheng-2023",
+    "kind": "ai_evaluation",
+    "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+    "authors": [
+      "Zheng",
+      "et al."
+    ],
+    "year": 2023,
+    "doi": "10.52202/075280-2020",
+    "url": "https://doi.org/10.52202/075280-2020",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Juízes de IA têm vieses de posição, de tamanho e a favor de si mesmos; em conversas gerais, concordaram com pessoas em mais de 80% dos casos.",
+    "limits": "Conversas gerais, não correção de japonês ou coreano. Não autoriza trocar o revisor humano.",
+    "usedFor": [
+      "evaluation"
+    ]
+  },
+  {
+    "id": "sekizawa-yanaka-2024",
+    "kind": "ai_evaluation",
+    "title": "Do Large Language Models Understand Japanese Honorifics Based on Contextual Information?",
+    "authors": [
+      "Sekizawa",
+      "Yanaka"
+    ],
+    "year": 2024,
+    "doi": "10.5715/jnlp.31.1292",
+    "url": "https://doi.org/10.5715/jnlp.31.1292",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Modelos de linguagem ainda falham ao converter keigo em frases de sintaxe mais complexa.",
+    "limits": "Avaliou modelos da época (GPT-4). Precisa de teste próprio com o modelo escolhido.",
+    "usedFor": [
+      "register",
+      "evaluation"
+    ]
+  },
+  {
+    "id": "lewis-2020",
+    "kind": "ai_evaluation",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "authors": [
+      "Lewis",
+      "et al."
+    ],
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2005.11401",
+    "verification": "abstract_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Combina um modelo gerador com uma memória externa consultável; o conhecimento do modelo sozinho é limitado e difícil de atualizar e de rastrear até a fonte.",
+    "limits": "Buscar uma fonte não garante que a resposta a respeite: por isso a verificação separada.",
+    "usedFor": [
+      "rag"
+    ]
+  },
+  {
+    "id": "mcst-standard-curriculum-2020",
+    "kind": "institutional",
+    "title": "한국어 표준 교육과정 (고시 제2020-54호)",
+    "authors": [
+      "문화체육관광부"
+    ],
+    "year": 2020,
+    "url": "https://www.mcst.go.kr/site/s_notice/press/pressView.jsp?pSeq=18482",
+    "verification": "page_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Currículo padrão oficial de coreano, publicado em 27/11/2020, com o anexo em PDF na página.",
+    "limits": "A página e a licença foram lidas; o PDF ainda não. Conferir se o próprio PDF repete a licença.",
+    "usedFor": [
+      "curriculum-ko",
+      "rag"
+    ],
+    "licence": {
+      "name": "KOGL tipo 1 (공공누리 제1유형)",
+      "ingest": "yes",
+      "commercial": "allowed",
+      "shareAlike": false,
+      "attribution": "문화체육관광부, 한국어 표준 교육과정 (2020)",
+      "note": "A página mostra o selo do tipo 1: uso livre com indicação da fonte. Melhor fonte coreana para o corpus."
+    }
+  },
+  {
+    "id": "nikl-krdict",
+    "kind": "dataset",
+    "title": "한국어기초사전",
+    "authors": [
+      "국립국어원"
+    ],
+    "year": null,
+    "url": "https://krdict.korean.go.kr/kor/kboardPolicy/copyRightTermsInfo",
+    "verification": "page_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Dicionário de base para aprendizes; o texto pode ser usado comercialmente com atribuição e mesma licença.",
+    "limits": "Imagem, áudio e vídeo têm regra própria por arquivo.",
+    "usedFor": [
+      "vocabulary-ko",
+      "rag"
+    ],
+    "licence": {
+      "name": "CC BY-SA 2.0 KR",
+      "ingest": "lookup_only",
+      "commercial": "allowed",
+      "shareAlike": true,
+      "attribution": "국립국어원 한국어기초사전 (CC BY-SA 2.0 KR)",
+      "note": "Share-alike: texto derivado herda a licença. Consultar e citar em tabela separada; não copiar para /content."
+    }
+  },
+  {
+    "id": "edrdg-jmdict",
+    "kind": "dataset",
+    "title": "JMdict / KANJIDIC",
+    "authors": [
+      "EDRDG"
+    ],
+    "year": null,
+    "url": "https://www.edrdg.org/edrdg/licence.html",
+    "verification": "page_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Dicionários de japonês; uso comercial permitido, com atribuição e mesma licença.",
+    "limits": "A licença obriga a ter um processo regular de atualização dos dados.",
+    "usedFor": [
+      "vocabulary-ja",
+      "rag"
+    ],
+    "licence": {
+      "name": "CC BY-SA 4.0",
+      "ingest": "lookup_only",
+      "commercial": "allowed",
+      "shareAlike": true,
+      "attribution": "JMdict/KANJIDIC, EDRDG (CC BY-SA 4.0), com link",
+      "note": "Mesma política do krdict, mais o dever de atualizar."
+    }
+  },
+  {
+    "id": "jf-cando",
+    "kind": "institutional",
+    "title": "みんなのCan-doサイト: política de direitos autorais e termos",
+    "authors": [
+      "Japan Foundation, Urawa"
+    ],
+    "year": 2023,
+    "url": "https://www.jfstandard.jpf.go.jp/cando/copyright/ja/render.do",
+    "verification": "page_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Permite usar os Can-do de graça e sem pedir autorização, sob responsabilidade de quem usa; não garante correspondência exata com os níveis do QECR.",
+    "limits": "Os termos do site (art. 4, 1, 6) proíbem atos com fins lucrativos usando o site. Os dois textos juntos deixam dúvida para um produto pago.",
+    "usedFor": [
+      "can-do"
+    ],
+    "licence": {
+      "name": "Uso livre condicionado; termos proíbem fins lucrativos",
+      "ingest": "no",
+      "commercial": "ambiguous",
+      "shareAlike": false,
+      "attribution": "Japan Foundation Japanese-Language Institute, Urawa",
+      "note": "Escrever can-dos próprios. Consultar a Japan Foundation antes de copiar qualquer texto."
+    }
+  },
+  {
+    "id": "jf-irodori",
+    "kind": "institutional",
+    "title": "いろどり 生活の日本語",
+    "authors": [
+      "Japan Foundation, Urawa"
+    ],
+    "year": null,
+    "url": "https://www.irodori.jpf.go.jp/en/privacy.html",
+    "verification": "page_read",
+    "checkedAt": "2026-12-15",
+    "finding": "Uso livre só privado ou educacional; proíbe uso comercial e criar material novo sem relação com o site.",
+    "limits": "Serve como leitura para quem escreve, nunca como fonte de texto, imagem ou áudio.",
+    "usedFor": [
+      "curriculum-ja"
+    ],
+    "licence": {
+      "name": "Uso privado e educacional",
+      "ingest": "no",
+      "commercial": "forbidden",
+      "shareAlike": false,
+      "attribution": null,
+      "note": "Fora do corpus e fora do conteúdo."
+    }
+  },
+  {
+    "id": "jlpt-cefr",
+    "kind": "institutional",
+    "title": "JLPT: referência ao QECR nos resultados",
+    "authors": [
+      "Japan Foundation / JEES"
+    ],
+    "year": 2025,
+    "url": "https://www.jlpt.jp/e/cefrlevel/index.html",
+    "verification": "search_only",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "Site em manutenção em 2026-12-15. O trecho de busca dizia: referência desde dezembro de 2025, só para aprovados e sem incluir produção e interação. Confirmar na página.",
+    "usedFor": [
+      "exam"
+    ],
+    "licence": {
+      "name": "Questões protegidas",
+      "ingest": "no",
+      "commercial": "unknown",
+      "shareAlike": false,
+      "attribution": null,
+      "note": "Questões de exame devem ser originais."
+    }
+  },
+  {
+    "id": "topik",
+    "kind": "institutional",
+    "title": "한국어능력시험 (TOPIK)",
+    "authors": [
+      "국립국제교육원 (NIIED)"
+    ],
+    "year": null,
+    "url": "https://www.niied.go.kr/web/niied/contents/niied_topik",
+    "verification": "page_read",
+    "checkedAt": "2026-12-15",
+    "finding": "TOPIK I (níveis 1 e 2) avalia escuta e leitura; TOPIK II (3 a 6) acrescenta escrita; a fala é uma prova separada, com 6 tarefas e níveis de 1 a 6. Há versões em papel e em computador, com pontuações diferentes.",
+    "limits": "Página atualizada em 2025-09-17. A nota não mede fluência, e as versões em papel e computador não usam a mesma escala.",
+    "usedFor": [
+      "exam"
+    ],
+    "licence": {
+      "name": "Não declarada na página",
+      "ingest": "no",
+      "commercial": "unknown",
+      "shareAlike": false,
+      "attribution": null,
+      "note": "Aviso aos candidatos (fonte secundária) proíbe copiar e distribuir questões. Escrever questões próprias."
+    }
+  },
+  {
+    "id": "bunka-keigo-2007",
+    "kind": "institutional",
+    "title": "敬語の指針 (答申)",
+    "authors": [
+      "文化審議会 / 文化庁"
+    ],
+    "year": 2007,
+    "url": "https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/keigo/",
+    "verification": "search_only",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "A divisão em 5 tipos foi vista em artigos que citam o relatório, não no original. Ler antes de escrever a unidade de keigo.",
+    "usedFor": [
+      "register"
+    ],
+    "licence": {
+      "name": "Não conferida",
+      "ingest": "no",
+      "commercial": "unknown",
+      "shareAlike": false,
+      "attribution": null,
+      "note": "Conferir os termos do site da 文化庁."
+    }
+  },
+  {
+    "id": "ksif-nuri",
+    "kind": "institutional",
+    "title": "누리-세종학당 e 세종한국어",
+    "authors": [
+      "세종학당재단"
+    ],
+    "year": null,
+    "url": "https://nuri.iksi.or.kr/",
+    "verification": "not_confirmed",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "Termos não encontrados. Há indício de que cada material tem um tipo próprio de KOGL.",
+    "usedFor": [
+      "curriculum-ko"
+    ],
+    "licence": {
+      "name": "Não confirmada",
+      "ingest": "no",
+      "commercial": "unknown",
+      "shareAlike": false,
+      "attribution": null,
+      "note": "Perguntar à fundação ou conferir o selo de cada material."
+    }
+  },
+  {
+    "id": "nikl-pronunciation",
+    "kind": "institutional",
+    "title": "표준 발음법",
+    "authors": [
+      "국립국어원"
+    ],
+    "year": null,
+    "url": "https://korean.go.kr/kornorms/",
+    "verification": "not_confirmed",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "O site recusou a conexão em 2026-12-15. É a norma a citar nas regras de pronúncia.",
+    "usedFor": [
+      "phonology-ko"
+    ],
+    "licence": {
+      "name": "Não confirmada",
+      "ingest": "no",
+      "commercial": "unknown",
+      "shareAlike": false,
+      "attribution": null,
+      "note": "Conferir a licença quando o site abrir."
+    }
+  },
+  {
+    "id": "ninjal-ijas",
+    "kind": "dataset",
+    "title": "I-JAS: corpus de aprendizes de japonês",
+    "authors": [
+      "国立国語研究所 (NINJAL)"
+    ],
+    "year": 2020,
+    "url": "https://clrd.ninjal.ac.jp/",
+    "verification": "not_confirmed",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "Cerca de mil alunos de 12 línguas maternas; termos e presença do português não confirmados.",
+    "usedFor": [
+      "l1-transfer"
+    ],
+    "licence": {
+      "name": "Não confirmada",
+      "ingest": "no",
+      "commercial": "unknown",
+      "shareAlike": false,
+      "attribution": null,
+      "note": "Conferir os termos antes de qualquer uso."
+    }
+  },
+  {
+    "id": "nikl-learner-corpus",
+    "kind": "dataset",
+    "title": "한국어 학습자 말뭉치",
+    "authors": [
+      "국립국어원"
+    ],
+    "year": null,
+    "url": "https://kcorpus.korean.go.kr/",
+    "verification": "not_confirmed",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "Corpus com erros anotados. Termos e recorte por língua materna não confirmados.",
+    "usedFor": [
+      "l1-transfer"
+    ],
+    "licence": {
+      "name": "Não confirmada",
+      "ingest": "no",
+      "commercial": "unknown",
+      "shareAlike": false,
+      "attribution": null,
+      "note": "Conferir os termos antes de qualquer uso."
+    }
+  },
+  {
+    "id": "nikl-ieyo-yeyo",
+    "kind": "institutional",
+    "title": "한글 맞춤법의 이해 (새국어소식): 이에요 / 예요",
+    "authors": [
+      "국립국어원"
+    ],
+    "year": 2004,
+    "url": "https://www.korean.go.kr/nkview/nknews/200410/75_3.html",
+    "verification": "search_only",
+    "checkedAt": "2026-12-15",
+    "finding": null,
+    "limits": "O trecho de busca diz que, depois de vogal, se usa 예요 (저예요), o que apoia o gabarito atual. A outra skill do projeto (skills/) afirma que a forma plena também é aceita. Um revisor nativo precisa decidir.",
+    "usedFor": [
+      "phonology-ko",
+      "evaluation"
+    ],
+    "licence": {
+      "name": "Não conferida",
+      "ingest": "no",
+      "commercial": "unknown",
+      "shareAlike": false,
+      "attribution": null,
+      "note": "O site recusou a conexão em 2026-12-15."
+    }
+  }
+]

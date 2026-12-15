@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "ja",
+        "ko"
+      ]
+    },
+    "dimension": {
+      "type": "string",
+      "enum": [
+        "grammar_accuracy",
+        "naturalness",
+        "level_fit",
+        "explanation_quality",
+        "pedagogical_consistency",
+        "register",
+        "correction_precision",
+        "no_fabrication",
+        "valid_alternatives"
+      ]
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "context": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "correct",
+            "acceptable_unnatural",
+            "incorrect",
+            "cannot_judge"
+          ]
+        },
+        "tag": {
+          "type": "string"
+        },
+        "mustMention": {
+          "type": "array",
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "mustNotMention": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "humanCheck": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "exerciseId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "today": {
+          "type": "string",
+          "enum": [
+            "accepts",
+            "marks_wrong",
+            "asks_self_check"
+          ]
+        }
+      },
+      "required": [
+        "exerciseId",
+        "today"
+      ],
+      "additionalProperties": false
+    },
+    "reviewedBy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "language",
+    "dimension",
+    "level",
+    "context",
+    "input",
+    "expected",
+    "reviewedBy"
+  ],
+  "additionalProperties": false
+}
