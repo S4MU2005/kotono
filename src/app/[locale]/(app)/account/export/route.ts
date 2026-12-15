@@ -1,5 +1,5 @@
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
-import { readAll } from "@/server/learning/journey";
+import { readAll } from "@/server/db/read-all";
 
 /** Todas as tabelas com dados do aluno e as colunas que dão uma ordem única a cada uma. */
 const TABLES: [table: string, orderBy: string[]][] = [

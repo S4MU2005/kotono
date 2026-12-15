@@ -122,6 +122,7 @@ export const en: Messages = {
     weakTitle: "Weak spots (last 7 days)",
     errors: "{count} mistakes",
     practiceNow: "Practice now",
+    languageInSentence: { ja: "Japanese", ko: "Korean" },
     startAlso: "Also start {language}",
     progress: "Your progress",
     streak: "Streak",

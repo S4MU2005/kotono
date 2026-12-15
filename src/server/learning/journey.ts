@@ -8,6 +8,7 @@ import { facetStatus, isLessonMastered } from "@/modules/learning/mastery";
 import type { MemoryCard } from "@/modules/learning/memory";
 import { TAG_LABELS } from "@/modules/learning/weak-spots";
 import { catalog } from "@/server/content/catalog";
+import { readAll } from "@/server/db/read-all";
 import { getProgress, getTimezone, isStamped } from "./queries";
 
 type Language = "ja" | "ko";
@@ -33,27 +34,6 @@ export function drillExercises(language: Language, tag: string, track: Track, op
         return !l.exercises.some((v) => v.variantOf === ex.id && v.track === track);
       }),
     );
-}
-
-type RowFilter = { eq?: [column: string, value: boolean | string]; like?: [column: string, pattern: string]; notLike?: [column: string, pattern: string] };
-
-/** Lê uma tabela inteira em páginas: o Supabase devolve no máximo 1000 linhas por consulta. */
-export async function readAll(db: SupabaseClient, table: string, columns: string, orderBy: string[], filter: RowFilter = {}): Promise<Record<string, unknown>[]> {
-  const PAGE = 1000;
-  const rows: Record<string, unknown>[] = [];
-  for (let from = 0; ; from += PAGE) {
-    let query = db.from(table).select(columns);
-    if (filter.eq) query = query.eq(...filter.eq);
-    if (filter.like) query = query.like(...filter.like);
-    if (filter.notLike) query = query.not(filter.notLike[0], "like", filter.notLike[1]);
-    // A ordem precisa ser única, ou linhas empatadas podem repetir ou sumir entre as páginas.
-    for (const column of orderBy) query = query.order(column, { ascending: true });
-    const { data, error } = await query.range(from, from + PAGE - 1);
-    if (error) throw new Error(`${table}: ${error.message}`);
-    const page = (data ?? []) as unknown as Record<string, unknown>[];
-    rows.push(...page);
-    if (page.length < PAGE) return rows;
-  }
 }
 
 /** Erros nomeados que já foram recorrentes, com o progresso até a superação. */

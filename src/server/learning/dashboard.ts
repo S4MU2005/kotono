@@ -9,6 +9,7 @@ import { buildReviewSession, type DueKey, type ExerciseRef } from "@/modules/lea
 import { weakSpots, type WeakSpot } from "@/modules/learning/weak-spots";
 import { publicExercise, type PublicExercise } from "@/modules/exercises/public";
 import { catalog } from "@/server/content/catalog";
+import { readAll } from "@/server/db/read-all";
 import { pickText } from "@/modules/i18n/content";
 import type { InstructionLocale } from "@/modules/i18n/locales";
 import { courseTags, drillExercises, loadJourneys, tagContrast, tagLabel } from "./journey";
@@ -32,8 +33,7 @@ export async function getLearningLanguages(db: SupabaseClient): Promise<Learning
 type MemoryRow = { item_id: string; facet: Facet; card: MemoryCard; due_at: string };
 
 async function memoryRows(db: SupabaseClient, language: Language): Promise<MemoryRow[]> {
-  const { data } = await db.from("memory_states").select("item_id, facet, card, due_at").like("item_id", `${language}.%`).limit(5000);
-  return (data ?? []) as MemoryRow[];
+  return (await readAll(db, "memory_states", "item_id, facet, card, due_at", ["item_id", "facet"], { like: ["item_id", `${language}.%`] })) as unknown as MemoryRow[];
 }
 
 /** Exercícios que podem entrar na revisão: os base e as variantes da trilha, só de aulas que o aluno já abriu. */
@@ -76,12 +76,13 @@ export type DashboardData = {
 
 export async function loadDashboard(db: SupabaseClient, language: Language, dailyMinutes: number, locale: InstructionLocale = "pt-BR", now = new Date()): Promise<DashboardData> {
   const course = catalog.course(language)!;
+  const weekAgo = new Date(now.getTime() - 7 * 86_400_000).toISOString();
   const [progress, rows, stats, errors, attempts, languages, journeys] = await Promise.all([
     getProgress(),
     memoryRows(db, language),
     getStudyStats(db, now),
-    db.from("error_events").select("tag, item_id, created_at").gte("created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()).limit(2000),
-    db.from("attempts").select("time_ms").gte("created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()).limit(5000),
+    readAll(db, "error_events", "tag, item_id, created_at", ["created_at", "id"], { gte: ["created_at", weekAgo] }),
+    readAll(db, "attempts", "time_ms", ["created_at", "id"], { gte: ["created_at", weekAgo] }),
     getLearningLanguages(db),
     loadJourneys(db, language),
   ]);
@@ -98,7 +99,7 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
   const upcoming = rows.filter((r) => r.due_at > nowIso).map((r) => r.due_at).sort();
 
   const weak = weakSpots(
-    (errors.data ?? []).map((e) => ({ tag: e.tag as string, itemId: e.item_id as string | null, createdAt: e.created_at as string })).filter((e) => belongsTo(language, e) && !overcome.has(e.tag)),
+    errors.map((e) => ({ tag: e.tag as string, itemId: e.item_id as string | null, createdAt: e.created_at as string })).filter((e) => belongsTo(language, e) && !overcome.has(e.tag)),
     now,
     (id) => catalog.item(id)?.text ?? null,
     3,
@@ -123,8 +124,8 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
     nextDueAt: upcoming[0] ?? null,
     nextLesson: next ? { id: next.lesson.id, title: pickText(next.lesson.title, locale), canDo: pickText(next.lesson.canDo, locale), unitTitle: pickText(next.unit.title, locale) } : null,
     dayStreak: stats.dayStreak,
-    weekMinutes: Math.round((attempts.data ?? []).reduce((s, a) => s + (a.time_ms as number), 0) / 60_000),
-    weekPracticed: (attempts.data ?? []).length > 0,
+    weekMinutes: Math.round(attempts.reduce((s, a) => s + (a.time_ms as number), 0) / 60_000),
+    weekPracticed: attempts.length > 0,
     competences,
     weak,
     passport: {
@@ -170,8 +171,8 @@ export async function loadReviewSession(
   const ids: string[] = [];
   let keys: DueKey[];
   if (mode === "practice") {
-    const [{ data }, journeys] = await Promise.all([
-      db.from("error_events").select("tag, item_id, created_at").like("tag", "miss:%").gte("created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()).limit(2000),
+    const [missed, journeys] = await Promise.all([
+      readAll(db, "error_events", "tag, item_id, created_at", ["created_at", "id"], { like: ["tag", "miss:%"], gte: ["created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()] }),
       loadJourneys(db, language),
     ]);
     for (const { tag } of journeys.filter((j) => j.status !== "overcome").slice(0, DRILL_TAGS)) {
@@ -181,7 +182,10 @@ export async function loadReviewSession(
       ids.push(...picked.map((ex) => ex.id));
     }
     const misses = new Map<string, number>();
-    for (const e of data ?? []) if (belongsTo(language, { tag: e.tag, itemId: e.item_id })) misses.set(e.tag, (misses.get(e.tag) ?? 0) + 1);
+    for (const e of missed) {
+      const tag = e.tag as string;
+      if (belongsTo(language, { tag, itemId: e.item_id as string | null })) misses.set(tag, (misses.get(tag) ?? 0) + 1);
+    }
     // Mais errados primeiro: a montagem da sessão respeita a ordem de dueAt.
     keys = [...misses].sort((a, b) => b[1] - a[1]).map(([tag], i) => {
       const [, itemId, facet] = tag.split(":");

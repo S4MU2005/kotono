@@ -167,7 +167,20 @@ Se as revisões acumularem (mais que o dobro do tempo diário), o plano mostra s
 
 ## 8. Erros recorrentes
 
-Cada tentativa errada grava `errorTags`. A mesma tag 3 vezes em 7 dias gera um **mini-exercício** focado e entra nos "pontos fracos" do dashboard.
+Cada tentativa errada grava `errorTags`. A mesma tag 3 vezes em 7 dias vira **erro recorrente** e entra nos "pontos fracos" do painel. O limite é o mesmo para erros nomeados e para "errou este item".
+
+- **Treino:** em `/review?mode=practice`, cada erro recorrente mostra o contraste (o que separa as duas formas) e depois até 3 exercícios que detectam o mesmo erro, só de aulas que o aluno já abriu. Tudo é escrito antes, em `content/drills.ts`.
+- **Superação:** acertos em 3 dias diferentes, no fuso do aluno, todos depois do dia do último erro. Errar de novo recomeça a contagem. É calculado do histórico (`src/modules/learning/error-journey.ts`), sem tabela nova.
+- **Garantia:** `content:build` falha se um erro nomeado no conteúdo não tiver nome e contraste em pt-BR e inglês e pelo menos 3 exercícios.
+
+### Conhecido e aula dominada (fase 5)
+
+- Uma habilidade só é **conhecida** depois de um acerto que veio 20 horas ou mais depois da revisão anterior, sem erro desde então (`spacedHits` em `memory_states.card`). Dois acertos na mesma sessão não bastam.
+- Uma **aula dominada** é aquela em que todas as habilidades treinadas pelos exercícios do percurso estão conhecidas. É calculada na hora; não fica gravada.
+
+### Missão (fase 5)
+
+A Missão fecha a unidade. O servidor calcula a nota por habilidade a partir das tentativas da rodada; com 70% ou mais em todas, o aluno ganha o carimbo. Abaixo disso, fica pendente e não bloqueia a unidade seguinte.
 
 ## 9. Professor de IA (fase 8, fora do MVP): regras desde já
 

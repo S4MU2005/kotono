@@ -41,3 +41,9 @@ O que ensina precisa estar certo. A maior parte do risco está na lógica de apr
 - Nunca relatar teste como passando sem tê-lo rodado; a saída real vai no relatório.
 - Bug encontrado → primeiro um teste que falha, depois a correção.
 - Nada de dados falsos na interface fingindo funcionalidade; os dados de teste ficam só em fixtures de teste.
+
+## 7. Testes acrescentados na fase 5
+
+- `npm run test:lessons`: percorre cada aula num celular simulado, respondendo como aluno. Filtros: `LESSONS=ko.l1.u2`, `TRACK=travel|culture|study`, `EXPLAIN=en`. Não usa conta nem banco.
+- `tests/e2e/learner-flow.spec.ts`: onboarding, aula, Missão (pendente e aprovada), treino de erros, tela "Você" e exportação, em japonês/português e em coreano/inglês no celular; acessibilidade (axe) e rolagem lateral em 10 telas com login.
+- `tests/unit/content/quality.test.ts`: inglês em 100% dos textos, variantes de trilha em 40% dos exercícios com situação, nenhum item cobrado antes de ser apresentado.

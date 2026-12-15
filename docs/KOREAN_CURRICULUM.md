@@ -55,7 +55,9 @@ Os mesmos do japonês, para permitir o modo comparativo no futuro.
 - O 받침 não ganha vogal: 책 não é "tchéki".
 - ㄹ entre vogais é o "r" de "caro"; no fim da sílaba, um "l".
 
-## 3. Unidade 2 em diante (rascunho, fora do MVP)
+## 3. Unidade 2 em diante
+
+A U2 foi escrita na fase 5 (`content/ko/unit-02a.ts` e `unit-02b.ts`, 8 aulas e a Missão), sem revisão nativa. As demais são rascunho, fora do MVP.
 
 - U2: Coisas e lugares (이거/그거/저거, 있어요/없어요, 에, números sino-coreanos)
 - U3: Comida (주세요, números nativos e contadores, 얼마예요?)

@@ -1,5 +1,6 @@
 import "server-only";
 import { catalog } from "@/server/content/catalog";
+import { readAll } from "@/server/db/read-all";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { publicExercise, type PublicExercise } from "@/modules/exercises/public";
 import type { LearningItem, Lesson } from "@/modules/content/schema";
@@ -23,8 +24,8 @@ export async function getTimezone(db: SupabaseClient): Promise<string> {
 export async function getStudyStats(db: SupabaseClient, now = new Date()) {
   const timeZone = await getTimezone(db);
   const since = new Date(now.getTime() - 400 * 86_400_000).toISOString();
-  const { data: attempts } = await db.from("attempts").select("created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(5000);
-  const streak = dayStreak((attempts ?? []).map((a) => new Date(a.created_at as string)), timeZone, now);
+  const attempts = await readAll(db, "attempts", "created_at", ["created_at", "id"], { gte: ["created_at", since] });
+  const streak = dayStreak(attempts.map((a) => new Date(a.created_at as string)), timeZone, now);
   const until = startOfLocalDayAfter(now, timeZone, 2).toISOString();
   const { count } = await db.from("memory_states").select("item_id", { count: "exact", head: true }).lt("due_at", until);
   return { dayStreak: streak, dueByTomorrow: count ?? 0, timeZone };

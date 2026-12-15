@@ -98,7 +98,7 @@ async function Dashboard() {
   return (
     <div className="flex flex-col gap-6">
       <LanguageSwitcher active={language} languages={learning.languages} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-6">
           <Plan d={d} t={t} />
           {d.weak.length > 0 ? (
@@ -118,7 +118,7 @@ async function Dashboard() {
           ) : null}
           {d.otherLanguage ? (
             <Link href="/onboarding" className="text-small text-ai underline-offset-4 hover:underline">
-              {format(t.dashboard.startAlso, { language: t.common.languages[d.otherLanguage].toLowerCase() })}
+              {format(t.dashboard.startAlso, { language: t.dashboard.languageInSentence[d.otherLanguage] })}
             </Link>
           ) : null}
         </div>

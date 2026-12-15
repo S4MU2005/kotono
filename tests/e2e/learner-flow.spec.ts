@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { completeLessons, recordPast } from "./learner-account";
 import { walkLesson } from "./solve";
@@ -125,4 +126,43 @@ test("inglês: o painel e a conta aparecem em inglês para o mesmo aluno", async
   await expect(page.getByRole("heading", { name: "Explanation language" })).toBeVisible();
   await expect(page.getByRole("radiogroup", { name: /Track/ }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "You", level: 1 })).toBeVisible();
+});
+
+test("inglês, coreano, no celular: onboarding, aula, Missão, revisão e painel", async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/dashboard");
+  await page.getByRole("link", { name: "Also start Korean" }).click();
+  await page.getByRole("radio", { name: /Korean/ }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("radio", { name: "English" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("radio", { name: "Understand anime, dramas, music" }).click();
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Start studying" }).click();
+  await expect(page).toHaveURL(/\/en\/dashboard$/);
+
+  // Aula da unidade 2 e a Missão dela.
+  await completeLessons(["ko.l1.u1.7", ...[1, 3, 4, 5, 6, 7, 8].map((n) => `ko.l1.u2.${n}`)]);
+  await page.goto("/en/learn/ko.l1.u2.2");
+  await walkLesson(page, { explain: "en" });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.goto("/en/learn/ko.l1.u2.a");
+  await walkLesson(page, { explain: "en" });
+  await expect(page.getByRole("heading", { name: "Mission accomplished!" })).toBeVisible({ timeout: 20_000 });
+});
+
+test("telas do aluno: sem violações sérias de acessibilidade nem rolagem lateral no celular", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/en/dashboard", "/en/learn", "/en/review", "/en/review?mode=practice", "/en/vocab", "/en/writing", "/en/account", "/pt/dashboard", "/pt/learn", "/pt/account"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: `test-results/tela${path.replace(/\W/g, "-")}.png`, fullPage: true });
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    expect.soft(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 4).join(" | ")}`), path).toEqual([]);
+    expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+  }
 });

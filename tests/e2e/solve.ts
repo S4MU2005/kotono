@@ -15,9 +15,9 @@ const NAMES = {
 const typed = (text: string) => text.replace(/[。？！、\s]/g, "").split("ー").map((part) => toRomaji(part)).join("-");
 
 /** Responde o exercício da tela com o gabarito, usando só o que o aluno usa (cliques e teclado). */
-export async function answerRight(page: Page, ex: ExerciseDefinition) {
+export async function answerRight(page: Page, ex: ExerciseDefinition, explain = process.env.EXPLAIN) {
   const pick = (text: string) => page.locator("main [role=radio]").filter({ has: page.getByText(text, { exact: true }) }).or(page.locator("main [role=radio]").getByText(text, { exact: true })).first().click();
-  const plain = (t: string | Record<string, string>) => (typeof t === "string" ? t : process.env.EXPLAIN === "en" ? (t.en ?? t["pt-BR"]) : t["pt-BR"]);
+  const plain = (t: string | Record<string, string>) => (typeof t === "string" ? t : explain === "en" ? (t.en ?? t["pt-BR"]) : t["pt-BR"]);
   switch (ex.type) {
     case "multiple_choice":
     case "audio_to_text":
@@ -58,7 +58,7 @@ export async function answerRight(page: Page, ex: ExerciseDefinition) {
 }
 
 /** Faz a aula inteira e devolve os ids respondidos. Acerta tudo, menos os exercícios de registro quando `missRegister`. */
-export async function walkLesson(page: Page, { missRegister = false, onStep }: { missRegister?: boolean; onStep?: () => Promise<void> } = {}): Promise<string[]> {
+export async function walkLesson(page: Page, { missRegister = false, onStep, explain }: { missRegister?: boolean; onStep?: () => Promise<void>; explain?: "en" } = {}): Promise<string[]> {
   const done: string[] = [];
   for (let step = 0; step < 80; step++) {
     const section = page.locator('section[aria-labelledby^="prompt-"]');
@@ -73,7 +73,7 @@ export async function walkLesson(page: Page, { missRegister = false, onStep }: {
       if (!ex) throw new Error(`exercício desconhecido: ${id}`);
       const miss = missRegister && ex.type === "register_choice";
       if (miss) await page.locator("main [role=radio]").filter({ hasNotText: (ex.payload.options as { id: string; text: string }[]).find((o) => o.id === ex.answerKey.correct)!.text }).first().click();
-      else await answerRight(page, ex);
+      else await answerRight(page, ex, explain ?? process.env.EXPLAIN);
       await expect(verify, id).toBeEnabled();
       await verify.click();
       await expect(page.getByText(miss ? /^Ainda não\.$/ : /^✓ /), `${id}: correção inesperada`).toBeVisible({ timeout: 15_000 });

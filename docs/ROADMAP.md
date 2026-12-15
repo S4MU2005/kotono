@@ -85,3 +85,11 @@ Os documentos de `docs/` e o `CLAUDE.md`. **Gate:** sua aprovação do planejame
 Fases 1 a 3 concluídas (fundação, motores e conteúdo da unidade 1, experiência). A revisão estratégica propõe a sequência: 3.5 fundação da revisão (trilhas no modelo de conteúdo, E2E com login) → 4 fala e áudio → 5 conteúdo e missões (unidade 2, trilhas) → 6 Alpha pessoal → 7 tutor de IA e cenas → 8 Modo Exame e Beta → 9 lançamento. Detalhes, gates e riscos: `docs/STRATEGY_REVISION.md`, seção 10.
 
 Adendo (2026-12-13, aprovado): o MVP passa a ter **inglês + português** em interface e explicações, com `ui_locale` e `instruction_locale` separados. A fase 3.5 inclui a internacionalização; a fase 5 escreve a unidade 2 em pt-BR e en e traduz a unidade 1. Ver `docs/STRATEGY_REVISION.md` §11.
+
+## Fase 5 concluída (2026-12-15)
+
+Entregue: Missões nas duas unidades dos dois idiomas; unidade 2 de japonês (カフェで) e de coreano (이거 뭐예요?); treino de erros recorrentes; tela "Você" com exportação dos dados; unidade 1 em inglês e com cenas por trilha. Plano e critérios: `docs/superpowers/plans/2026-12-15-fase-5-unidade-2-e-missoes.md`.
+
+Pendente antes do Beta: revisão por falantes nativos (todo o conteúdo segue `reviewed_by: null`), áudio pré-gerado (adiado pelo dono) e teste com microfone real.
+
+Próxima: fase 6, Alpha pessoal.

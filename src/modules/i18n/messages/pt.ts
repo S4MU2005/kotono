@@ -124,6 +124,7 @@ export const pt = {
     weakTitle: "Pontos fracos (últimos 7 dias)",
     errors: "{count} erros",
     practiceNow: "Praticar agora",
+    languageInSentence: { ja: "japonês", ko: "coreano" },
     startAlso: "Começar também {language}",
     progress: "Seu progresso",
     streak: "Sequência",
