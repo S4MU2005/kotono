@@ -2,7 +2,8 @@
 
 import { useContentText, useI18n } from "@/components/i18n/i18n-provider";
 import { useMemo } from "react";
-import { seededShuffle, type ExerciseViewProps } from "./types";
+import { seededShuffle } from "@/modules/exercises/shuffle";
+import type { ExerciseViewProps } from "./types";
 
 /** Montar a frase tocando nas palavras na ordem certa. */
 export function WordOrderExercise({ exercise, answer, onAnswer, disabled }: ExerciseViewProps<"word_order">) {

@@ -2,7 +2,8 @@
 
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { useMemo, useState } from "react";
-import { seededShuffle, type ExerciseViewProps } from "./types";
+import { seededShuffle } from "@/modules/exercises/shuffle";
+import type { ExerciseViewProps } from "./types";
 
 /** Associar pares: escolha um item da esquerda e depois o da direita. */
 export function MatchPairsExercise({ exercise, answer, onAnswer, disabled }: ExerciseViewProps<"match_pairs">) {

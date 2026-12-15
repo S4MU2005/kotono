@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isAnswerComplete, seededShuffle } from "@/components/exercises/types";
+import { isAnswerComplete } from "@/components/exercises/types";
+import { seededShuffle } from "@/modules/exercises/shuffle";
 import { publicExercise } from "@/modules/exercises/public";
 import { courses } from "../../../content";
 
@@ -30,5 +31,26 @@ describe("isAnswerComplete", () => {
   });
   it("sem resposta: incompleto", () => {
     expect(isAnswerComplete(find("multiple_choice"), null)).toBe(false);
+  });
+});
+
+describe("posição da resposta certa", () => {
+  it("chutar sempre a mesma posição não passa da metade dos exercícios de escolha", () => {
+    const hits = [0, 0, 0, 0];
+    let total = 0;
+    const count = (options: { id: string }[], correct: string) => {
+      total += 1;
+      hits[options.findIndex((o) => o.id === correct)] += 1;
+    };
+    for (const ex of all) {
+      const pub = publicExercise(ex);
+      if (ex.type === "roleplay" && pub.type === "roleplay") {
+        pub.payload.turns.forEach((turn, i) => turn.speaker === "learner" && count(turn.options, ex.answerKey.correct[String(i)]));
+      } else if ("correct" in ex.answerKey && typeof ex.answerKey.correct === "string" && "options" in pub.payload) {
+        count(pub.payload.options as { id: string }[], ex.answerKey.correct);
+      }
+    }
+    expect(total).toBeGreaterThan(50);
+    for (const h of hits) expect(h / total).toBeLessThan(0.5);
   });
 });

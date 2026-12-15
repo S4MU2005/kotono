@@ -59,7 +59,7 @@ export function ChoiceExercise({ exercise, answer, onAnswer, disabled }: Exercis
               aria-checked={isSelected}
               disabled={disabled}
               onClick={() => onAnswer({ optionId: option.id })}
-              className={`flex min-h-14 items-center gap-3 rounded-[var(--radius-control)] border px-4 text-left text-lg transition-colors ${
+              className={`flex min-h-14 items-center gap-3 rounded-[var(--radius-control)] border px-4 py-3 text-left text-lg transition-colors ${
                 isSelected ? "border-ai bg-sheet ring-2 ring-ai" : "border-grid bg-sheet hover:border-ai"
               }`}
             >

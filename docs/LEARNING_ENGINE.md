@@ -105,6 +105,8 @@ Cada tipo é um módulo com schema Zod, componente de UI e `evaluate()` puro, co
 
 Ficam para depois: escrita manual com correção de traço, leitura com interpretação longa (Immersion), conversa livre e avaliação de pronúncia.
 
+As opções de escolha e de roleplay vão ao navegador embaralhadas em ordem estável (`publicExercise`), porque no conteúdo a resposta certa costuma ser escrita primeiro. Um teste garante que chutar sempre a mesma posição não passa da metade.
+
 ### Correção de respostas digitadas
 
 1. Normalização Unicode NFKC, aparar espaços, ignorar pontuação final, unificar caracteres de largura total e meia largura.

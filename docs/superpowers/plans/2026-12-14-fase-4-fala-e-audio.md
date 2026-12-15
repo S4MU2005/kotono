@@ -49,5 +49,5 @@
    - `TtsProvider` Azure, script de geração, manifesto e relatório de caracteres;
    - `AudioButton` tocando o arquivo, com "Devagar" a 0,75x;
    - payloads sem texto quando há arquivo, e checagem no build.
-5. **Depende do dono:** conta Azure e recurso Speech F0 (gratuito; a Microsoft pede cartão no cadastro). Chave colada pelo dono no `.env.local`. Depois: gerar o áudio, conferir no Opera, no Edge e no Chrome, e ligar `AUDIO_STRICT=1`.
+5. **Adiado pelo dono em 2026-12-15** (segue com a voz do navegador; o critério "100% com arquivo" fica pendente). **Depende do dono:** conta Azure e recurso Speech F0 (gratuito; a Microsoft pede cartão no cadastro). Chave colada pelo dono no `.env.local`. Depois: gerar o áudio, conferir no Opera, no Edge e no Chrome, e ligar `AUDIO_STRICT=1`.
 6. Lint, typecheck, Vitest, E2E (aula com o passo Speak em fallback), documentação (ARCHITECTURE, LEARNING_ENGINE, CLAUDE.md), commit e push.
