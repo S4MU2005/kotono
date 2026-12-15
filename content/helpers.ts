@@ -1,6 +1,6 @@
 import type { Facet, LearningItem, LocalizedText } from "../src/modules/content/schema";
 
-/** Texto em português; o inglês da unidade 1 vem de content/en/unit-01.ts. */
+/** Texto em português; o inglês da unidade 1 vem de content/en/unit-01.ts (aplicado em content/index.ts). */
 export const L = (pt: string): LocalizedText => ({ "pt-BR": pt });
 
 /** Só português (string) ou [português, inglês]. */

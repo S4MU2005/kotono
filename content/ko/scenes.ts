@@ -2,6 +2,47 @@
 import type { Scenes } from "../attach";
 
 export const koreanScenes: Scenes = {
+  // Unidade 1 (1.3.e2 já tinha variantes na própria aula)
+  "ko.l1.u1.3.e6": {
+    travel: { prompt: ["No avião, perguntam se você quer água. Você quer. O que responde?", "On the plane, you're asked if you want water. You do. What do you answer?"] },
+    study: { prompt: ["A professora pergunta se você entendeu. Você entendeu. O que responde?", "The teacher asks if you understood. You did. What do you answer?"] },
+  },
+  "ko.l1.u1.6.e1": {
+    travel: { prompt: ["No museu, você pede o desconto de estudante. 이에요 ou 예요?", "At the museum, you ask for the student discount. 이에요 or 예요?"] },
+    study: { prompt: ["Na biblioteca, você diz que é estudante. 이에요 ou 예요?", "At the library, you say you're a student. 이에요 or 예요?"] },
+  },
+  "ko.l1.u1.6.e6": {
+    travel: { prompt: ["Na imigração, perguntam o que você faz. Diga que é estudante.", "At immigration, they ask what you do. Say that you're a student."] },
+    study: { prompt: ["Na secretaria da universidade, diga que você é estudante.", "At the university office, say that you're a student."] },
+  },
+  "ko.l1.u1.6.e8": {
+    travel: { listener: ["A professora de uma aula de culinária", "The teacher of a cooking class"], situation: ["Você reservou a aula na sua viagem a Seul e acabou de chegar", "You booked the class for your trip to Seoul and have just arrived"] },
+    study: { listener: ["A professora que vai avaliar o seu nível", "The teacher who will assess your level"], situation: ["Entrevista de nivelamento numa escola de coreano", "Placement interview at a Korean language school"] },
+  },
+  "ko.l1.u1.7.e1": {
+    travel: { prompt: ["No avião, pedem um médico, e olham para você. 이 ou 가?", "On the plane, they call for a doctor and look at you. 이 or 가?"] },
+    study: { prompt: ["No hospital da universidade, confundem você com um médico. 이 ou 가?", "At the university hospital, someone mistakes you for a doctor. 이 or 가?"] },
+  },
+  "ko.l1.u1.7.e2": {
+    travel: { situation: ["Na bilheteria, perguntam se você é estudante. Você não é.", "At the ticket office, they ask if you're a student. You aren't."] },
+    study: { situation: ["Na entrada da biblioteca da universidade, perguntam se você é estudante. Você não é.", "At the entrance to the university library, they ask if you're a student. You aren't."] },
+  },
+  "ko.l1.u1.7.e3": {
+    travel: { prompt: ["Você conversa com alguém no albergue e quer saber o nome da pessoa. O que pergunta?", "You're talking with someone at the hostel and want to know their name. What do you ask?"] },
+    study: { prompt: ["Você vai fazer um trabalho com alguém da turma e quer saber o nome da pessoa. O que pergunta?", "You're going to do a project with a classmate and want to know their name. What do you ask?"] },
+  },
+  "ko.l1.u1.7.e4": {
+    travel: { scenario: ["No albergue em Seul, Minjun vem falar com você. Você é Maria, funcionária de empresa.", "At a hostel in Seoul, Minjun comes over to talk to you. You are Maria, and you work for a company."] },
+    study: { scenario: ["No primeiro dia do curso noturno, Minjun vem falar com você. Você é Maria, funcionária de empresa.", "On the first day of an evening course, Minjun comes over to talk to you. You are Maria, and you work for a company."] },
+  },
+  "ko.l1.u1.7.e5": {
+    travel: { prompt: ["Você se machucou na trilha, e alguém de jaleco aparece. Pergunte se a pessoa é médica.", "You got hurt on a hike, and someone in a white coat shows up. Ask whether the person is a doctor."] },
+    study: { prompt: ["Uma palestrante da universidade está de jaleco. Pergunte se ela é médica.", "A guest speaker at the university is wearing a white coat. Ask whether they're a doctor."] },
+  },
+  "ko.l1.u1.7.e7": {
+    travel: { situation: ["Vocês estão no mesmo passeio por Seul, e você quer saber o nome da pessoa", "You're on the same tour of Seoul, and you want to know the person's name"] },
+    study: { situation: ["Vocês se sentaram lado a lado na primeira aula, e você quer saber o nome da pessoa", "You're sitting side by side in the first class, and you want to know the person's name"] },
+  },
   // Unidade 2
   "ko.l1.u2.1.e8": {
     travel: { prompt: ["Numa loja de lembranças, você quer ver um relógio. Qual é a palavra?", "In a souvenir shop, you want to see a watch. Which word is it?"] },

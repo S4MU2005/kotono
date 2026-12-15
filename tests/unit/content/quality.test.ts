@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { courses } from "../../../content";
-import { coverage } from "@/modules/content/coverage";
+import { coverage, localizedTexts } from "@/modules/content/coverage";
 import { hasSituation } from "@/modules/content/tracks";
 
-describe("critérios das unidades novas (da 2 em diante)", () => {
+describe("critérios de todas as unidades", () => {
   for (const course of courses) {
-    for (const unit of course.units.filter((u) => u.position >= 2)) {
+    for (const unit of course.units) {
       const lessons = unit.lessons;
       it(`${unit.id}: explicações 100% em português e inglês`, () => {
         const used = new Set(lessons.flatMap((l) => l.blocks.flatMap((b) => ("itemIds" in b ? b.itemIds : []))));
@@ -23,13 +23,18 @@ describe("critérios das unidades novas (da 2 em diante)", () => {
         expect(lessons.flatMap((l) => l.exercises).some((e) => e.type === "register_choice")).toBe(true);
       });
 
-      it(`${unit.id}: no máximo 5 caracteres e 8 palavras por apresentação`, () => {
+      // A unidade 1 já estava publicada com apresentações maiores quando o limite foi criado.
+      if (unit.position >= 2) it(`${unit.id}: no máximo 5 caracteres e 8 palavras por apresentação`, () => {
         for (const l of lessons) for (const b of l.blocks) {
           if (b.kind === "character_intro") expect(b.itemIds.length, l.id).toBeLessThanOrEqual(5);
           if (b.kind === "vocab_intro") expect(b.itemIds.length, l.id).toBeLessThanOrEqual(8);
         }
       });
     }
+
+    it(`${course.language}: nada do curso fica só em português`, () => {
+      expect(localizedTexts(course).filter((t) => !t.en).map((t) => t["pt-BR"])).toEqual([]);
+    });
 
     it(`${course.language}: nenhum exercício treina um item antes de ele ser apresentado`, () => {
       const seen = new Set<string>();

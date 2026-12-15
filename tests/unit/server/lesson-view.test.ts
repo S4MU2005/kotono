@@ -33,9 +33,11 @@ describe("getLessonView", () => {
 });
 
 describe("aviso de tradução faltando", () => {
-  it("em português nunca avisa; em inglês avisa enquanto o conteúdo não estiver traduzido", () => {
-    expect(getLessonView("ja.l1.u1.1", "pt-BR")!.usesFallback).toBe(false);
-    expect(getLessonView("ja.l1.u1.1", "en")!.usesFallback).toBe(true);
+  it("com o conteúdo todo traduzido, não avisa em nenhum idioma", () => {
+    for (const id of ["ja.l1.u1.1", "ko.l1.u1.a", "ja.l1.u2.8", "ko.l1.u2.a"]) {
+      expect(getLessonView(id, "pt-BR")!.usesFallback, id).toBe(false);
+      expect(getLessonView(id, "en")!.usesFallback, id).toBe(false);
+    }
   });
 });
 
