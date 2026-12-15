@@ -88,6 +88,8 @@ const base = {
   /** Variante de outro exercício da mesma aula para uma trilha: mesmos alvos, contexto diferente. */
   variantOf: id.optional(),
   track: z.enum(TRACKS).optional(),
+  /** Exercício extra do treino de um erro recorrente: pertence à aula, mas não aparece no percurso dela. */
+  drillFor: z.string().optional(),
 };
 
 export const exerciseSchema = z.discriminatedUnion("type", [
@@ -363,7 +365,7 @@ export function validateCourse(course: Course): ValidationIssue[] {
         seenVariant.add(key);
       });
       for (const exId of exerciseIds) {
-        if (!used.has(exId) && !variants.has(exId)) issues.push({ code: "unused_exercise", path, message: `exercício sem bloco: ${exId}` });
+        if (!used.has(exId) && !variants.has(exId) && !byId.get(exId)?.drillFor) issues.push({ code: "unused_exercise", path, message: `exercício sem bloco: ${exId}` });
         if (used.has(exId) && variants.has(exId)) issues.push({ code: "bad_variant", path, message: `variante usada direto num bloco: ${exId}` });
       }
     });

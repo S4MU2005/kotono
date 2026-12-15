@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getPublicSupabaseEnv } from "@/lib/supabase/env";
 
@@ -8,6 +9,8 @@ export async function createSupabaseServerClient() {
   const env = getPublicSupabaseEnv();
   if (!env) return null;
   const cookieStore = await cookies();
+  // O cliente lê o relógio ao abrir a sessão: fica fora da pré-renderização das páginas.
+  await io();
   return createServerClient(env.url, env.publishableKey, {
     cookies: {
       getAll() {

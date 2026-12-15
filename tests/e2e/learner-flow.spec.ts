@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { completeLessons } from "./learner-account";
+import { completeLessons, recordPast } from "./learner-account";
 import { walkLesson } from "./solve";
 
 /**
@@ -79,10 +79,50 @@ test("Missão: com tudo certo, ganha o carimbo e as notas", async ({ page }) => 
   await expect(page.getByRole("link", { name: /Missão cumprida · Refazer/ })).toBeVisible();
 });
 
+test("erros recorrentes: contraste antes da prática, progresso e superação na tela Você", async ({ page }) => {
+  await completeLessons(["ja.l1.u1.5", "ja.l1.u1.6", "ja.l1.u1.7"]);
+  // Superado: 3 erros e depois acertos em 3 dias diferentes. Em aberto: 3 erros recentes.
+  await recordPast("ja.l1.u1.6.e3", [12, 11, 10], "negation.janai");
+  await recordPast("ja.l1.u1.6.e3", [8, 6, 4]);
+  await recordPast("ja.l1.u1.6.e22", [3, 2, 1], "particle.no_wa");
+  // Erro do outro idioma: não pode aparecer no japonês.
+  await recordPast("ko.l1.u1.6.e3", [3, 2, 1], "particle.eun_neun");
+
+  await page.goto("/pt/account");
+  const ja = page.getByRole("region", { name: "Japonês" });
+  await expect(ja.getByText(/· superado/)).toHaveCount(1);
+  // A Missão perfeita do teste anterior, hoje, já conta como um dia de acerto.
+  await expect(ja.getByText("1 de 3 dias com acerto")).toHaveCount(1);
+  await page.screenshot({ path: "test-results/voce.png", fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: "test-results/voce-celular.png", fullPage: true });
+
+  // Tempo por dia fica salvo.
+  await ja.getByRole("radio", { name: /^20/ }).click();
+  await expect(ja.getByText("Salvo.")).toBeVisible();
+  await page.reload();
+  await expect(ja.getByRole("radio", { name: /^20/ })).toBeChecked();
+
+  // Exportação: só os dados do próprio aluno.
+  const res = await page.request.get("/pt/account/export");
+  expect(res.status()).toBe(200);
+  const file = (await res.json()) as { data: Record<string, { user_id: string }[]> };
+  expect(file.data.attempts.length).toBeGreaterThanOrEqual(12);
+  expect(new Set(Object.values(file.data).flat().map((r) => r.user_id)).size).toBe(1);
+
+  await ja.getByRole("link", { name: "Praticar agora" }).click();
+  await expect(page.getByText(/わたしは せんせいです = eu sou professor/)).toBeVisible();
+  await page.screenshot({ path: "test-results/treino-contraste.png", fullPage: true });
+  await page.getByRole("button", { name: "Praticar" }).click();
+  await expect(page.getByRole("button", { name: "Verificar" })).toBeVisible();
+});
+
 test("inglês: o painel e a conta aparecem em inglês para o mesmo aluno", async ({ page }) => {
   await page.goto("/en/dashboard");
   await expect(page.getByRole("heading", { name: "Today", level: 1 })).toBeVisible();
   await page.goto("/en/account");
   await expect(page.getByRole("heading", { name: "Explanation language" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Track" })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: /Track/ }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You", level: 1 })).toBeVisible();
 });

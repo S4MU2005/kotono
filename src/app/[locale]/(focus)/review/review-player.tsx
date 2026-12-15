@@ -3,6 +3,7 @@
 import { useContentText, useI18n } from "@/components/i18n/i18n-provider";
 import { LocalLink as Link } from "@/components/nav/local-link";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { ExerciseRunner, type ExerciseResult } from "@/components/exercises/exercise-runner";
 import { VoiceNotice } from "@/components/learning/audio-button";
 import { SoundToggle } from "@/components/learning/sound-toggle";
@@ -20,6 +21,9 @@ export function ReviewPlayer({ session }: { session: ReviewSessionData }) {
   const { play } = useSound();
   const total = session.exercises.length;
   const done = index >= total;
+  const [readIntros, setReadIntros] = useState<string[]>([]);
+  const currentId = done ? null : session.exercises[index].id;
+  const intro = currentId && !readIntros.includes(currentId) ? session.intros[currentId] : undefined;
   const title = session.mode === "practice" ? t.review.weakTitle : t.review.title;
 
   const onDone = (r: ExerciseResult) => {
@@ -47,8 +51,8 @@ export function ReviewPlayer({ session }: { session: ReviewSessionData }) {
             </div>
             <span>{Math.min(index + 1, total)}/{total}</span>
           </div>
-          <h1 className="text-h2 font-bold">{done ? (total ? format(t.review.done, { title }) : title) : tx(session.exercises[index].prompt)}</h1>
-          {!done ? <p className="text-small opacity-85">{format(t.review.subtitle, { title })}</p> : null}
+          <h1 className="text-h2 font-bold">{done ? (total ? format(t.review.done, { title }) : title) : intro ? intro.label : tx(session.exercises[index].prompt)}</h1>
+          {!done ? <p className="text-small opacity-85">{session.mode === "practice" ? t.review.practiceSubtitle : format(t.review.subtitle, { title })}</p> : null}
         </div>
       </header>
 
@@ -74,6 +78,11 @@ export function ReviewPlayer({ session }: { session: ReviewSessionData }) {
               ) : null}
               <Link href="/dashboard" className="min-h-11 rounded-[var(--radius-control)] border border-grid px-6 py-3 font-semibold">{t.review.backToday}</Link>
             </div>
+          </div>
+        ) : intro && currentId ? (
+          <div className="flex flex-col gap-5">
+            <p className="paper-card max-w-prose rounded-[var(--radius-panel)] p-5 text-lg leading-relaxed">{tx(intro.contrast)}</p>
+            <Button onClick={() => setReadIntros((list) => [...list, currentId])} className="min-w-40 self-start">{t.review.practiceThis}</Button>
           </div>
         ) : (
           <ExerciseRunner key={session.exercises[index].id} exercise={session.exercises[index]} streak={streak} showPrompt={false} onDone={onDone} />

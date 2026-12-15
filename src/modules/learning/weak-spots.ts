@@ -1,5 +1,6 @@
 import type { Facet } from "@/modules/content/schema";
 import type { InstructionLocale } from "@/modules/i18n/locales";
+import { RECURRING_COUNT } from "./error-journey";
 
 /** Nome em português de cada tag de erro conhecida (conteúdo). */
 export const TAG_LABELS: Record<string, Record<InstructionLocale, string>> = {
@@ -10,6 +11,13 @@ export const TAG_LABELS: Record<string, Record<InstructionLocale, string>> = {
   "suffix.san_self": { "pt-BR": "Não usar さん para si mesmo", en: "Don't use さん for yourself" },
   "suffix.jin_missing": { "pt-BR": "País + じん para nacionalidade", en: "Country + じん for nationality" },
   "negation.janai": { "pt-BR": "Negativa じゃないです", en: "Negative じゃないです" },
+  "particle.to": { "pt-BR": "と para somar coisas", en: "と to add things up" },
+  "kana.dakuten": { "pt-BR": "Marquinhas do dakuten (か × が)", en: "Dakuten marks (か vs が)" },
+  "mora.small_kana": { "pt-BR": "ゃ ゅ ょ pequenos", en: "Small ゃ ゅ ょ" },
+  "mora.long_vowel": { "pt-BR": "Vogal longa", en: "Long vowels" },
+  "script.katakana": { "pt-BR": "Katakana para palavras estrangeiras", en: "Katakana for foreign words" },
+  "demo.distance": { "pt-BR": "これ × それ × あれ", en: "これ vs それ vs あれ" },
+  "number.sound_change": { "pt-BR": "Centenas que mudam de som", en: "Hundreds that change sound" },
   "copula.ieyo_yeyo": { "pt-BR": "이에요 × 예요 (com e sem 받침)", en: "이에요 vs 예요 (with and without 받침)" },
   "particle.eun_neun": { "pt-BR": "은 × 는", en: "은 vs 는" },
   "particle.i_ga": { "pt-BR": "이 × 가 antes de 아니에요", en: "이 vs 가 before 아니에요" },
@@ -25,8 +33,8 @@ export type ErrorEvent = { tag: string; itemId: string | null; createdAt: string
 export type WeakSpot = { key: string; label: string; count: number; itemIds: string[] };
 
 /**
- * Erros recorrentes dos últimos 7 dias: a mesma tag de erro conhecida 2 vezes ou mais,
- * ou o mesmo item+habilidade errado 3 vezes ou mais (docs/LEARNING_ENGINE.md §8).
+ * Erros recorrentes dos últimos 7 dias: a mesma tag, ou o mesmo item+habilidade, 3 vezes ou mais
+ * (docs/LEARNING_ENGINE.md §8).
  */
 export function weakSpots(
   events: ErrorEvent[],
@@ -46,14 +54,13 @@ export function weakSpots(
   }
   const spots: WeakSpot[] = [];
   for (const [tag, g] of groups) {
+    if (g.count < RECURRING_COUNT) continue;
     if (tag.startsWith("miss:")) {
-      if (g.count < 3) continue;
       const [, itemId, facet] = tag.split(":");
       const text = itemText(itemId);
       if (!text) continue;
       spots.push({ key: tag, label: `${text} · ${FACET_LABELS[locale][facet as Facet] ?? facet}`, count: g.count, itemIds: [itemId] });
     } else {
-      if (g.count < 2) continue;
       spots.push({ key: tag, label: TAG_LABELS[tag]?.[locale] ?? tag, count: g.count, itemIds: [...g.itemIds] });
     }
   }

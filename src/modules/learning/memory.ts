@@ -18,7 +18,12 @@ export type MemoryCard = {
   lapses: number;
   scheduledDays: number;
   learningStep: number;
+  /** Acertos que vieram um dia ou mais depois da revisão anterior, desde o último erro. */
+  spacedHits?: number;
 };
+
+/** Intervalo mínimo para um acerto provar memória, e não lembrança da mesma sessão. 20 h = "no dia seguinte". */
+const SPACED_MS = 20 * 3_600_000;
 
 export type ReviewLogEntry = Record<string, unknown>;
 
@@ -61,7 +66,9 @@ export async function reviewMemory(
 ): Promise<{ card: MemoryCard; revlog: ReviewLogEntry }> {
   const s = await scheduler();
   const result = s.review({ card: revive(card) as never, grade: RATING[grade] as never, now });
-  return { card: serialize(result.card) as unknown as MemoryCard, revlog: serialize(result.revlog) as ReviewLogEntry };
+  const spaced = card.lastReviewAt !== null && now.getTime() - new Date(card.lastReviewAt).getTime() >= SPACED_MS;
+  const spacedHits = grade === "again" ? 0 : (card.spacedHits ?? 0) + (spaced ? 1 : 0);
+  return { card: { ...(serialize(result.card) as unknown as MemoryCard), spacedHits }, revlog: serialize(result.revlog) as ReviewLogEntry };
 }
 
 /** Probabilidade de lembrar agora (0..1). Cartão nunca revisado: 0. */

@@ -16,7 +16,7 @@ for (const lesson of courses.flatMap((c) => c.units.flatMap((u) => u.lessons)).f
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, "rolagem horizontal").toBeLessThanOrEqual(0);
     } });
-    expect(done.length).toBe(lesson.exercises.filter((e) => !e.variantOf).length);
+    expect(done.length).toBe(lesson.exercises.filter((e) => !e.variantOf && !e.drillFor).length);
     expect(problems).toEqual([]);
   });
 }

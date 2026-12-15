@@ -29,3 +29,21 @@ export async function completeLessons(lessonIds: string[]) {
     .upsert(lessonIds.map((lesson_id) => ({ user_id: learner.userId, lesson_id, status: "completed", current_block: 0, completed_at: now, updated_at: now })));
   if (error) throw new Error(`Preparação do progresso falhou: ${error.message}`);
 }
+
+/** Grava tentativas de dias passados, com ou sem um erro nomeado, para testar o caminho de um erro. */
+export async function recordPast(exerciseId: string, daysAgo: number[], tag?: string) {
+  const learner = await signInLearner();
+  if (!learner) return;
+  for (const days of daysAgo) {
+    const created_at = new Date(Date.now() - days * 86_400_000).toISOString();
+    const { data, error } = await learner.db
+      .from("attempts")
+      .insert({ user_id: learner.userId, exercise_id: exerciseId, answer: { kind: "text", text: "teste" }, correct: !tag, score: tag ? 0 : 1, time_ms: 1000, created_at })
+      .select("id")
+      .single();
+    if (error) throw new Error(`Tentativa de teste falhou: ${error.message}`);
+    if (!tag) continue;
+    const { error: e2 } = await learner.db.from("error_events").insert({ user_id: learner.userId, attempt_id: data.id, tag, created_at });
+    if (e2) throw new Error(`Erro de teste falhou: ${e2.message}`);
+  }
+}

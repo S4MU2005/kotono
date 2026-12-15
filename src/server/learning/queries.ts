@@ -115,7 +115,7 @@ export function getLessonView(lessonId: string, locale: InstructionLocale = "pt-
     // Chave = id usado nos blocos; valor = a variante da trilha do aluno, se houver (com o próprio id, para gravar a tentativa certa).
     exercises: Object.fromEntries(
       lesson.exercises
-        .filter((ex) => !ex.variantOf)
+        .filter((ex) => !ex.variantOf && !ex.drillFor)
         .map((ex) => {
           const shown = resolveExerciseId(lesson, ex.id, track);
           return [ex.id, publicExercise(lesson.exercises.find((e) => e.id === shown)!, { locale })];

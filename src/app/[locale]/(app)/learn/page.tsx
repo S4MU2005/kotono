@@ -6,6 +6,7 @@ import { catalog } from "@/server/content/catalog";
 import { getProgress, isStamped, isUnlocked, type LessonStatus } from "@/server/learning/queries";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
 import { getLearningLanguages } from "@/server/learning/dashboard";
+import { masteredLessonIds } from "@/server/learning/journey";
 import { getInstructionLocale } from "@/server/i18n/instruction";
 import { pickText } from "@/modules/i18n/content";
 
@@ -28,7 +29,7 @@ async function Path() {
   if (!userId || !db) return localeRedirect("/login");
   const languages = await getLearningLanguages(db);
   if (languages.length === 0) return localeRedirect("/onboarding");
-  const progress = await getProgress();
+  const [progress, mastered] = await Promise.all([getProgress(), masteredLessonIds(db)]);
   // Idiomas do aluno primeiro, na ordem em que ele começou.
   const order = (lang: string) => {
     const i = languages.findIndex((l) => l.language === lang);
@@ -53,8 +54,8 @@ async function Path() {
                 {unit.lessons.map((lesson) => {
                   const p = progress.get(lesson.id);
                   const unlocked = isUnlocked(lesson, progress);
-                  const status: LessonStatus | "locked" = !unlocked && !p ? "locked" : p?.status ?? "not_started";
-                  const missionPending = Boolean(lesson.isAssessment && status === "completed" && !isStamped(lesson, progress));
+                  const status: LessonStatus | "locked" = !unlocked && !p ? "locked" : p?.status === "completed" && mastered.has(lesson.id) ? "mastered" : (p?.status ?? "not_started");
+                  const missionPending = Boolean(lesson.isAssessment && (status === "completed" || status === "mastered") && !isStamped(lesson, progress));
                   return (
                     <li key={lesson.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                       <div className="flex flex-col">

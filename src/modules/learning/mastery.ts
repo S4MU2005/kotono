@@ -1,4 +1,4 @@
-import type { Facet } from "@/modules/content/schema";
+import type { Facet, Lesson } from "@/modules/content/schema";
 import type { Grade } from "./grading";
 import { COMPETENCES, type Competence } from "./competences";
 import { retrievability, type MemoryCard } from "./memory";
@@ -11,7 +11,7 @@ export type FacetStatus = "new" | "learning" | "known";
 export function facetStatus(card: MemoryCard | null): FacetStatus {
   if (!card || card.reps === 0) return "new";
   const inReview = card.state === 2;
-  return inReview && card.reps >= 2 ? "known" : "learning";
+  return inReview && (card.spacedHits ?? 0) >= 1 ? "known" : "learning";
 }
 
 export const FACET_TO_COMPETENCE: Record<Facet, Competence> = {
@@ -65,4 +65,10 @@ export async function competenceScores(
 export function retentionRate(grades: Grade[]): number | null {
   if (grades.length === 0) return null;
   return grades.filter((g) => g !== "again").length / grades.length;
+}
+
+/** Aula dominada: todas as habilidades que os exercícios do percurso treinam estão conhecidas. */
+export function isLessonMastered(lesson: Lesson, statusOf: (itemId: string, facet: Facet) => FacetStatus): boolean {
+  const targets = lesson.exercises.filter((ex) => !ex.variantOf && !ex.drillFor).flatMap((ex) => ex.targets);
+  return targets.length > 0 && targets.every((t) => statusOf(t.itemId, t.facet) === "known");
 }

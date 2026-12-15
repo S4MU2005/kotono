@@ -20,7 +20,10 @@ export function resolveExerciseId(lesson: Lesson, exerciseId: string, track: Tra
   return variant?.id ?? exerciseId;
 }
 
-/** O exercício acontece numa cena? Só nesses faz sentido trocar o contexto conforme a trilha. */
+/**
+ * O exercício usa a língua com sentido, e não só o som ou a forma? Só nesses uma cena muda algo.
+ * É a definição medida no plano da fase 5 (29 exercícios na unidade 1 de japonês e 26 na de coreano).
+ */
 export function hasSituation(ex: ExerciseDefinition): boolean {
-  return ["contextual_translation", "sentence_production", "roleplay", "register_choice"].includes(ex.type);
+  return !["character_recognition", "audio_to_text", "match_pairs", "dictation", "conjugation"].includes(ex.type);
 }

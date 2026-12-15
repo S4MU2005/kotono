@@ -13,7 +13,7 @@ describe("critérios das unidades novas (da 2 em diante)", () => {
       });
 
       it(`${unit.id}: pelo menos 40% dos exercícios de aula com situação têm variante de viagem e de estudos`, () => {
-        const all = lessons.filter((l) => !l.isAssessment).flatMap((l) => l.exercises);
+        const all = lessons.filter((l) => !l.isAssessment).flatMap((l) => l.exercises.filter((e) => !e.drillFor));
         const situated = all.filter((e) => !e.variantOf && hasSituation(e));
         const varied = situated.filter((e) => ["travel", "study"].every((t) => all.some((v) => v.variantOf === e.id && v.track === t)));
         expect(varied.length / situated.length).toBeGreaterThanOrEqual(0.4);

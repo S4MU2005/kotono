@@ -30,7 +30,7 @@ function targets(lang: Lang, spec: string) {
   });
 }
 
-type Def = { n: number; def: Record<string, unknown>; variants: { track: Track; def: Record<string, unknown> }[] };
+export type Def = { n: number; def: Record<string, unknown>; variants: { track: Track; def: Record<string, unknown> }[] };
 type Known = Record<string, readonly [tag: string, feedback: Txt]>;
 type KeyOpts = { script?: "katakana"; known?: Known; unnatural?: Record<string, Txt> };
 
@@ -141,6 +141,9 @@ export function byTrack(base: Def, others: Partial<Record<"travel" | "study", De
     variants: (Object.entries(others) as [Track, Def][]).map(([track, v]) => ({ track, def: v.def })),
   };
 }
+
+/** Exercício avulso (treino de erros), com o id dentro da aula que ensina o ponto. */
+export const toExercise = (lessonId: string, d: Def) => ({ id: `${lessonId}.e${d.n}`, ...d.def }) as unknown as ExerciseDefinition;
 
 type Line = readonly [speaker: string, text: string, romanization: string, translation: Txt, speechAccept?: string[]];
 const line = ([speaker, text, romanization, translation, speechAccept]: Line) => ({

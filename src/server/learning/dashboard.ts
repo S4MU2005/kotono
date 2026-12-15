@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { TRACKS, type Facet, type Track } from "@/modules/content/schema";
+import { TRACKS, type Facet, type LocalizedText, type Track } from "@/modules/content/schema";
 import { planDay, type DayPlan } from "@/modules/learning/daily-plan";
 import { competenceScores, facetStatus, type Competence, type CompetenceScore } from "@/modules/learning/mastery";
 import type { MemoryCard } from "@/modules/learning/memory";
@@ -11,18 +11,21 @@ import { publicExercise, type PublicExercise } from "@/modules/exercises/public"
 import { catalog } from "@/server/content/catalog";
 import { pickText } from "@/modules/i18n/content";
 import type { InstructionLocale } from "@/modules/i18n/locales";
+import { courseTags, drillExercises, loadJourneys, tagContrast, tagLabel } from "./journey";
+import { seededShuffle } from "@/modules/exercises/shuffle";
 import { getProgress, getStudyStats, isStamped, isUnlocked, passportStamp, type PassportStamp } from "./queries";
 
 export type Language = "ja" | "ko";
 
-export type LearningProfile = { language: Language; dailyMinutes: number; track: Track };
+export type LearningProfile = { language: Language; dailyMinutes: number; track: Track; goal: string | null };
 
 export async function getLearningLanguages(db: SupabaseClient): Promise<LearningProfile[]> {
-  const { data } = await db.from("learning_profiles").select("language, daily_minutes, track, created_at").order("created_at", { ascending: false });
+  const { data } = await db.from("learning_profiles").select("language, daily_minutes, track, goal, created_at").order("created_at", { ascending: false });
   return (data ?? []).map((r) => ({
     language: r.language as Language,
     dailyMinutes: r.daily_minutes as number,
     track: (TRACKS as readonly string[]).includes(r.track as string) ? (r.track as Track) : "culture",
+    goal: (r.goal as string | null) ?? null,
   }));
 }
 
@@ -33,12 +36,12 @@ async function memoryRows(db: SupabaseClient, language: Language): Promise<Memor
   return (data ?? []) as MemoryRow[];
 }
 
-/** Exercícios que podem entrar na revisão: os base e as variantes da trilha do aluno. */
-function exerciseRefs(language: Language, track: Track): ExerciseRef[] {
+/** Exercícios que podem entrar na revisão: os base e as variantes da trilha, só de aulas que o aluno já abriu. */
+function exerciseRefs(language: Language, track: Track, opened: ReadonlySet<string>): ExerciseRef[] {
   const course = catalog.course(language);
   if (!course) return [];
   return course.units.flatMap((u) =>
-    u.lessons.flatMap((l) =>
+    u.lessons.filter((l) => opened.has(l.id)).flatMap((l) =>
       l.exercises
         .filter((exercise) => !exercise.variantOf || exercise.track === track)
         .map((exercise) => ({ exercise, lessonId: l.id, isAssessment: Boolean(l.isAssessment) })),
@@ -73,14 +76,16 @@ export type DashboardData = {
 
 export async function loadDashboard(db: SupabaseClient, language: Language, dailyMinutes: number, locale: InstructionLocale = "pt-BR", now = new Date()): Promise<DashboardData> {
   const course = catalog.course(language)!;
-  const [progress, rows, stats, errors, attempts, languages] = await Promise.all([
+  const [progress, rows, stats, errors, attempts, languages, journeys] = await Promise.all([
     getProgress(),
     memoryRows(db, language),
     getStudyStats(db, now),
     db.from("error_events").select("tag, item_id, created_at").gte("created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()).limit(2000),
     db.from("attempts").select("time_ms").gte("created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()).limit(5000),
     getLearningLanguages(db),
+    loadJourneys(db, language),
   ]);
+  const overcome = new Set(journeys.filter((j) => j.status === "overcome").map((j) => j.tag));
 
   const lessons = course.units.flatMap((u) => u.lessons.map((l) => ({ lesson: l, unit: u })));
   const next = lessons.find(({ lesson }) => {
@@ -93,7 +98,7 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
   const upcoming = rows.filter((r) => r.due_at > nowIso).map((r) => r.due_at).sort();
 
   const weak = weakSpots(
-    (errors.data ?? []).map((e) => ({ tag: e.tag as string, itemId: e.item_id as string | null, createdAt: e.created_at as string })).filter((e) => !e.itemId || e.itemId.startsWith(`${language}.`)),
+    (errors.data ?? []).map((e) => ({ tag: e.tag as string, itemId: e.item_id as string | null, createdAt: e.created_at as string })).filter((e) => belongsTo(language, e) && !overcome.has(e.tag)),
     now,
     (id) => catalog.item(id)?.text ?? null,
     3,
@@ -130,9 +135,24 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
   };
 }
 
-export type ReviewSessionData = { language: Language; exercises: PublicExercise[]; dueTotal: number; nextDueAt: string | null; mode: "due" | "practice" };
+/** Erros de um idioma só: pela tag do conteúdo, ou pelo item quando é "errou este item". */
+function belongsTo(language: Language, e: { tag: string; itemId: string | null }): boolean {
+  return e.tag.startsWith("miss:") ? Boolean(e.itemId?.startsWith(`${language}.`)) : courseTags(language).has(e.tag);
+}
 
-/** Sessão de revisão: facetas vencidas; ou, no modo prática, as facetas dos pontos fracos. */
+/** Erros nomeados e exercícios de cada um numa sessão de prática. */
+const DRILL_TAGS = 3;
+const DRILL_EXERCISES = 3;
+
+/** Contraste mostrado antes do primeiro exercício de cada erro. */
+export type DrillIntro = { label: string; contrast: LocalizedText };
+
+export type ReviewSessionData = { intros: Record<string, DrillIntro>; language: Language; exercises: PublicExercise[]; dueTotal: number; nextDueAt: string | null; mode: "due" | "practice" };
+
+/**
+ * Sessão de revisão: facetas vencidas. No modo prática: primeiro os erros recorrentes ainda não superados,
+ * cada um com o contraste e os exercícios dele; depois, os itens errados na semana.
+ */
 export async function loadReviewSession(
   db: SupabaseClient,
   language: Language,
@@ -142,26 +162,40 @@ export async function loadReviewSession(
   locale: InstructionLocale = "pt-BR",
   now = new Date(),
 ): Promise<ReviewSessionData> {
-  const rows = await memoryRows(db, language);
+  const [rows, progress] = await Promise.all([memoryRows(db, language), getProgress()]);
+  const opened = new Set(progress.keys());
   const nowIso = now.toISOString();
+  const day = nowIso.slice(0, 10);
+  const intros: Record<string, DrillIntro> = {};
+  const ids: string[] = [];
   let keys: DueKey[];
   if (mode === "practice") {
-    const { data } = await db.from("error_events").select("tag, item_id, created_at").gte("created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()).limit(2000);
-    const spots = weakSpots(
-      (data ?? []).map((e) => ({ tag: e.tag as string, itemId: e.item_id as string | null, createdAt: e.created_at as string })),
-      now,
-      (id) => catalog.item(id)?.text ?? null,
-      5,
-    );
-    const items = new Set(spots.flatMap((s) => s.itemIds));
-    keys = rows.filter((r) => items.has(r.item_id)).map((r) => ({ itemId: r.item_id, facet: r.facet, dueAt: r.due_at }));
+    const [{ data }, journeys] = await Promise.all([
+      db.from("error_events").select("tag, item_id, created_at").like("tag", "miss:%").gte("created_at", new Date(now.getTime() - 7 * 86_400_000).toISOString()).limit(2000),
+      loadJourneys(db, language),
+    ]);
+    for (const { tag } of journeys.filter((j) => j.status !== "overcome").slice(0, DRILL_TAGS)) {
+      const picked = seededShuffle(drillExercises(language, tag, track, opened), `${day}:${tag}`).filter((ex) => !ids.includes(ex.id)).slice(0, DRILL_EXERCISES);
+      const contrast = tagContrast(tag);
+      if (picked.length > 0 && contrast) intros[picked[0].id] = { label: tagLabel(tag, locale), contrast };
+      ids.push(...picked.map((ex) => ex.id));
+    }
+    const misses = new Map<string, number>();
+    for (const e of data ?? []) if (belongsTo(language, { tag: e.tag, itemId: e.item_id })) misses.set(e.tag, (misses.get(e.tag) ?? 0) + 1);
+    // Mais errados primeiro: a montagem da sessão respeita a ordem de dueAt.
+    keys = [...misses].sort((a, b) => b[1] - a[1]).map(([tag], i) => {
+      const [, itemId, facet] = tag.split(":");
+      return { itemId, facet: facet as Facet, dueAt: String(i).padStart(5, "0") };
+    });
   } else {
     keys = rows.filter((r) => r.due_at <= nowIso).map((r) => ({ itemId: r.item_id, facet: r.facet, dueAt: r.due_at }));
   }
-  const ids = buildReviewSession(keys, exerciseRefs(language, track), { limit, seed: nowIso.slice(0, 10) });
+  const refs = exerciseRefs(language, track, opened).filter((r) => !ids.includes(r.exercise.id));
+  ids.push(...buildReviewSession(keys, refs, { limit: Math.max(0, limit - ids.length), seed: day }));
   const upcoming = rows.filter((r) => r.due_at > nowIso).map((r) => r.due_at).sort();
   return {
     language,
+    intros,
     exercises: ids.map((id) => publicExercise(catalog.exercise(id)!.exercise, { locale })),
     dueTotal: rows.filter((r) => r.due_at <= nowIso).length,
     nextDueAt: upcoming[0] ?? null,

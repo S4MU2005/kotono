@@ -9,6 +9,11 @@ import { TrackForm } from "./track-form";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import { getLearningLanguages } from "@/server/learning/dashboard";
+import { loadLearnerSummary } from "@/server/learning/journey";
+import { localizePath } from "@/modules/i18n/locales";
+import { getUiLocale } from "@/server/i18n/locale";
+import { MinutesForm } from "./minutes-form";
+import { Summary } from "./summary";
 
 export async function generateMetadata() {
   const t = await getMessages();
@@ -22,26 +27,40 @@ async function Account() {
   const instruction = await getInstructionLocale();
   const db = await createSupabaseServerClient();
   const learning = db ? await getLearningLanguages(db) : [];
+  const summaries = db ? await Promise.all(learning.map((l) => loadLearnerSummary(db, l.language, instruction))) : [];
+  const exportHref = localizePath("/account/export", await getUiLocale());
   return (
     <>
+      {learning.map((l, i) => (
+        <section key={l.language} aria-labelledby={`learning-${l.language}`} data-lang-theme={l.language} className="flex flex-col gap-6 border-b border-grid pb-8">
+          <div className="flex flex-col gap-1">
+            <h2 id={`learning-${l.language}`} className="text-h2">{t.common.languages[l.language]}</h2>
+            <p className="text-ink-muted">
+              {t.account.goal}: {l.goal && l.goal in t.onboarding.goals ? t.onboarding.goals[l.goal as keyof typeof t.onboarding.goals] : t.account.goalNone}
+            </p>
+          </div>
+          <Summary s={summaries[i]} t={t} />
+          <div className="flex flex-col gap-2">
+            <TrackForm language={l.language} current={l.track} />
+            <p className="text-small text-ink-muted">{t.account.trackHelp}</p>
+          </div>
+          <MinutesForm language={l.language} current={l.dailyMinutes} />
+        </section>
+      ))}
       <section className="flex flex-col gap-3">
         <h2 className="text-h2">{t.prefs.theme}</h2>
         <div className="self-start">
           <ThemeToggle />
         </div>
       </section>
-      {learning.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-h2">{t.account.trackTitle}</h2>
-          <p className="text-ink-muted">{t.account.trackHelp}</p>
-          {learning.map((l) => (
-            <TrackForm key={l.language} language={l.language} current={l.track} />
-          ))}
-        </section>
-      ) : null}
       <section className="flex flex-col gap-3">
         <h2 className="text-h2">{t.account.explanationsTitle}</h2>
         <InstructionForm current={instruction} />
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-h2">{t.account.exportTitle}</h2>
+        <p className="text-ink-muted">{t.account.exportHelp}</p>
+        <a href={exportHref} download className="min-h-11 self-start rounded-[var(--radius-control)] border border-grid px-5 py-2.5 font-semibold">{t.account.exportButton}</a>
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-h2">{t.account.deleteTitle}</h2>

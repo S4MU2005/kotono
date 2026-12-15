@@ -27,7 +27,7 @@ export function TrackForm({ language, current }: { language: "ja" | "ko"; curren
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="font-semibold">{t.common.languages[language]}</p>
+      <p className="font-semibold">{t.account.trackTitle}</p>
       <div role="radiogroup" aria-label={`${t.account.trackTitle} · ${t.common.languages[language]}`} className="flex flex-wrap gap-2">
         {TRACKS.map((track) => (
           <button
