@@ -14,7 +14,7 @@ import { pickText } from "@/modules/i18n/content";
 import type { InstructionLocale } from "@/modules/i18n/locales";
 import { courseTags, drillExercises, loadJourneys, tagContrast, tagLabel } from "./journey";
 import { seededShuffle } from "@/modules/exercises/shuffle";
-import { getProgress, getStudyStats, isStamped, isUnlocked, passportStamp, type PassportStamp } from "./queries";
+import { getProgress, getStudyStats, isStamped, isUnlocked, lessonGlyph, passportStamp, type PassportStamp } from "./queries";
 
 export type Language = "ja" | "ko";
 
@@ -41,6 +41,19 @@ function exerciseRefs(language: Language, track: Track, opened: ReadonlySet<stri
   return reviewExerciseRefs(catalog.course(language), track, opened);
 }
 
+/** Até 8 itens distintos, na ordem recebida, com o texto na língua-alvo. */
+export function dueItems(itemIds: string[], limit = 8): DashboardData["dueItems"] {
+  const seen = new Set<string>();
+  const out: DashboardData["dueItems"] = [];
+  for (const id of itemIds) {
+    if (seen.has(id) || out.length >= limit) continue;
+    seen.add(id);
+    const item = catalog.item(id);
+    if (item) out.push({ itemId: id, text: item.text, ...(item.romanization ? { romanization: item.romanization } : {}) });
+  }
+  return out;
+}
+
 /** Minutos estimados de uma aula (cerca de 40 s por passo). */
 function lessonMinutes(lessonId: string) {
   const entry = catalog.lesson(lessonId);
@@ -55,7 +68,9 @@ export type DashboardData = {
   plan: DayPlan;
   dueNow: number;
   nextDueAt: string | null;
-  nextLesson: { id: string; title: string; canDo: string; unitTitle: string } | null;
+  nextLesson: { id: string; title: string; canDo: string; unitTitle: string; glyph: string; started: boolean } | null;
+  /** Itens vencidos que a revisão consegue mostrar (até 8, sem repetir), para o painel mostrar o que vai ser revisado. */
+  dueItems: { itemId: string; text: string; romanization?: string }[];
   dayStreak: number;
   weekMinutes: number;
   /** Houve prática na semana (mesmo que some menos de 1 minuto). */
@@ -119,7 +134,17 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
     plan,
     dueNow: due.length,
     nextDueAt: upcoming[0] ?? null,
-    nextLesson: next ? { id: next.lesson.id, title: pickText(next.lesson.title, locale), canDo: pickText(next.lesson.canDo, locale), unitTitle: pickText(next.unit.title, locale) } : null,
+    nextLesson: next
+      ? {
+          id: next.lesson.id,
+          title: pickText(next.lesson.title, locale),
+          canDo: pickText(next.lesson.canDo, locale),
+          unitTitle: pickText(next.unit.title, locale),
+          glyph: lessonGlyph(next.lesson, language),
+          started: progress.get(next.lesson.id)?.status === "in_progress",
+        }
+      : null,
+    dueItems: dueItems(due.map((k) => k.itemId)),
     dayStreak: stats.dayStreak,
     weekMinutes: Math.round(attempts.reduce((s, a) => s + (a.time_ms as number), 0) / 60_000),
     weekPracticed: attempts.length > 0,

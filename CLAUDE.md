@@ -17,7 +17,7 @@ Fases 1 a 5 na branch `fase-1-fundacao` (também no GitHub privado `S4MU2005/kot
 
 Supabase: o código lê `.env.local` (modelo em `.env.example`). As migrações estão aplicadas no projeto `kotono`. O conteúdo vive em `/content` (fonte da verdade, lido pelo servidor) e é copiado para o banco, necessário para gravar tentativas. Hoje o banco tem a cópia enxuta (só ids e tipos, gerada por `npm run content:lean` e aplicada pelo conector do Supabase em 2026-12-12). Ao mudar ids de conteúdo, reaplique a cópia (enxuta pelo conector, ou completa com `npm run db:seed`, que precisa de `SUPABASE_SECRET_KEY`). Os testes de RLS rodam localmente com PGlite, sem Docker.
 
-Pré-visualizações sem login (só em desenvolvimento): `/design` (tokens), `/design/lesson/<id-da-aula>` (corrige no servidor sem salvar) e `/design/onboarding`.
+Pré-visualizações sem login (só em desenvolvimento): `/design` (tokens), `/design/lesson/<id-da-aula>` (corrige no servidor sem salvar), `/design/onboarding`, `/design/dashboard` e `/design/learn` (aluno de exemplo).
 
 ## Stack
 

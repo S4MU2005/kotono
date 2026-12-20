@@ -52,7 +52,7 @@ Classes: `text-small`, `text-body`, `text-h2`, `text-target-lg` (texto na língu
 - `src/components/nav/` — `AppNav` (lateral no desktop, barra inferior no celular), `LanguageSwitcher`, `LocalLink`.
 - `src/components/theme/`, `src/components/i18n/` — tema claro/escuro e textos da interface.
 
-Não há Storybook. As vitrines são as páginas de desenvolvimento (só em `npm run dev`): `/pt/design` (tokens e componentes), `/pt/design/lesson/<id>?track=&explain=` (aula sem login) e `/pt/design/onboarding`.
+Não há Storybook. As vitrines são as páginas de desenvolvimento (só em `npm run dev`): `/pt/design` (tokens e componentes), `/pt/design/lesson/<id>?track=&explain=` (aula sem login), `/pt/design/onboarding`, `/pt/design/dashboard?lang=ja|ko&done=N` e `/pt/design/learn?done=N` (painel e trilha com um aluno de exemplo; os componentes `DashboardView` e `PathView` são os mesmos das páginas reais).
 
 Padrão de componente (Server Component por padrão; `"use client"` só quando há estado ou evento):
 
