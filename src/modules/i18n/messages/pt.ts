@@ -52,7 +52,7 @@ export const pt = {
     pitch: "Japonês e coreano do zero à conversa, num caminho só: escrita, vocabulário, gramática e escuta, com revisões no momento certo e explicações em português ou inglês.",
     start: "Começar",
     haveAccount: "Já tenho conta",
-    alpha: "Versão Alpha: unidade 1 de japonês e de coreano. O conteúdo ainda não foi revisado por falantes nativos.",
+    alpha: "Versão Alpha: unidades 1 e 2 de japonês e de coreano. O conteúdo ainda não foi revisado por falantes nativos.",
   },
   login: {
     title: "Entrar no Kotono",

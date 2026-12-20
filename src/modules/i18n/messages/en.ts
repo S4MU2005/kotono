@@ -50,7 +50,7 @@ export const en: Messages = {
     pitch: "Japanese and Korean from zero to conversation, in one path: writing, vocabulary, grammar and listening, with reviews at the right moment and explanations in English or Portuguese.",
     start: "Get started",
     haveAccount: "I already have an account",
-    alpha: "Alpha version: unit 1 of Japanese and Korean. The content has not been reviewed by native speakers yet.",
+    alpha: "Alpha version: units 1 and 2 of Japanese and Korean. The content has not been reviewed by native speakers yet.",
   },
   login: {
     title: "Sign in to Kotono",

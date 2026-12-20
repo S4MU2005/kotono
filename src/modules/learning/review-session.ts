@@ -1,4 +1,4 @@
-import type { ExerciseDefinition, Facet } from "@/modules/content/schema";
+import type { Course, ExerciseDefinition, Facet, Track } from "@/modules/content/schema";
 
 export type DueKey = { itemId: string; facet: Facet; dueAt: string };
 export type ExerciseRef = { exercise: ExerciseDefinition; lessonId: string; isAssessment: boolean };
@@ -7,6 +7,28 @@ function hash(s: string) {
   let h = 2166136261;
   for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return h >>> 0;
+}
+
+/** Exercícios que podem entrar na revisão: os base e as variantes da trilha, só de aulas que o aluno já abriu. */
+export function reviewExerciseRefs(course: Course | null | undefined, track: Track, opened: ReadonlySet<string>): ExerciseRef[] {
+  if (!course) return [];
+  return course.units.flatMap((u) =>
+    u.lessons.filter((l) => opened.has(l.id)).flatMap((l) =>
+      l.exercises
+        .filter((exercise) => !exercise.variantOf || exercise.track === track)
+        .map((exercise) => ({ exercise, lessonId: l.id, isAssessment: Boolean(l.isAssessment) })),
+    ),
+  );
+}
+
+/**
+ * Só as facetas que algum exercício disponível consegue revisar. Uma faceta sem exercício
+ * (por exemplo, semeada pelo nivelamento) nunca entra numa sessão; contá-la como pendente
+ * deixaria o painel com revisões que o aluno não tem como fazer.
+ */
+export function reviewableKeys<T extends { itemId: string; facet: Facet }>(keys: T[], refs: ExerciseRef[]): T[] {
+  const trained = new Set(refs.flatMap((r) => r.exercise.targets.map((t) => `${t.itemId}|${t.facet}`)));
+  return keys.filter((k) => trained.has(`${k.itemId}|${k.facet}`));
 }
 
 /**

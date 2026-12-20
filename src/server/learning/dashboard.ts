@@ -5,7 +5,7 @@ import { TRACKS, type Facet, type LocalizedText, type Track } from "@/modules/co
 import { planDay, type DayPlan } from "@/modules/learning/daily-plan";
 import { competenceScores, facetStatus, type Competence, type CompetenceScore } from "@/modules/learning/mastery";
 import type { MemoryCard } from "@/modules/learning/memory";
-import { buildReviewSession, type DueKey, type ExerciseRef } from "@/modules/learning/review-session";
+import { buildReviewSession, reviewableKeys, reviewExerciseRefs, type DueKey, type ExerciseRef } from "@/modules/learning/review-session";
 import { weakSpots, type WeakSpot } from "@/modules/learning/weak-spots";
 import { publicExercise, type PublicExercise } from "@/modules/exercises/public";
 import { catalog } from "@/server/content/catalog";
@@ -36,17 +36,9 @@ async function memoryRows(db: SupabaseClient, language: Language): Promise<Memor
   return (await readAll(db, "memory_states", "item_id, facet, card, due_at", ["item_id", "facet"], { like: ["item_id", `${language}.%`] })) as unknown as MemoryRow[];
 }
 
-/** Exercícios que podem entrar na revisão: os base e as variantes da trilha, só de aulas que o aluno já abriu. */
+/** Exercícios que podem entrar na revisão (regra pura em reviewExerciseRefs). */
 function exerciseRefs(language: Language, track: Track, opened: ReadonlySet<string>): ExerciseRef[] {
-  const course = catalog.course(language);
-  if (!course) return [];
-  return course.units.flatMap((u) =>
-    u.lessons.filter((l) => opened.has(l.id)).flatMap((l) =>
-      l.exercises
-        .filter((exercise) => !exercise.variantOf || exercise.track === track)
-        .map((exercise) => ({ exercise, lessonId: l.id, isAssessment: Boolean(l.isAssessment) })),
-    ),
-  );
+  return reviewExerciseRefs(catalog.course(language), track, opened);
 }
 
 /** Minutos estimados de uma aula (cerca de 40 s por passo). */
@@ -95,7 +87,12 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
   });
 
   const nowIso = now.toISOString();
-  const due = rows.filter((r) => r.due_at <= nowIso);
+  // Só conta o que a sessão de revisão consegue mostrar (mesma regra de loadReviewSession).
+  const track = languages.find((l) => l.language === language)?.track ?? "culture";
+  const due = reviewableKeys(
+    rows.filter((r) => r.due_at <= nowIso).map((r) => ({ itemId: r.item_id, facet: r.facet })),
+    exerciseRefs(language, track, new Set(progress.keys())),
+  );
   const upcoming = rows.filter((r) => r.due_at > nowIso).map((r) => r.due_at).sort();
 
   const weak = weakSpots(
@@ -194,14 +191,16 @@ export async function loadReviewSession(
   } else {
     keys = rows.filter((r) => r.due_at <= nowIso).map((r) => ({ itemId: r.item_id, facet: r.facet, dueAt: r.due_at }));
   }
-  const refs = exerciseRefs(language, track, opened).filter((r) => !ids.includes(r.exercise.id));
+  const allRefs = exerciseRefs(language, track, opened);
+  const refs = allRefs.filter((r) => !ids.includes(r.exercise.id));
   ids.push(...buildReviewSession(keys, refs, { limit: Math.max(0, limit - ids.length), seed: day }));
+  const dueKeys = rows.filter((r) => r.due_at <= nowIso).map((r) => ({ itemId: r.item_id, facet: r.facet }));
   const upcoming = rows.filter((r) => r.due_at > nowIso).map((r) => r.due_at).sort();
   return {
     language,
     intros,
     exercises: ids.map((id) => publicExercise(catalog.exercise(id)!.exercise, { locale })),
-    dueTotal: rows.filter((r) => r.due_at <= nowIso).length,
+    dueTotal: reviewableKeys(dueKeys, allRefs).length,
     nextDueAt: upcoming[0] ?? null,
     mode,
   };
