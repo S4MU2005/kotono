@@ -87,19 +87,24 @@ O furigana usa `<ruby>` nativo. As linhas de explicação ficam com no máximo c
 └───────────────────────────────┘
 ```
 
-**Dashboard (desktop em 2 colunas: plano de hoje à esquerda e competências à direita; mobile empilhado):**
+**Painel "Hoje" (desktop em 2 colunas; mobile empilhado).** Revisão de 2026-12-20: o painel deixou de ser uma lista de tarefas numerada (1, 2, 3 com "~6 min" por linha) e passou a ser uma página de estudo. O protagonista é o caractere da próxima aula; a revisão mostra as próprias palavras vencidas, não um número.
 
 ```
-Bom dia                                 日本語 ▾
-──────────────────────────────────────────────────
-Hoje · 15 min                    Competências
- ◉ 12 revisões        ~6 min      Leitura     ████░ 
- ○ Aula 1.4 はじめまして ~8 min    Escuta      ███░░
- ○ Praticar: は × わ  ~2 min      Vocabulário ██░░░
- [Começar]                        Pronúncia   não medida
-──────────────────────────────────────────────────
-Esta semana: 48 min · 3 aulas · retenção 91%
+Hoje                                        日本語 | 한국어
+──────────────────────────────────────────────────────────
+┌──────────────────────────────────────┐   Passaporte da unidade
+│ ┌─────┐  Prazer, eu sou… (unidade)    │    (あ)(か)(た)( は )
+│ │ は  │  Hiragana: は, ま, わ…          │   Sequência: 4 dias
+│ └─────┘  Ao final você consegue: …    │   Sua meta: 15 min por dia
+│          [Continuar a aula]           │   Competências ████░
+└──────────────────────────────────────┘
+Para não esquecer
+ [あ a] [え e] [すし sushi] …   [Revisar agora]
 ```
+
+Com revisões acumuladas (`plan.overloaded`), "Para não esquecer" vem antes da aula.
+
+**Trilha:** cada curso abre com o nome no próprio sistema de escrita (日本語, 한국어); cada unidade é um caminho de carimbos ligados por um fio. O selo de cada aula traz o caractere dela: carimbado em vermelho quando concluída, na cor do idioma quando é a aula atual (com o botão "Continuar"), tracejado quando bloqueada. Sem botões em todas as linhas: a linha inteira abre a aula.
 
 Breakpoints: `sm 640`, `md 768`, `lg 1024`, `xl 1280`. A largura máxima da aula é 640px; a do dashboard é 1120px.
 

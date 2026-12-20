@@ -77,7 +77,7 @@ test("Missão: com tudo certo, ganha o carimbo e as notas", async ({ page }) => 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: "test-results/missao-cumprida.png", fullPage: true });
   await page.goto("/pt/learn");
-  await expect(page.getByRole("link", { name: /Missão cumprida · Refazer/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Missão cumprida/ })).toBeVisible();
 });
 
 test("erros recorrentes: contraste antes da prática, progresso e superação na tela Você", async ({ page }) => {

@@ -5,7 +5,7 @@ import { TRACKS, type Facet, type LocalizedText, type Track } from "@/modules/co
 import { planDay, type DayPlan } from "@/modules/learning/daily-plan";
 import { competenceScores, facetStatus, type Competence, type CompetenceScore } from "@/modules/learning/mastery";
 import type { MemoryCard } from "@/modules/learning/memory";
-import { buildReviewSession, type DueKey, type ExerciseRef } from "@/modules/learning/review-session";
+import { buildReviewSession, reviewableKeys, reviewExerciseRefs, type DueKey, type ExerciseRef } from "@/modules/learning/review-session";
 import { weakSpots, type WeakSpot } from "@/modules/learning/weak-spots";
 import { publicExercise, type PublicExercise } from "@/modules/exercises/public";
 import { catalog } from "@/server/content/catalog";
@@ -14,7 +14,7 @@ import { pickText } from "@/modules/i18n/content";
 import type { InstructionLocale } from "@/modules/i18n/locales";
 import { courseTags, drillExercises, loadJourneys, tagContrast, tagLabel } from "./journey";
 import { seededShuffle } from "@/modules/exercises/shuffle";
-import { getProgress, getStudyStats, isStamped, isUnlocked, passportStamp, type PassportStamp } from "./queries";
+import { getProgress, getStudyStats, isStamped, isUnlocked, lessonGlyph, passportStamp, type PassportStamp } from "./queries";
 
 export type Language = "ja" | "ko";
 
@@ -36,17 +36,22 @@ async function memoryRows(db: SupabaseClient, language: Language): Promise<Memor
   return (await readAll(db, "memory_states", "item_id, facet, card, due_at", ["item_id", "facet"], { like: ["item_id", `${language}.%`] })) as unknown as MemoryRow[];
 }
 
-/** Exercícios que podem entrar na revisão: os base e as variantes da trilha, só de aulas que o aluno já abriu. */
+/** Exercícios que podem entrar na revisão (regra pura em reviewExerciseRefs). */
 function exerciseRefs(language: Language, track: Track, opened: ReadonlySet<string>): ExerciseRef[] {
-  const course = catalog.course(language);
-  if (!course) return [];
-  return course.units.flatMap((u) =>
-    u.lessons.filter((l) => opened.has(l.id)).flatMap((l) =>
-      l.exercises
-        .filter((exercise) => !exercise.variantOf || exercise.track === track)
-        .map((exercise) => ({ exercise, lessonId: l.id, isAssessment: Boolean(l.isAssessment) })),
-    ),
-  );
+  return reviewExerciseRefs(catalog.course(language), track, opened);
+}
+
+/** Até 8 itens distintos, na ordem recebida, com o texto na língua-alvo. */
+export function dueItems(itemIds: string[], limit = 8): DashboardData["dueItems"] {
+  const seen = new Set<string>();
+  const out: DashboardData["dueItems"] = [];
+  for (const id of itemIds) {
+    if (seen.has(id) || out.length >= limit) continue;
+    seen.add(id);
+    const item = catalog.item(id);
+    if (item) out.push({ itemId: id, text: item.text, ...(item.romanization ? { romanization: item.romanization } : {}) });
+  }
+  return out;
 }
 
 /** Minutos estimados de uma aula (cerca de 40 s por passo). */
@@ -63,7 +68,9 @@ export type DashboardData = {
   plan: DayPlan;
   dueNow: number;
   nextDueAt: string | null;
-  nextLesson: { id: string; title: string; canDo: string; unitTitle: string } | null;
+  nextLesson: { id: string; title: string; canDo: string; unitTitle: string; glyph: string; started: boolean } | null;
+  /** Itens vencidos que a revisão consegue mostrar (até 8, sem repetir), para o painel mostrar o que vai ser revisado. */
+  dueItems: { itemId: string; text: string; romanization?: string }[];
   dayStreak: number;
   weekMinutes: number;
   /** Houve prática na semana (mesmo que some menos de 1 minuto). */
@@ -95,7 +102,12 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
   });
 
   const nowIso = now.toISOString();
-  const due = rows.filter((r) => r.due_at <= nowIso);
+  // Só conta o que a sessão de revisão consegue mostrar (mesma regra de loadReviewSession).
+  const track = languages.find((l) => l.language === language)?.track ?? "culture";
+  const due = reviewableKeys(
+    rows.filter((r) => r.due_at <= nowIso).map((r) => ({ itemId: r.item_id, facet: r.facet })),
+    exerciseRefs(language, track, new Set(progress.keys())),
+  );
   const upcoming = rows.filter((r) => r.due_at > nowIso).map((r) => r.due_at).sort();
 
   const weak = weakSpots(
@@ -122,7 +134,17 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
     plan,
     dueNow: due.length,
     nextDueAt: upcoming[0] ?? null,
-    nextLesson: next ? { id: next.lesson.id, title: pickText(next.lesson.title, locale), canDo: pickText(next.lesson.canDo, locale), unitTitle: pickText(next.unit.title, locale) } : null,
+    nextLesson: next
+      ? {
+          id: next.lesson.id,
+          title: pickText(next.lesson.title, locale),
+          canDo: pickText(next.lesson.canDo, locale),
+          unitTitle: pickText(next.unit.title, locale),
+          glyph: lessonGlyph(next.lesson, language),
+          started: progress.get(next.lesson.id)?.status === "in_progress",
+        }
+      : null,
+    dueItems: dueItems(due.map((k) => k.itemId)),
     dayStreak: stats.dayStreak,
     weekMinutes: Math.round(attempts.reduce((s, a) => s + (a.time_ms as number), 0) / 60_000),
     weekPracticed: attempts.length > 0,
@@ -194,14 +216,16 @@ export async function loadReviewSession(
   } else {
     keys = rows.filter((r) => r.due_at <= nowIso).map((r) => ({ itemId: r.item_id, facet: r.facet, dueAt: r.due_at }));
   }
-  const refs = exerciseRefs(language, track, opened).filter((r) => !ids.includes(r.exercise.id));
+  const allRefs = exerciseRefs(language, track, opened);
+  const refs = allRefs.filter((r) => !ids.includes(r.exercise.id));
   ids.push(...buildReviewSession(keys, refs, { limit: Math.max(0, limit - ids.length), seed: day }));
+  const dueKeys = rows.filter((r) => r.due_at <= nowIso).map((r) => ({ itemId: r.item_id, facet: r.facet }));
   const upcoming = rows.filter((r) => r.due_at > nowIso).map((r) => r.due_at).sort();
   return {
     language,
     intros,
     exercises: ids.map((id) => publicExercise(catalog.exercise(id)!.exercise, { locale })),
-    dueTotal: rows.filter((r) => r.due_at <= nowIso).length,
+    dueTotal: reviewableKeys(dueKeys, allRefs).length,
     nextDueAt: upcoming[0] ?? null,
     mode,
   };
