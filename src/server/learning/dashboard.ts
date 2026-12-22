@@ -14,7 +14,13 @@ import { pickText } from "@/modules/i18n/content";
 import type { InstructionLocale } from "@/modules/i18n/locales";
 import { courseTags, drillExercises, loadJourneys, tagContrast, tagLabel } from "./journey";
 import { seededShuffle } from "@/modules/exercises/shuffle";
-import { getProgress, getStudyStats, isStamped, isUnlocked, passportStamp, type PassportStamp } from "./queries";
+import type { Grade } from "@/modules/learning/grading";
+import { reviewForecast, type ForecastDay } from "@/modules/learning/forecast";
+import { lessonPreview, safeDueTexts, type LessonPreview } from "@/modules/learning/lesson-preview";
+import { todayActions, type TodayAction } from "@/modules/learning/next-action";
+import { spacedRetention, type Retention } from "@/modules/learning/retention";
+import { currentLesson, lessonMinutes, pendingMission } from "./path";
+import { getProgress, getStudyStats, isStamped, passportStamp, type PassportStamp } from "./queries";
 
 export type Language = "ja" | "ko";
 
@@ -49,13 +55,17 @@ function exerciseRefs(language: Language, track: Track, opened: ReadonlySet<stri
   );
 }
 
-/** Minutos estimados de uma aula (cerca de 40 s por passo). */
-function lessonMinutes(lessonId: string) {
-  const entry = catalog.lesson(lessonId);
-  if (!entry) return 8;
-  const steps = entry.lesson.blocks.reduce((n, b) => n + (b.kind === "exercises" ? b.exerciseIds.length : 1), 0);
-  return Math.max(3, Math.round((steps * 40) / 60));
-}
+export type TodayLesson = {
+  id: string;
+  /** "1.2"; vazio na Missão. */
+  number: string;
+  title: string;
+  canDo: string;
+  unitTitle: string;
+  isMission: boolean;
+  started: boolean;
+  preview: LessonPreview;
+};
 
 export type DashboardData = {
   language: Language;
@@ -63,7 +73,21 @@ export type DashboardData = {
   plan: DayPlan;
   dueNow: number;
   nextDueAt: string | null;
-  nextLesson: { id: string; title: string; canDo: string; unitTitle: string } | null;
+  nextLesson: TodayLesson | null;
+  /** O que fazer hoje, na ordem. A primeira é a ação principal. */
+  actions: TodayAction[];
+  /** Missão feita, ainda sem o carimbo. */
+  missionRetry: { id: string; title: string; canDo: string } | null;
+  /** Textos de itens vencidos que não entregam nenhuma resposta da revisão. */
+  dueTexts: string[];
+  forecast: ForecastDay[];
+  retention: Retention;
+  /** Can-do das aulas carimbadas, da mais recente na trilha para a mais antiga. */
+  canDo: { lessonId: string; text: string; isMission: boolean }[];
+  /** O que a unidade atual ensina a fazer (para quem ainda não começou). */
+  unitCanDo: string[];
+  /** Nada aberto nem praticado neste idioma. */
+  isNew: boolean;
   dayStreak: number;
   weekMinutes: number;
   /** Houve prática na semana (mesmo que some menos de 1 minuto). */
@@ -77,7 +101,7 @@ export type DashboardData = {
 export async function loadDashboard(db: SupabaseClient, language: Language, dailyMinutes: number, locale: InstructionLocale = "pt-BR", now = new Date()): Promise<DashboardData> {
   const course = catalog.course(language)!;
   const weekAgo = new Date(now.getTime() - 7 * 86_400_000).toISOString();
-  const [progress, rows, stats, errors, attempts, languages, journeys] = await Promise.all([
+  const [progress, rows, stats, errors, attempts, languages, journeys, logs] = await Promise.all([
     getProgress(),
     memoryRows(db, language),
     getStudyStats(db, now),
@@ -85,14 +109,15 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
     readAll(db, "attempts", "time_ms", ["created_at", "id"], { gte: ["created_at", weekAgo] }),
     getLearningLanguages(db),
     loadJourneys(db, language),
+    // Histórico inteiro do idioma: a primeira resposta da janela de 30 dias precisa da anterior.
+    readAll(db, "review_logs", "item_id, facet, grade, reviewed_at", ["reviewed_at", "id"], { like: ["item_id", `${language}.%`] }),
   ]);
   const overcome = new Set(journeys.filter((j) => j.status === "overcome").map((j) => j.tag));
 
-  const lessons = course.units.flatMap((u) => u.lessons.map((l) => ({ lesson: l, unit: u })));
-  const next = lessons.find(({ lesson }) => {
-    const s = progress.get(lesson.id)?.status;
-    return s !== "completed" && s !== "mastered" && isUnlocked(lesson, progress);
-  });
+  const lessons = course.units.flatMap((u) => u.lessons);
+  const next = currentLesson(course, progress);
+  const nextRef = next ? { id: next.lesson.id, minutes: lessonMinutes(next.lesson) } : null;
+  const retry = pendingMission(course, progress);
 
   const nowIso = now.toISOString();
   const due = rows.filter((r) => r.due_at <= nowIso);
@@ -109,7 +134,7 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
   const plan = planDay({
     dailyMinutes,
     dueReviews: due.length,
-    nextLesson: next ? { id: next.lesson.id, minutes: lessonMinutes(next.lesson.id) } : undefined,
+    nextLesson: nextRef ?? undefined,
     weakSpots: weak.map((w) => w.key),
   });
 
@@ -122,7 +147,33 @@ export async function loadDashboard(db: SupabaseClient, language: Language, dail
     plan,
     dueNow: due.length,
     nextDueAt: upcoming[0] ?? null,
-    nextLesson: next ? { id: next.lesson.id, title: pickText(next.lesson.title, locale), canDo: pickText(next.lesson.canDo, locale), unitTitle: pickText(next.unit.title, locale) } : null,
+    nextLesson: next
+      ? {
+          id: next.lesson.id,
+          number: next.lesson.isAssessment ? "" : `${next.unit.position}.${next.lesson.position}`,
+          title: pickText(next.lesson.title, locale),
+          canDo: pickText(next.lesson.canDo, locale),
+          unitTitle: pickText(next.unit.title, locale),
+          isMission: Boolean(next.lesson.isAssessment),
+          started: progress.get(next.lesson.id)?.status === "in_progress",
+          preview: lessonPreview(next.lesson, catalog.item),
+        }
+      : null,
+    actions: todayActions(plan, nextRef, retry ? { id: retry.id, minutes: lessonMinutes(retry) } : null),
+    missionRetry: retry ? { id: retry.id, title: pickText(retry.title, locale), canDo: pickText(retry.canDo, locale) } : null,
+    dueTexts: safeDueTexts(due.map((r) => ({ itemId: r.item_id, facet: r.facet })), (id) => catalog.item(id)?.text ?? null),
+    forecast: reviewForecast(rows.map((r) => r.due_at), stats.timeZone, now),
+    retention: spacedRetention(
+      logs.map((l) => ({ itemId: l.item_id as string, facet: l.facet as string, grade: l.grade as Grade, reviewedAt: l.reviewed_at as string })),
+      language,
+      now,
+    ),
+    canDo: lessons
+      .filter((l) => isStamped(l, progress))
+      .reverse()
+      .map((l) => ({ lessonId: l.id, text: pickText(l.canDo, locale), isMission: Boolean(l.isAssessment) })),
+    unitCanDo: unit.lessons.filter((l) => !l.isAssessment).map((l) => pickText(l.canDo, locale)),
+    isNew: rows.length === 0 && !lessons.some((l) => progress.has(l.id)),
     dayStreak: stats.dayStreak,
     weekMinutes: Math.round(attempts.reduce((s, a) => s + (a.time_ms as number), 0) / 60_000),
     weekPracticed: attempts.length > 0,

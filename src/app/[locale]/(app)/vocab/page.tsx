@@ -2,10 +2,11 @@ import { getMessages } from "@/server/i18n/messages";
 import { localeRedirect } from "@/server/i18n/locale";
 import { Suspense } from "react";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
-import { getActiveLearning, loadVocab } from "@/server/learning/dashboard";
+import { getActiveLearning } from "@/server/learning/dashboard";
+import { loadLibraryVocab } from "@/server/learning/library";
 import { LanguageSwitcher } from "@/components/nav/language-switcher";
+import { VocabBrowser } from "@/components/library/vocab-browser";
 import { getInstructionLocale } from "@/server/i18n/instruction";
-import { VocabList } from "./vocab-list";
 
 export async function generateMetadata() {
   const t = await getMessages();
@@ -19,12 +20,11 @@ async function Vocab() {
   const learning = await getActiveLearning(db);
   if (!learning) return localeRedirect("/onboarding");
   const language = learning.active.language;
-  const switcher = <LanguageSwitcher active={language} languages={learning.languages} />;
-  const entries = await loadVocab(db, language, await getInstructionLocale());
+  const { entries, next } = await loadLibraryVocab(db, language, await getInstructionLocale());
   return (
-    <div className="flex flex-col gap-4">
-      {switcher}
-      <VocabList entries={entries} lang={language} />
+    <div data-lang-theme={language} className="flex flex-col gap-5">
+      <LanguageSwitcher active={language} languages={learning.languages} />
+      <VocabBrowser key={language} entries={entries} lang={language} next={next} />
     </div>
   );
 }
@@ -33,10 +33,7 @@ export default async function VocabPage() {
   const t = await getMessages();
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-5 py-8">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-h1 font-semibold">{t.vocab.title}</h1>
-        <p className="text-ink-muted">{t.vocab.subtitle}</p>
-      </div>
+      <h1 className="text-h1 font-semibold">{t.vocab.title}</h1>
       <Suspense fallback={<p className="text-ink-muted">{t.common.loading}</p>}>
         <Vocab />
       </Suspense>

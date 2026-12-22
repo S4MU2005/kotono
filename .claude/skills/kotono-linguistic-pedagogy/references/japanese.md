@@ -46,7 +46,7 @@ Sumário: [Escrita](#escrita) · [Moras](#moras-e-pronúncia) · [Pitch accent](
 - Forma て por final (う・つ・る→って; む・ぶ・ぬ→んで; く→いて; ぐ→いで; す→して), com **行く→行って**.
 - Adjetivos: い conjuga (高くない, 高かった), な usa cópula. いい→よくない. ✗高いだった, ✗きれくない.
 - ある → ない, não ✗あらない.
-- Negativa educada da cópula: じゃないです, じゃありません, ではないです, ではありません. **As quatro são válidas** (a unidade 1 hoje recusa ではないです).
+- Negativa educada da cópula: じゃないです, じゃありません, ではないです, ではありません. **As quatro são válidas**.
 - Pares: から × ので, たら × ば × と × なら, あげる × くれる × もらう (ponto de vista), 自動詞 × 他動詞.
 
 ## Formalidade e keigo

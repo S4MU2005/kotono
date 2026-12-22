@@ -14,6 +14,8 @@ import { localizePath } from "@/modules/i18n/locales";
 import { getUiLocale } from "@/server/i18n/locale";
 import { MinutesForm } from "./minutes-form";
 import { Summary } from "./summary";
+import { Bone, Loading } from "@/components/dashboard/skeleton";
+import { signOut } from "@/server/actions/auth";
 
 export async function generateMetadata() {
   const t = await getMessages();
@@ -57,6 +59,10 @@ async function Account() {
         <h2 className="text-h2">{t.account.explanationsTitle}</h2>
         <InstructionForm current={instruction} />
       </section>
+      {/* No celular, é aqui que se sai da conta: o menu lateral só existe no desktop. */}
+      <form action={signOut} className="lg:hidden">
+        <button type="submit" className="min-h-11 rounded-[var(--radius-control)] border border-grid px-5 py-2.5 font-semibold">{t.today.signOutLabel}</button>
+      </form>
       <section className="flex flex-col gap-3">
         <h2 className="text-h2">{t.account.exportTitle}</h2>
         <p className="text-ink-muted">{t.account.exportHelp}</p>
@@ -73,9 +79,21 @@ async function Account() {
 export default async function AccountPage() {
   const t = await getMessages();
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-12">
+    <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-5 pt-4 pb-14 lg:px-8 lg:pt-10">
       <h1 className="text-h1 font-semibold">{t.account.title}</h1>
-      <Suspense fallback={<p className="text-ink-muted">{t.common.loading}</p>}>
+      <Suspense
+        fallback={
+          <Loading label={t.common.loading} className="flex flex-col gap-6">
+            <Bone className="h-8 w-40" />
+            <div className="grid grid-cols-3 gap-3">
+              <Bone className="h-20" />
+              <Bone className="h-20" />
+              <Bone className="h-20" />
+            </div>
+            <Bone className="h-40" />
+          </Loading>
+        }
+      >
         <Account />
       </Suspense>
     </main>

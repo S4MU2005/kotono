@@ -51,13 +51,13 @@ export const drills: Record<string, Drill> = {
     contrast: ["ブラジル é o país. ブラジルじん é a pessoa. Para dizer de onde você é com です, precisa de じん.", "ブラジル is the country. ブラジルじん is the person. To say your nationality with です, you need じん."],
     extra: [{ lesson: "ja.l1.u1.5", items: [
       ja.spot(22, "w.jin:m", "わたしは|ブラジル|です。", ["Eu sou brasileiro(a).", "I'm Brazilian."], 1, "ブラジルじん", "suffix.jin_missing", ["Sem じん, a frase diz \"eu sou o Brasil\".", "Without じん, the sentence says \"I am Brazil\"."]),
-      ja.translate(23, "w.jin:c", ["Você apresenta uma amiga de Tóquio.", "You're introducing a friend from Tokyo."], ["Yuki é japonesa.", "Yuki is Japanese."], "ゆきさんは にほんじんです。", ["ゆき(さん)はにほんじんです"], ["にほん + じん = japonesa.", "にほん + じん = Japanese person."], { known: { "ゆき(さん)はにほんです": ["suffix.jin_missing", ["にほん é o país. Para a pessoa, にほんじん.", "にほん is the country. For the person, にほんじん."]] } }),
+      ja.translate(23, "w.jin:c", ["Você apresenta uma amiga de Tóquio.", "You're introducing a friend from Tokyo."], ["Yuki é japonesa.", "Yuki is Japanese."], "ゆきさんは にほんじんです。", ["ゆき(さん)はにほんじんです"], ["にほん + じん = japonesa.", "にほん + じん = Japanese person."], { known: { "ゆき(さん)は{にほん|日本}です": ["suffix.jin_missing", ["にほん é o país. Para a pessoa, にほんじん.", "にほん is the country. For the person, にほんじん."]] } }),
     ] }],
   },
   "negation.janai": {
     contrast: ["Para negar, です vira じゃないです: がくせいです → がくせいじゃないです. O じゃ não pode faltar. じゃありません também está certo.", "To make it negative, です becomes じゃないです: がくせいです → がくせいじゃないです. The じゃ can't be dropped. じゃありません is also correct."],
     extra: [{ lesson: "ja.l1.u1.6", items: [
-      ja.transform(24, "g.janai:u", "せんせいです", ["negativa educada", "polite negative"], "せんせいじゃないです", ["せんせい{じゃないです|じゃありません|ではないです|ではありません}"], ["です → じゃないです.", "です → じゃないです."], { known: { "せんせい{ないです|です|ですない}": ["negation.janai", ["Falta o じゃ: せんせいじゃないです.", "じゃ is missing: せんせいじゃないです."]] } }),
+      ja.transform(24, "g.janai:u", "せんせいです", ["negativa educada", "polite negative"], "せんせいじゃないです", ["{せんせい|先生}{じゃないです|じゃありません|ではないです|ではありません}"], ["です → じゃないです.", "です → じゃないです."], { known: { "{せんせい|先生}{ないです|です|ですない}": ["negation.janai", ["Falta o じゃ: せんせいじゃないです.", "じゃ is missing: せんせいじゃないです."]] } }),
       ja.spot(25, "g.janai:u", "いいえ、|かいしゃいん|ないです。", ["Não, não trabalho numa empresa.", "No, I don't work for a company."], 2, "じゃないです。", "negation.janai", ["Depois de um substantivo, a negativa é じゃないです.", "After a noun, the negative is じゃないです."]),
     ] }],
   },

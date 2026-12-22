@@ -41,3 +41,17 @@ test("o idioma escolhido fica lembrado: /en uma vez, depois / vai para /en", asy
   await page.goto("/");
   await expect(page).toHaveURL(/\/en$/);
 });
+
+test("página inexistente avisa e oferece o caminho de volta, no idioma da pessoa", async ({ page }) => {
+  await page.goto("/en/nao-existe");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator('main a[href^="/en"]').first()).toBeVisible();
+  await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+});
+
+test("as prévias de desenvolvimento não abrem no site publicado", async ({ page }) => {
+  for (const path of ["design", "design/landing", "design/today", "design/study", "design/library", "design/onboarding", "design/lesson/ja.l1.u1.1"]) {
+    await page.goto(`/pt/${path}`);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]').first(), path).toBeAttached();
+  }
+});

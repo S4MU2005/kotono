@@ -46,13 +46,14 @@ Classes: `text-small`, `text-body`, `text-h2`, `text-target-lg` (texto na língu
 ## 2. Componentes
 
 - `src/components/ui/` — primitivos. Hoje só `button.tsx` (`variant`: `primary` | `secondary` | `ghost`). shadcn/ui está aprovado para componentes complexos (Dialog, Sheet, Tabs, Tooltip, Toast, Select), instalado **quando houver uso** e adaptado aos tokens acima.
-- `src/components/learning/` — peças do domínio: `CharacterStage` (palco do caractere com grade), `Stamp` (carimbo 正/맞아), `AudioButton` + `VoiceNotice`, `TargetInput` (romaji→kana / teclado de Hangul), `HangulKeyboard`, toggles de som e romanização, hooks `use-sound`, `use-speech`, `use-romanization`.
-- `src/components/exercises/` — um componente por família de exercício, todos com a mesma interface `ExerciseViewProps` (`types.ts`); `exercise-runner.tsx` cuida de verificar, feedback, carimbo e tentar de novo.
+- `src/components/learning/` — peças do domínio: `CharacterStage` (palco do caractere com grade), `Stamp` (carimbo 正/맞아), `AudioButton` + `VoiceNotice`, `TargetInput` (romaji→kana / teclado de Hangul), `HangulKeyboard`, toggles de som e romanização, hooks `use-sound`, `use-speech`, `use-romanization`, `use-sequence` (diálogo linha a linha) e `use-study-keys` (teclado).
+- `src/components/exercises/` — um componente por família de exercício, todos com a mesma interface `ExerciseViewProps` (`types.ts`); `exercise-runner.tsx` cuida de verificar, feedback, carimbo e tentar de novo; `comparison.tsx` mostra o que mudou e `missed-review.tsx` reúne os erros para refazer.
 - `src/components/lesson/` — `LessonPlayer`, blocos da aula (`blocks.tsx`) e `LessonComplete` (passaporte).
 - `src/components/nav/` — `AppNav` (lateral no desktop, barra inferior no celular), `LanguageSwitcher`, `LocalLink`.
+- `src/components/landing/` (início), `dashboard/` (Hoje), `path/` (Trilha), `notes/` (Caderno) e `library/` (Vocabulário e Escrita: tabelas, quadro de traçado, montador de sílabas).
 - `src/components/theme/`, `src/components/i18n/` — tema claro/escuro e textos da interface.
 
-Não há Storybook. As vitrines são as páginas de desenvolvimento (só em `npm run dev`): `/pt/design` (tokens e componentes), `/pt/design/lesson/<id>?track=&explain=` (aula sem login) e `/pt/design/onboarding`.
+Não há Storybook. As vitrines são as páginas de desenvolvimento (só em `npm run dev`): `/pt/design` (tokens e componentes), `/pt/design/lesson/<id>?track=&explain=` (aula sem login), `/pt/design/onboarding`, `/pt/design/landing`, `/pt/design/today`, `/pt/design/study` e `/pt/design/library`. Os parâmetros estão no topo de cada `page.tsx`.
 
 Padrão de componente (Server Component por padrão; `"use client"` só quando há estado ou evento):
 
@@ -79,11 +80,11 @@ Next.js 16 (App Router, Turbopack, `cacheComponents` e `partialPrefetching` liga
 
 ## 4. Assets
 
-Não há imagens de design no projeto: a identidade é tipográfica (caracteres, carimbos, textura de pontos em CSS). Fontes vêm por `next/font/google` (auto-hospedadas no build, fontes CJK com `preload: false`). Se um design trouxer imagem, use `next/image` com arquivo em `public/` e registre a licença em `THIRD_PARTY.md`. Sem CDN próprio (a Vercel serve os estáticos).
+Não há imagens de design no projeto: a identidade é tipográfica (caracteres, carimbos, textura de pontos em CSS). Fontes vêm por `next/font/google` (auto-hospedadas no build, fontes CJK com `preload: false`). Se um design trouxer imagem, use `next/image` com arquivo em `public/` e registre a licença em `THIRD_PARTY.md`. Sem CDN próprio (a hospedagem serve os estáticos).
 
 ## 5. Ícones
 
-Ainda não há biblioteca de ícones: a navegação usa kanji como glifo (今 道 復 語 書, em `app-nav.tsx`) e símbolos de texto (✕, ▶, ✓) com `aria-hidden` e rótulo acessível ao lado. Lucide (`lucide-react`) está aprovado para substituir os símbolos de texto quando houver uso. Ícones do Figma → componente Lucide equivalente; ícone decorativo com `aria-hidden`, botão só com ícone com `aria-label`.
+A navegação usa kanji como glifo (今 道 記 復 語 書, em `app-nav.tsx`), com `aria-hidden` e rótulo ao lado. O resto usa Lucide (`lucide-react`), importando só o ícone necessário. Ícones do Figma → componente Lucide equivalente; ícone decorativo com `aria-hidden`, botão só com ícone com `aria-label`.
 
 ## 6. Estilo
 
@@ -109,7 +110,7 @@ tests/unit|integration|e2e
 
 1. Cores e tipos mapeados para tokens existentes (seção 1); nada de hex ou px de fonte soltos.
 2. Componentes existentes reaproveitados (`Button`, `CharacterStage`, `Stamp`, `paper-card`…) antes de criar novos.
-3. Todo texto de interface em `src/modules/i18n/messages/pt.ts` **e** `en.ts`; texto na língua-alvo com `lang`.
+3. Todo texto de interface em `src/modules/i18n/messages/pt.ts` **e** `en.ts` (ou em `areas/*.ts`, com os dois idiomas no mesmo arquivo); texto na língua-alvo com `lang`.
 4. Links com `LocalLink`; telas novas dentro de `src/app/[locale]/`.
 5. Funciona no tema escuro, no celular (390px) e por teclado.
 6. Rodar `npm run lint`, `npm run typecheck`, `npm test`; telas com login: `TOUR=1 npx playwright test tour --project=setup --project=chromium` gera capturas em `screenshots/` para comparar com o design.

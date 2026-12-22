@@ -104,6 +104,8 @@ test("tour", async ({ page, browser }) => {
   // Revisão, vocabulário, escrita, conta, painel
   await page.goto("/pt/review");
   await shot(page, "revisao", false);
+  await page.goto("/pt/learn/notes");
+  await shot(page, "caderno");
   await page.goto("/pt/vocab");
   await shot(page, "vocabulario");
   await page.goto("/pt/writing");

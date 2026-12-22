@@ -1,36 +1,37 @@
-import NextLink from "next/link";
-import { LocalLink as Link } from "@/components/nav/local-link";
+import type { Metadata } from "next";
+import { Curriculum } from "@/components/landing/curriculum";
+import { Hero } from "@/components/landing/hero";
+import { LanguageChoiceProvider } from "@/components/landing/language-choice";
+import { LessonInside } from "@/components/landing/lesson-inside";
+import { Mistake } from "@/components/landing/mistake";
+import { Reviews } from "@/components/landing/reviews";
+import { SiteHeader } from "@/components/landing/site-header";
+import { SiteFooter, Status } from "@/components/landing/status";
+import { getUiLocale } from "@/server/i18n/locale";
 import { getMessages } from "@/server/i18n/messages";
 
-export default async function Home() {
+export async function generateMetadata(): Promise<Metadata> {
   const t = await getMessages();
+  return {
+    title: t.landing.metaTitle,
+    description: t.landing.metaDescription,
+    alternates: { canonical: `/${await getUiLocale()}`, languages: { "pt-BR": "/pt", en: "/en" } },
+  };
+}
+
+export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-10 px-6 py-20">
-      <div className="flex items-end gap-4" aria-hidden>
-        <span lang="ja" className="paper-card grid size-28 place-items-center rounded-[8px] text-7xl">言</span>
-        <span lang="ko" className="paper-card grid size-28 place-items-center rounded-[8px] text-7xl">말</span>
-        <span lang="ja" className="grid size-20 -rotate-12 place-items-center rounded-full border-4 border-stamp text-4xl text-stamp">正</span>
-      </div>
-      <div className="flex flex-col gap-4">
-        <h1 className="text-display font-bold">
-          Kotono<span className="text-stamp">.</span>
-        </h1>
-        <p className="text-h2">{t.home.tagline}</p>
-        <p className="max-w-xl text-lg leading-relaxed">{t.home.pitch}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <Link href="/login" className="min-h-12 rounded-[var(--radius-control)] bg-ai px-7 py-3 font-semibold text-on-ai">
-          {t.home.start}
-        </Link>
-        <Link href="/login" className="text-ai underline-offset-4 hover:underline">
-          {t.home.haveAccount}
-        </Link>
-        <span className="ml-auto flex gap-3 text-small" aria-label={t.prefs.uiLanguage}>
-          <NextLink href="/pt" lang="pt-BR" className="text-ink-muted underline-offset-4 hover:underline">Português</NextLink>
-          <NextLink href="/en" lang="en" className="text-ink-muted underline-offset-4 hover:underline">English</NextLink>
-        </span>
-      </div>
-      <p className="text-small text-ink-muted">{t.home.alpha}</p>
-    </main>
+    <LanguageChoiceProvider>
+      <SiteHeader />
+      <main className="flex-1">
+        <Hero />
+        <LessonInside />
+        <Mistake />
+        <Reviews />
+        <Curriculum />
+        <Status />
+      </main>
+      <SiteFooter />
+    </LanguageChoiceProvider>
   );
 }

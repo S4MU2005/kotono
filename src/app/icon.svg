@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Carimbo 正 ("certo"), desenhado em traços: não depende de fonte instalada. -->
+  <circle cx="32" cy="32" r="31" fill="#ba4939"/>
+  <g transform="rotate(-8 32 32)" fill="none" stroke="#fffdf8" stroke-width="5" stroke-linecap="round">
+    <path d="M17 18H47M32 18V47M32 32H44M21 30V47M14 47H50"/>
+  </g>
+</svg>

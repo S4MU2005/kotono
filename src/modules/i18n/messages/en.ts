@@ -1,7 +1,15 @@
+import { landingEn } from "./areas/landing";
+import { todayEn } from "./areas/today";
+import { studyEn } from "./areas/study";
+import { libraryEn } from "./areas/library";
 import type { Messages } from "./pt";
 
 /** Interface texts in English. Same keys as pt.ts (the type enforces it). */
 export const en: Messages = {
+  landing: landingEn,
+  today: todayEn,
+  study: studyEn,
+  library: libraryEn,
   meta: {
     description: "Japanese and Korean, from zero to real conversation.",
     login: "Sign in — Kotono",
@@ -50,7 +58,6 @@ export const en: Messages = {
     pitch: "Japanese and Korean from zero to conversation, in one path: writing, vocabulary, grammar and listening, with reviews at the right moment and explanations in English or Portuguese.",
     start: "Get started",
     haveAccount: "I already have an account",
-    alpha: "Alpha version: unit 1 of Japanese and Korean. The content has not been reviewed by native speakers yet.",
   },
   login: {
     title: "Sign in to Kotono",
@@ -295,7 +302,6 @@ export const en: Messages = {
   },
   vocab: {
     title: "Vocabulary",
-    subtitle: "Everything you've practiced, what you've mastered by skill, and when it comes back for review.",
     search: "Search",
     searchPlaceholder: "Search word, reading or meaning",
     filter: "Filter",
@@ -304,9 +310,7 @@ export const en: Messages = {
     known: "Mastered",
     knownOne: "Mastered",
     export: "Export CSV",
-    empty: "Your vocabulary shows up here after you practice in a lesson.",
     noMatch: "Nothing matches this filter.",
-    reviewAt: "review",
     facet: {
       meaning_recognition: "meaning",
       meaning_recall: "how to say it",
@@ -319,15 +323,9 @@ export const en: Messages = {
   },
   writing: {
     title: "Writing",
-    jaIntro: "The two Japanese syllabaries.",
     hiragana: "Hiragana",
     katakana: "Katakana",
-    koIntro: "Hangul jamo: vowels and consonants.",
-    help: "Tap a character to hear it and see the hint. The green dot marks what you've mastered for reading.",
-    characters: "Characters",
-    status: "Your status: {status}",
     statuses: { new: "new", learning: "learning", known: "mastered" },
-    strokesSoon: "Stroke-order animation is coming in a future version.",
   },
   onboarding: {
     progress: "Progress",

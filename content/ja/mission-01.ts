@@ -75,7 +75,7 @@ export const japaneseMission1 = lesson("ja", {
     {
       ex: [
         x.transform(6, "g.janai:u", "にほんじんです", ["negativa educada (não sou japonês/japonesa)", "polite negative (I'm not Japanese)"], "にほんじんじゃないです",
-          ["にほんじん{じゃないです|じゃありません|ではないです|ではありません}"], ["です → じゃないです.", "です → じゃないです."]),
+          ["{にほんじん|日本人}{じゃないです|じゃありません|ではないです|ではありません}"], ["です → じゃないです.", "です → じゃないです."]),
         x.dictation(13, "w.gakusei:w", "がくせい", ["がくせい (gakusei) = estudante. Repare no dakuten de が.", "がくせい (gakusei) = student. Notice the dakuten on が."]),
         x.spot(14, "g.wa-desu:u", "わたしわ|ブラジルじん|です。", ["Eu sou brasileiro(a).", "I'm Brazilian."], 0, "わたしは", "particle.wa_ha",
           ["A partícula de tópico soa wa, mas se escreve は.", "The topic particle sounds like wa but is written は."]),
@@ -107,7 +107,8 @@ export const japaneseMission1 = lesson("ja", {
           ["Com quem você acabou de conhecer, a forma completa: ありがとうございます.", "With someone you've just met, use the full form: ありがとうございます."],
           [["Sozinho, ありがとう é casual: serve para amigos e família.", "On its own, ありがとう is casual: it's for friends and family."]]),
         x.translate(8, "g.ka:u w.jin:c", ["Você quer saber se Tanaka é japonês.", "You want to know if Tanaka is Japanese."], ["Tanaka, você é japonês?", "Tanaka, are you Japanese?"],
-          "たなかさんは にほんじんですか。", ["たなかさんは にほんじんですか"], ["Nome + さん + は + にほんじん + ですか.", "Name + さん + は + にほんじん + ですか."]),
+          "たなかさんは にほんじんですか。", ["(たなかさん(は))にほんじんですか"], ["Nome + さん + は + にほんじん + ですか.", "Name + さん + は + にほんじん + ですか."],
+          { unnatural: { "({たなか|田中}さん(は)){にほん|日本}の{かた|方}ですか": ["Certo, e ainda mais educado: かた é \"pessoa\" com respeito. O treino aqui é にほんじん.", "Correct, and even more polite: かた is a respectful word for \"person\". The practice here is にほんじん."] } }),
       ],
     },
     {

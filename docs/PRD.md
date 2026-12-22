@@ -87,7 +87,7 @@ Regra: um recurso fora do MVP **não aparece como botão clicável**. Pode apare
 ## 7. Dependências e premissas
 
 - Projeto Supabase gratuito para desenvolvimento.
-- Vercel Hobby só durante o desenvolvimento e o Alpha pessoal. O plano Hobby é para uso não comercial, então o Beta público e o lançamento exigem o Pro.
+- Hospedagem na Netlify (decisão de 2026-12-22, ver `docs/DEPLOY.md`), que permite uso comercial no plano grátis. Antes do Beta público, conferir se os créditos bastam.
 - A voz do navegador varia por sistema. O Windows e o Android costumam ter vozes ja-JP e ko-KR; se não houver voz, a interface avisa e mostra só o texto.
 
 ## 8. Perguntas em aberto

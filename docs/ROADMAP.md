@@ -58,7 +58,7 @@ Os documentos de `docs/` e o `CLAUDE.md`. **Gate:** sua aprovação do planejame
 ## Fase 7 — Beta fechado (de 5 a 20 alunos)
 
 - Política de privacidade, termos e idade mínima.
-- Vercel Pro e Supabase Pro (**com aprovação**). Rate limit e monitoramento de erros.
+- Supabase Pro, SMTP próprio e, se os créditos não bastarem, plano pago da Netlify (**com aprovação**). Rate limit e monitoramento de erros.
 - Entrevistas com os alunos e métricas da [PRODUCT_STRATEGY.md](PRODUCT_STRATEGY.md).
 
 ## Fase 8 — Lançamento comercial
@@ -75,7 +75,7 @@ Os documentos de `docs/` e o `CLAUDE.md`. **Gate:** sua aprovação do planejame
 | Escopo de dois idiomas dobra o trabalho | Alto | Motores compartilhados; o conteúdo cresce no idioma que você usa no Alpha; o outro acompanha uma unidade atrás |
 | Voz do navegador ruim ou ausente | Médio | Aviso na interface; adaptador pronto para áudio pré-gerado |
 | Custo da IA por aluno | Alto no lançamento | Cota desde o início, medição no Alpha, IA só no premium |
-| Plano Hobby da Vercel proíbe uso comercial | Médio | Migrar para o Pro antes do Beta público |
+| Créditos grátis da Netlify acabam no mês e os sites param | Médio | Juntar mudanças antes de publicar, acompanhar o consumo e migrar de plano antes do Beta público |
 | Licença CC BY-SA do KanjiVG | Baixo | Atribuição e dados derivados sob a mesma licença, registrados em `THIRD_PARTY.md` |
 | Projeto Supabase gratuito pausa por inatividade | Baixo | Aceitável no desenvolvimento; usar o Pro no Beta |
 | Privacidade de menores | Médio | Definir a idade mínima antes do Beta |
@@ -93,3 +93,16 @@ Entregue: Missões nas duas unidades dos dois idiomas; unidade 2 de japonês (�
 Pendente antes do Beta: revisão por falantes nativos (todo o conteúdo segue `reviewed_by: null`), áudio pré-gerado (adiado pelo dono) e teste com microfone real.
 
 Próxima: fase 6, Alpha pessoal.
+
+## Fase 6 em andamento: Alpha pessoal (2026-12-22)
+
+Entregue antes de começar o Alpha, para o site ajudar a estudar e não só mostrar status:
+
+- **Início:** exercício real corrigido sem conta (`src/server/actions/demo.ts`, lista fechada de exercícios) e trechos reais das aulas.
+- **Hoje:** próxima ação com o que ela ensina, previsão de revisões de 7 dias, "Você já consegue" e retenção medida (só revisões com 20 h ou mais de intervalo; escondida abaixo de 10).
+- **Trilha e Caderno:** um idioma por vez, carimbos, e consulta de gramática, diálogos e palavras das aulas abertas (`/learn/notes`).
+- **Aula e revisão:** correção ao lado da resposta, comparação com a resposta aceita mais próxima, diálogo para ouvir primeiro e "Refazer os que errei" (sem contar duas vezes na memória).
+- **Vocabulário e Escrita:** frases das aulas em cada palavra, tabela gojuon, montador de sílabas do Hangul e quadro de traçado, sem nota.
+- **Conteúdo:** respostas válidas antes recusadas agora são aceitas, com observação quando fogem da forma treinada.
+
+Publicação: `docs/DEPLOY.md`. Continuam pendentes a revisão por nativos, o áudio pré-gerado, a ordem dos traços (KanjiVG) e um SMTP próprio para convidar outras pessoas.

@@ -1,9 +1,18 @@
+import { landingPt } from "./areas/landing";
+import { todayPt } from "./areas/today";
+import { studyPt } from "./areas/study";
+import { libraryPt } from "./areas/library";
+
 /**
  * Textos da interface em português (fonte). O inglês (en.ts) precisa ter exatamente as mesmas chaves:
  * o tipo `Messages` faz o compilador acusar qualquer chave faltando.
  * Variáveis entre chaves: "{count} dias" → format(t.x, { count: 3 }).
  */
 export const pt = {
+  landing: landingPt,
+  today: todayPt,
+  study: studyPt,
+  library: libraryPt,
   meta: {
     description: "Japonês e coreano do zero à conversa.",
     login: "Entrar — Kotono",
@@ -52,7 +61,6 @@ export const pt = {
     pitch: "Japonês e coreano do zero à conversa, num caminho só: escrita, vocabulário, gramática e escuta, com revisões no momento certo e explicações em português ou inglês.",
     start: "Começar",
     haveAccount: "Já tenho conta",
-    alpha: "Versão Alpha: unidade 1 de japonês e de coreano. O conteúdo ainda não foi revisado por falantes nativos.",
   },
   login: {
     title: "Entrar no Kotono",
@@ -297,7 +305,6 @@ export const pt = {
   },
   vocab: {
     title: "Vocabulário",
-    subtitle: "Tudo o que você já praticou, com o que domina por habilidade e quando volta para revisão.",
     search: "Buscar",
     searchPlaceholder: "Buscar palavra, leitura ou significado",
     filter: "Filtro",
@@ -306,9 +313,7 @@ export const pt = {
     known: "Dominados",
     knownOne: "Dominado",
     export: "Exportar CSV",
-    empty: "Seu vocabulário aparece aqui depois que você praticar numa aula.",
     noMatch: "Nada encontrado com esse filtro.",
-    reviewAt: "revisão",
     facet: {
       meaning_recognition: "significado",
       meaning_recall: "como se diz",
@@ -321,15 +326,9 @@ export const pt = {
   },
   writing: {
     title: "Escrita",
-    jaIntro: "Os dois silabários do japonês.",
     hiragana: "Hiragana",
     katakana: "Katakana",
-    koIntro: "Jamo do Hangul: vogais e consoantes.",
-    help: "Toque num caractere para ouvir e ver a dica. O ponto verde marca o que você já domina na leitura.",
-    characters: "Caracteres",
-    status: "Seu status: {status}",
     statuses: { new: "novo", learning: "aprendendo", known: "dominado" },
-    strokesSoon: "A animação da ordem dos traços chega numa próxima versão.",
   },
   onboarding: {
     progress: "Progresso",

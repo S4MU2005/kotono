@@ -4,7 +4,7 @@ import type { Language, LocalizedText, TextKey } from "@/modules/content/schema"
 import { pickText } from "@/modules/i18n/content";
 import type { InstructionLocale } from "@/modules/i18n/locales";
 
-const PUNCTUATION = /[。、．，.,!?！？「」『』"'“”‘’…~〜・:;：；()（）]/g;
+export const PUNCTUATION = /[。、．，.,!?！？「」『』"'“”‘’…~〜・:;：；()（）]/g;
 
 /** Normaliza uma resposta digitada para comparação. Não altera o sentido. */
 export function normalizeAnswer(lang: Language, input: string): string {
@@ -38,14 +38,19 @@ for (const [vowel, row] of Object.entries({
   for (const ch of row) VOWEL_OF[ch] = vowel;
 }
 
+/** A vogal `ch`, depois do kana `before` (hiragana), alonga o som como o ー? */
+export function isLongVowel(ch: string, before: string): boolean {
+  const vowel = VOWEL_OF[before];
+  return vowel !== undefined && (ch === vowel || (vowel === "お" && ch === "う") || (vowel === "え" && ch === "い"));
+}
+
 /** こーひー aceita também こおひい e こうひい: quem digita em hiragana alonga a vogal de outro jeito. */
 function longVowelMatch(input: string, pattern: string): boolean {
   if (!pattern.includes("ー") || input.length !== pattern.length) return false;
   return Array.from(pattern).every((ch, i) => {
     if (input[i] === ch) return true;
     if (ch !== "ー" || i === 0) return false;
-    const vowel = VOWEL_OF[pattern[i - 1]];
-    return input[i] === vowel || (vowel === "お" && input[i] === "う") || (vowel === "え" && input[i] === "い");
+    return isLongVowel(input[i], pattern[i - 1]);
   });
 }
 

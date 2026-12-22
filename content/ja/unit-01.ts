@@ -423,11 +423,20 @@ export const japaneseUnit1: Course = {
               targets: [{ itemId: "ja.g.wa-desu", facet: "usage" }, { itemId: "ja.p.hajimemashite", facet: "meaning_recall" }],
               payload: { task: L("Diga \"muito prazer, sou Tanaka\". Pode digitar em romaji."), hints: ["はじめまして", "です"] },
               answerKey: {
-                accepted: ["(はじめまして)(わたしは)たなかです(よろしくおねがいします)"],
+                accepted: [
+                  "(はじめまして)({わたし|ぼく}は)たなかです{よろしくおねがいします|どうぞよろしくおねがいします|よろしくお願いします|どうぞよろしくお願いします|よろしくおねがいいたします|}",
+                  "{はじめまして|初めまして|}({わたし|私|僕}は)田中です{よろしくお願いします|どうぞよろしくお願いします|よろしくお願いいたします|どうぞよろしくお願いいたします|}",
+                ],
                 model: "はじめまして。たなかです。よろしくおねがいします。",
                 explanation: L("はじめまして + nome + です; よろしくおねがいします fecha a apresentação."),
-                knownErrors: [{ pattern: "(はじめまして)わたしわたなかです(よろしくおねがいします)", tag: "particle.wa_ha", feedback: L("A partícula de tópico se escreve は, mesmo soando wa.") }],
-                unnatural: [{ pattern: "(はじめまして)たなかさんです(よろしくおねがいします)", note: L("Não use さん para si mesmo.") }],
+                knownErrors: [{ pattern: "(はじめまして){わたし|私}わ{たなか|田中}です({よろしくおねがいします|よろしくお願いします})", tag: "particle.wa_ha", feedback: L("A partícula de tópico se escreve は, mesmo soando wa.") }],
+                unnatural: [
+                  { pattern: "(はじめまして)({わたし|私}は){たなか|田中}さんです({よろしくおねがいします|よろしくお願いします})", note: L("Não use さん para si mesmo.") },
+                  { pattern: "(はじめまして)(わたしは)たなかともうします{よろしくおねがいします|どうぞよろしくおねがいします|よろしくお願いします|どうぞよろしくお願いします|よろしくおねがいいたします|}", note: L("Certo e natural: もうします é um jeito humilde de dizer o próprio nome. O treino desta aula é です: たなかです.") },
+                  { pattern: "{はじめまして|初めまして|}({わたし|私}は)田中と{申します|もうします}{よろしくお願いします|どうぞよろしくお願いします|よろしくお願いいたします|どうぞよろしくお願いいたします|}", note: L("Certo e natural: もうします é um jeito humilde de dizer o próprio nome. O treino desta aula é です: たなかです.") },
+                  { pattern: "(はじめまして)(わたしは){たなか|田中}と{いいます|言います}({よろしくおねがいします|よろしくお願いします})", note: L("Certo: é \"eu me chamo Tanaka\". O treino desta aula é です: たなかです.") },
+                  { pattern: "(はじめまして)({わたし|私}の){なまえ|名前}は{たなか|田中}です({よろしくおねがいします|よろしくお願いします})", note: L("Certo. Numa apresentação, basta dizer たなかです.") },
+                ],
               },
             },
             {
@@ -528,10 +537,10 @@ export const japaneseUnit1: Course = {
               targets: [{ itemId: "ja.w.jin", facet: "meaning_recall" }, { itemId: "ja.g.wa-desu", facet: "usage" }],
               payload: { task: L("Diga \"Eu sou brasileiro(a).\" Pode digitar em romaji."), hints: ["ブラジル", "じん"] },
               answerKey: {
-                accepted: ["(わたしは)ブラジルじんです"],
+                accepted: ["({わたし|私|ぼく|僕}は)ブラジル{じん|人}です"],
                 model: "わたしは ブラジルじんです。",
                 explanation: L("(わたしは) + país + じん + です."),
-                knownErrors: [{ pattern: "(わたしは)ブラジルです", tag: "suffix.jin_missing", feedback: L("ブラジルです diz \"é o Brasil\"; para a pessoa, use ブラジルじん.") }],
+                knownErrors: [{ pattern: "({わたし|私|ぼく|僕}は)ブラジルです", tag: "suffix.jin_missing", feedback: L("ブラジルです diz \"é o Brasil\"; para a pessoa, use ブラジルじん.") }],
               },
             },
             {
@@ -623,10 +632,10 @@ export const japaneseUnit1: Course = {
               targets: [{ itemId: "ja.g.janai", facet: "usage" }],
               payload: { base: "がくせいです", form: L("negativa educada (não sou estudante)") },
               answerKey: {
-                accepted: ["がくせい{じゃないです|じゃありません|ではないです|ではありません}"],
+                accepted: ["{がくせい|学生}{じゃないです|じゃありません|ではないです|ではありません}"],
                 model: "がくせいじゃないです",
                 explanation: L("です → じゃないです. ではありません é mais formal e também está certo."),
-                knownErrors: [{ pattern: "がくせいないです", tag: "negation.janai", feedback: L("Falta じゃ: a negativa de です é じゃないです.") }],
+                knownErrors: [{ pattern: "{がくせい|学生}ないです", tag: "negation.janai", feedback: L("Falta じゃ: a negativa de です é じゃないです.") }],
               },
             },
             {
@@ -640,9 +649,11 @@ export const japaneseUnit1: Course = {
               targets: [{ itemId: "ja.g.janai", facet: "usage" }, { itemId: "ja.p.iie", facet: "meaning_recall" }],
               payload: { situation: L("Alguém pergunta se você é professor(a). Você não é."), source: L("Não, não sou professor(a).") },
               answerKey: {
-                accepted: ["いいえ(わたしは)せんせい{じゃないです|じゃありません|ではないです|ではありません}"],
+                accepted: ["いいえ({わたし|私|ぼく|僕}は){せんせい|先生}{じゃないです|じゃありません|ではないです|ではありません}"],
                 model: "いいえ、せんせいじゃないです。",
                 explanation: L("いいえ + せんせい + じゃないです."),
+                unnatural: [{ pattern: "いいえ({わたし|私|ぼく|僕}は){ちがいます|違います}", note: L("Certo e natural: ちがいます é \"não é isso\". O treino desta aula é a negativa de です: せんせいじゃないです.") }],
+                knownErrors: [{ pattern: "いいえ({わたし|私|ぼく|僕}は){せんせい|先生}ないです", tag: "negation.janai", feedback: L("Falta じゃ: a negativa de です é じゃないです.") }],
               },
             },
             {
@@ -746,7 +757,10 @@ export const japaneseUnit1: Course = {
               targets: [{ itemId: "ja.g.wa-desu", facet: "usage" }, { itemId: "ja.w.gakusei", facet: "meaning_recall" }],
               payload: { task: L("Você é Tanaka, estudante. Diga: \"Muito prazer. Sou Tanaka. Sou estudante.\""), hints: ["はじめまして", "がくせい"] },
               answerKey: {
-                accepted: ["(はじめまして)(わたしは)たなかです(わたしは)がくせいです(よろしくおねがいします)"],
+                accepted: [
+                  "(はじめまして)(わたしは)たなか{です|ともうします}(わたしは)がくせいです{よろしくおねがいします|よろしくお願いします|}",
+                  "{はじめまして|初めまして|}({わたし|私}は)田中{です|と申します}(私は)学生です(よろしくお願いします)",
+                ],
                 model: "はじめまして。たなかです。がくせいです。",
                 explanation: L("Uma informação por frase, cada uma fechada com です."),
               },

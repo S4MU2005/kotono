@@ -1,14 +1,14 @@
 "use client";
 
 import { useContentText, useI18n } from "@/components/i18n/i18n-provider";
-import { LocalLink as Link } from "@/components/nav/local-link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { ExerciseRunner, type ExerciseResult } from "@/components/exercises/exercise-runner";
-import { SoundToggle } from "@/components/learning/sound-toggle";
-import { RomanizationToggle } from "@/components/learning/romanization-toggle";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { VoiceNotice } from "@/components/learning/audio-button";
+import { KeyHint } from "@/components/learning/key-hint";
+import { MixedText } from "@/components/learning/mixed-text";
+import { StudyHeader } from "@/components/learning/study-header";
+import { useEnterKey } from "@/components/learning/use-study-keys";
 import { useSound } from "@/components/learning/use-sound";
 import { completeLesson, saveLessonProgress, startMission, type CompletionStats } from "@/server/actions/learning";
 import type { LessonView } from "@/server/learning/queries";
@@ -18,7 +18,6 @@ import { LessonComplete } from "./lesson-complete";
 type Step = { blockIndex: number; exerciseId?: string };
 
 const LANGUAGE_LABEL = { ja: "日本語", ko: "한국어" } as const;
-const WATERMARK = { ja: "日", ko: "한" } as const;
 
 export function LessonPlayer({
   lesson,
@@ -115,6 +114,13 @@ export function LessonPlayer({
     next();
   };
 
+  const reading = !exercise && !finished;
+  useEnterKey(() => {
+    if (!reading || pending) return false;
+    next();
+    return true;
+  });
+
   if (finished) {
     const answered = results.length;
     return (
@@ -123,6 +129,7 @@ export function LessonPlayer({
         completedLessonIds={finished.mission && !finished.mission.stamped ? completedLessonIds : [...new Set([...completedLessonIds, lesson.id])]}
         correct={results.filter((r) => r.correct).length}
         answered={answered}
+        missed={results.flatMap((r) => (r.missed ? [r.missed] : []))}
         bestStreak={bestStreak}
         minutes={minutes}
         stats={finished}
@@ -140,73 +147,63 @@ export function LessonPlayer({
         ? tx(block.title)
         : (blockTitles[block.kind] ?? lesson.title);
 
+  const opening = index === initial;
+  const explain = (text: string) => <MixedText text={text} lang={lesson.language} />;
+
   return (
     <div data-lang-theme={lesson.language} className="flex min-h-full flex-1 flex-col">
-      <header className="relative overflow-hidden bg-accent text-on-accent">
-        <span aria-hidden lang={lesson.language} className="pointer-events-none absolute -top-10 right-2 text-[10rem] leading-none opacity-10">
-          {WATERMARK[lesson.language]}
-        </span>
-        <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-4 px-5 pt-5 pb-7">
-          <div className="flex items-center gap-3 text-small">
-            <Link href={mode === "preview" ? "/design" : "/learn"} className="min-h-11 content-center font-semibold underline-offset-4 hover:underline" aria-label={t.lesson.exit}>
-              ✕
-            </Link>
-            <span className="font-semibold">kotono.</span>
-            <div
-              role="progressbar"
-              aria-label={t.lesson.progress}
-              aria-valuemin={0}
-              aria-valuemax={steps.length}
-              aria-valuenow={index}
-              className="h-2 flex-1 overflow-hidden rounded-full bg-current/20"
-            >
-              <div
-                className={`h-full transition-[width] duration-500 ${lesson.language === "ja" ? "bg-stamp" : "bg-ink"}`}
-                style={{ width: `${(index / steps.length) * 100}%` }}
-              />
-            </div>
-            <span>
-              {index + 1}/{steps.length}
-            </span>
-          </div>
+      <StudyHeader
+        lang={lesson.language}
+        exitHref={mode === "preview" ? "/design" : "/learn"}
+        exitLabel={t.lesson.exit}
+        progressLabel={t.lesson.progress}
+        index={index}
+        total={steps.length}
+      >
+        {opening ? (
           <div className="flex flex-col gap-1">
-            <p className="text-small opacity-85">
-              <span lang={lesson.language}>{LANGUAGE_LABEL[lesson.language]}</span> · {lesson.title}
+            <p className="flex flex-wrap gap-x-3 text-small">
+              <span lang={lesson.language}>{LANGUAGE_LABEL[lesson.language]}</span>
+              <span>{explain(lesson.title)}</span>
             </p>
-            <h1 className="text-h2 font-bold">{heading}</h1>
-            {index === 0 ? <p className="text-small opacity-90">{format(t.lesson.youWillBeAble, { canDo: lesson.canDo })}</p> : null}
+            <h1 className="text-h1 font-bold">{explain(heading)}</h1>
+            <p className="max-w-prose">{explain(format(t.lesson.youWillBeAble, { canDo: lesson.canDo }))}</p>
           </div>
-        </div>
-      </header>
+        ) : null}
+      </StudyHeader>
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-5 py-8">
-        {index === initial ? <VoiceNotice lang={lesson.language} /> : null}
-        {index === initial && lesson.usesFallback ? (
-          <p role="status" className="paper-card rounded-[var(--radius-panel)] border-l-4 border-review p-4 text-small">
+      <main className={`mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-8 ${exercise ? "gap-4 pt-3" : "gap-7 pt-5"}`}>
+        {opening ? null : <h1 className={exercise ? "text-h2 font-bold" : "text-h1 font-bold"}>{explain(heading)}</h1>}
+        {opening ? <VoiceNotice lang={lesson.language} /> : null}
+        {opening && lesson.usesFallback ? (
+          <p role="status" className="border-l-4 border-review pl-4 text-small">
             {t.lesson.fallbackNotice}
           </p>
         ) : null}
         {exercise ? (
-          <ExerciseRunner key={step.exerciseId} exercise={exercise} streak={streak} showPrompt={false} mode={mode} onDone={onExerciseDone} />
+          <ExerciseRunner key={step.exerciseId} exercise={exercise} streak={streak} showPrompt={false} mode={mode} autoPlay={!opening} onDone={onExerciseDone} />
         ) : (
           <>
-            {block.kind === "character_intro" ? <CharacterIntro items={items(block.itemIds)} lang={lesson.language} /> : null}
-            {block.kind === "vocab_intro" ? <VocabIntro items={items(block.itemIds)} lang={lesson.language} /> : null}
-            {block.kind === "dialogue" ? <Dialogue lines={block.lines} lang={lesson.language} /> : null}
+            {block.kind === "character_intro" ? <CharacterIntro key={index} items={items(block.itemIds)} lang={lesson.language} /> : null}
+            {block.kind === "vocab_intro" ? <VocabIntro key={index} items={items(block.itemIds)} lang={lesson.language} /> : null}
+            {block.kind === "dialogue" ? <Dialogue key={index} lines={block.lines} lang={lesson.language} /> : null}
             {block.kind === "grammar" ? <Grammar block={block} lang={lesson.language} /> : null}
-            {block.kind === "shadowing" ? <Shadowing lines={block.lines} lang={lesson.language} /> : null}
+            {block.kind === "shadowing" ? <Shadowing key={index} lines={block.lines} lang={lesson.language} /> : null}
             {block.kind === "mission_brief" ? <MissionBrief scene={block.scene} goals={block.goals} /> : null}
-            {block.kind === "culture" ? <p className="paper-card max-w-prose rounded-[var(--radius-panel)] p-5 leading-relaxed">{tx(block.text)}</p> : null}
+            {block.kind === "culture" ? <p className="max-w-prose text-lg leading-loose">{explain(tx(block.text))}</p> : null}
             {block.kind === "summary" ? (
-              <div className="flex flex-col gap-4">
-                <p className="max-w-prose leading-relaxed">{tx(block.recap)}</p>
-                {block.itemIds.length > 0 ? <VocabIntro items={items(block.itemIds)} lang={lesson.language} /> : null}
+              <div className="flex flex-col gap-5">
+                <p className="max-w-prose text-lg leading-relaxed">{explain(tx(block.recap))}</p>
+                {block.itemIds.length > 0 ? <VocabIntro key={index} items={items(block.itemIds)} lang={lesson.language} /> : null}
               </div>
             ) : null}
             <div className="flex flex-col gap-2">
-              <Button onClick={next} disabled={pending} className="min-w-40 self-start">
-                {isLast ? (pending ? t.common.saving : t.lesson.finish) : block.kind === "mission_brief" ? t.lesson.mission.start : t.common.continue}
-              </Button>
+              <div className="flex items-center gap-4">
+                <Button onClick={next} disabled={pending} className="min-w-40">
+                  {isLast ? (pending ? t.common.saving : t.lesson.finish) : block.kind === "mission_brief" ? t.lesson.mission.start : t.common.continue}
+                </Button>
+                <KeyHint>Enter</KeyHint>
+              </div>
               {error ? (
                 <p role="alert" className="text-stamp">
                   {error}
@@ -216,12 +213,6 @@ export function LessonPlayer({
           </>
         )}
       </main>
-
-      <footer className="mx-auto flex w-full max-w-2xl flex-wrap items-center justify-end gap-3 px-5 pb-4">
-        <ThemeToggle />
-        <RomanizationToggle />
-        <SoundToggle />
-      </footer>
     </div>
   );
 }

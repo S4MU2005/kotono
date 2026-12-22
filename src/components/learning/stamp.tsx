@@ -14,7 +14,7 @@ export function Stamp({ lang, size = 72, className = "" }: Props) {
   return (
     <span
       aria-hidden
-      className={`animate-stamp pointer-events-none inline-grid place-items-center border-[4px] border-stamp text-stamp mix-blend-multiply dark:mix-blend-normal ${
+      className={`animate-stamp pointer-events-none inline-grid place-items-center border-[4px] border-stamp text-stamp ${
         round ? "rounded-full" : "rounded-[6px]"
       } ${className}`}
       style={{ width: size, height: size, fontSize: round ? size * 0.42 : size * 0.3, lineHeight: 1 }}

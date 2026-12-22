@@ -1,3 +1,4 @@
+import type { Evaluation } from "@/modules/exercises/evaluate";
 import type { PublicExercise } from "@/modules/exercises/public";
 
 export type ExerciseAnswer =
@@ -15,6 +16,8 @@ export type ExerciseViewProps<T extends PublicExercise["type"] = PublicExercise[
   onAnswer: (answer: ExerciseAnswer | null) => void;
   onSubmit: () => void;
   disabled: boolean;
+  /** Depois de corrigir: a tela marca a resposta do aluno e a certa. */
+  evaluation?: Evaluation | null;
 };
 
 /** A resposta já pode ser verificada? (pares todos ligados, todos os turnos escolhidos etc.) */

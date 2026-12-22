@@ -525,11 +525,17 @@ export const koreanUnit1: Course = {
               targets: [{ itemId: "ko.w.haksaeng", facet: "meaning_recall" }, { itemId: "ko.g.ieyo-yeyo", facet: "usage" }],
               payload: { task: L("\"Eu sou estudante.\" Use o teclado de Hangul."), hints: ["저는", "학생"] },
               answerKey: {
-                accepted: ["(저는) 학생이에요"],
+                accepted: ["({저는|전|저}) 학생이에요"],
                 model: "저는 학생이에요.",
                 explanation: L("저는 + 학생 + 이에요 (학생 tem 받침)."),
-                unnatural: [{ pattern: "나는 학생이에요", note: L("나는 é o \"eu\" casual; com desconhecidos, use 저는.") }],
-                knownErrors: [{ pattern: "(저는) 학생예요", tag: "copula.ieyo_yeyo", feedback: L("학생 tem 받침: use 이에요.") }],
+                unnatural: [
+                  { pattern: "{나는|난}{ |}학생이에요", note: L("나는 é o \"eu\" casual; com desconhecidos, use 저는.") },
+                  { pattern: "({저는|전|저}{ |})학생{ |}입니다", note: L("Certo: 입니다 também é educado, só que mais formal. O treino desta aula é 이에요: 학생이에요.") },
+                ],
+                knownErrors: [
+                  { pattern: "({저는|전|저}{ |})학생예요", tag: "copula.ieyo_yeyo", feedback: L("학생 tem 받침: use 이에요.") },
+                  { pattern: "({저는|전|저}{ |})학생이예요", tag: "copula.ieyo_yeyo", feedback: L("O som é parecido, mas depois de 받침 se escreve 이에요.") },
+                ],
               },
             },
             {
@@ -619,10 +625,17 @@ export const koreanUnit1: Course = {
               targets: [{ itemId: "ko.g.anieyo", facet: "usage" }, { itemId: "ko.p.aniyo", facet: "meaning_recall" }],
               payload: { situation: L("Perguntam se você é estudante. Você não é."), source: L("Não, não sou estudante.") },
               answerKey: {
-                accepted: ["아니요 (저는) 학생이 아니에요"],
+                accepted: ["{아니요|아뇨} ({저는|전|저}) 학생이 아니에요"],
                 model: "아니요, 학생이 아니에요.",
                 explanation: L("아니요 + 학생이 아니에요."),
-                knownErrors: [{ pattern: "아니요 (저는) 학생가 아니에요", tag: "particle.i_ga", feedback: L("학생 tem 받침: 이 아니에요.") }],
+                unnatural: [
+                  { pattern: "{아니요|아뇨}{ |}({저는|전|저}{ |})학생{ |}아니에요", note: L("Certo na fala, em que o 이 costuma cair. O treino desta aula é a frase inteira: 학생이 아니에요.") },
+                  { pattern: "{아니요|아뇨}{ |}({저는|전|저}{ |})학생(이){ |}아닙니다", note: L("Certo: 아닙니다 é a forma mais formal. O treino desta aula é 학생이 아니에요.") },
+                ],
+                knownErrors: [
+                  { pattern: "{아니요|아뇨}{ |}({저는|전|저}{ |})학생가{ |}아니에요", tag: "particle.i_ga", feedback: L("학생 tem 받침: 이 아니에요.") },
+                  { pattern: "{아니요|아뇨}{ |}({저는|전|저}{ |})학생(이){ |}아니예요", tag: "copula.ieyo_yeyo", feedback: L("Quase: a negativa se escreve 아니에요, com 에.") },
+                ],
               },
             },
             {
@@ -654,9 +667,13 @@ export const koreanUnit1: Course = {
               targets: [{ itemId: "ko.w.uisa", facet: "meaning_recall" }, { itemId: "ko.g.ieyo-yeyo", facet: "usage" }],
               payload: { task: L("\"Você é médico(a)?\" (só a entonação muda)"), hints: ["의사"] },
               answerKey: {
-                accepted: ["의사예요"],
+                accepted: ["(혹시) 의사예요"],
                 model: "의사예요?",
                 explanation: L("의사 + 예요, com a entonação subindo."),
+                unnatural: [
+                  { pattern: "(혹시{ |}){의사{세요|십니까|신가요}|의사{ |}선생님이세요}", note: L("Certo, e com mais respeito pela pessoa. O treino desta aula é a forma simples: 의사예요?") },
+                  { pattern: "(혹시{ |})의사{입니까|인가요}", note: L("Certo: é outra pergunta educada. O treino desta aula é 의사예요?") },
+                ],
                 knownErrors: [{ pattern: "의사이에요", tag: "copula.ieyo_yeyo", feedback: L("의사 não tem 받침: 예요.") }],
               },
             },

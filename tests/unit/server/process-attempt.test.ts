@@ -87,4 +87,34 @@ describe("processAttempt", () => {
     expect(await processSelfCheck(repo, prod, true, NOW)).toBe("hard");
     expect(state.memory.size).toBe(1);
   });
+
+  it("refazer uma produção livre não agenda a memória duas vezes", async () => {
+    const prod: ExerciseDefinition = {
+      id: "e.prod2", type: "sentence_production", lang: "ja", prompt: L("x"), targets: [{ itemId: "ja.g.wa", facet: "usage" }],
+      payload: { task: L("x") }, answerKey: { accepted: ["がくせいです"], model: "がくせいです", explanation: L("ok") },
+    };
+    const { repo, state } = fakeRepo();
+    const answer = { text: "だいがくせいです" };
+    await processAttempt(repo, prod, { answer, timeMs: 1, hintsUsed: 0, attemptNumber: 1 }, NOW);
+    expect(await processSelfCheck(repo, prod, false, NOW, 1)).toBe("again");
+    const card = state.memory.get("ja.g.wa|usage");
+    const again = await processAttempt(repo, prod, { answer, timeMs: 1, hintsUsed: 0, attemptNumber: 2 }, NOW);
+    expect(again.needsSelfCheck).toBe(true);
+    expect(await processSelfCheck(repo, prod, true, NOW, 2)).toBeNull();
+    expect(state.grades).toEqual(["again"]);
+    expect(state.memory.get("ja.g.wa|usage")).toBe(card);
+  });
+
+  it("erro conhecido e, ao refazer, resposta livre: a autoavaliação também não conta", async () => {
+    const prod: ExerciseDefinition = {
+      id: "e.prod3", type: "sentence_production", lang: "ja", prompt: L("x"), targets: [{ itemId: "ja.g.wa", facet: "usage" }],
+      payload: { task: L("x") },
+      answerKey: { accepted: ["がくせいです"], model: "がくせいです", explanation: L("ok"), knownErrors: [{ pattern: "がくせい", tag: "copula.missing", feedback: L("です") }] },
+    };
+    const { repo, state } = fakeRepo();
+    await processAttempt(repo, prod, { answer: { text: "がくせい" }, timeMs: 1, hintsUsed: 0, attemptNumber: 1 }, NOW);
+    await processAttempt(repo, prod, { answer: { text: "だいがくせいです" }, timeMs: 1, hintsUsed: 0, attemptNumber: 2 }, NOW);
+    await processSelfCheck(repo, prod, true, NOW, 2);
+    expect(state.grades).toEqual(["again"]);
+  });
 });

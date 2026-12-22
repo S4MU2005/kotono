@@ -4,7 +4,7 @@
 
 | Camada | Escolha | Por quê |
 | --- | --- | --- |
-| Framework | Next.js 16.5 (App Router) + React 19 | Server Components e Server Actions mantêm a lógica sensível no servidor; deploy direto na Vercel; SSR bom para SEO futuro |
+| Framework | Next.js 16.5 (App Router) + React 19 | Server Components e Server Actions mantêm a lógica sensível no servidor; publicação na Netlify; SSR bom para SEO futuro |
 | Linguagem | TypeScript (strict) | O domínio (exercícios, FSRS) depende de tipos corretos |
 | Estilo | Tailwind CSS 4 + shadcn/ui | Componentes acessíveis (Radix) que ficam no repositório e se adaptam ao design system, sem lock-in |
 | Banco e auth | Supabase (Postgres + Auth + RLS) via `@supabase/ssr` | Postgres relacional para currículo e progresso; RLS isola os dados de cada aluno; plano gratuito para desenvolver |
@@ -16,7 +16,7 @@
 | Áudio (MVP) | Pré-gerado com a voz neural do Azure (nível gratuito F0) em `public/audio`; a voz do navegador cobre o idioma que ainda não foi gerado | Mesma voz em qualquer navegador (o Opera não tem voz japonesa). O script roda na máquina do dono; a chave não vai para a Vercel nem para o navegador. Detalhes na seção 5 |
 | Fala (MVP) | Reconhecimento do navegador (`SpeechRecognition`, Chrome e Edge), com consentimento | Confere se a frase foi entendida, sem nota de pronúncia. Nada vai para o servidor do Kotono; fora do Chrome e do Edge, o passo vira gravar e comparar |
 | Testes | Vitest 5, Playwright 1.66, Testing Library | Unitários (domínio), integração (RLS) e E2E (fluxos) |
-| Hospedagem | Vercel (Hobby no desenvolvimento; Pro no uso comercial) | Integração nativa com o Next.js |
+| Hospedagem | Netlify (plano grátis, com uso comercial permitido); ver `docs/DEPLOY.md` | A Cloudflare tem bug aberto com `cacheComponents` + `partialPrefetching` |
 
 Antes de escrever código com qualquer uma delas, consultar a documentação da versão instalada. O Next.js 16 traz a documentação em `node_modules/next/dist/docs/`.
 
@@ -160,9 +160,9 @@ Textos de interface em `src/modules/i18n/pt-BR.ts`, com chaves tipadas. As expli
 
 | Fase | Item | Custo |
 | --- | --- | --- |
-| Desenvolvimento e Alpha | Supabase Free (o projeto pausa após 1 semana sem atividade), Vercel Hobby (uso pessoal, não comercial), Azure Speech F0 (500 mil caracteres por mês grátis; a unidade 1 inteira usa cerca de 1 mil), Web Speech API | **US$ 0/mês** |
+| Desenvolvimento e Alpha | Supabase Free (o projeto pausa após 1 semana sem atividade), Netlify Free (300 créditos por mês), Azure Speech F0 (500 mil caracteres por mês grátis; a unidade 1 inteira usa cerca de 1 mil), Web Speech API | **US$ 0/mês** |
 | Beta fechado | Igual, mais um domínio | cerca de US$ 15/ano |
-| Lançamento comercial | Vercel Pro (US$ 20/mês por usuário), Supabase Pro (a partir de US$ 25/mês) | cerca de US$ 45/mês + uso |
+| Lançamento comercial | Netlify (plano grátis enquanto os créditos bastarem; plano pago a cotar), Supabase Pro (a partir de US$ 25/mês) | a partir de US$ 25/mês + hospedagem e uso |
 | Com professor de IA | API de LLM paga por uso | A medir no Alpha da fase 8; definir uma cota por usuário antes de cobrar |
 | Áudio de qualidade | TTS em nuvem pré-gerado (custo único por frase) ou gravação nativa | Depende do volume; pago uma vez por item, não por aluno |
 | Revisão nativa | Professores nativos de japonês e coreano | Maior custo real do conteúdo; orçar antes do Beta |

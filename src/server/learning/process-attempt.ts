@@ -87,13 +87,18 @@ export async function processAttempt(
   return { ...evaluation, grade };
 }
 
-/** O aluno comparou a própria resposta livre com o modelo. "Igual" vale no máximo hard. */
+/**
+ * O aluno comparou a própria resposta livre com o modelo. "Igual" vale no máximo hard.
+ * Como em processAttempt, só a primeira tentativa conta para o FSRS: refazer não agenda de novo.
+ */
 export async function processSelfCheck(
   repo: LearningRepo,
   exercise: ExerciseDefinition,
   matches: boolean,
   now: Date,
-): Promise<Grade> {
+  attemptNumber = 1,
+): Promise<Grade | null> {
+  if (attemptNumber > 1) return null;
   const grade: Grade = matches ? "hard" : "again";
   await applyMemory(repo, exercise, grade, now);
   return grade;

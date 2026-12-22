@@ -14,7 +14,7 @@ export function LanguageSwitcher({ active, languages }: { active: "ja" | "ko"; l
   const { t } = useI18n();
   if (languages.length < 2) return null;
   return (
-    <div role="radiogroup" aria-label={t.nav.language} className="flex gap-1 rounded-[var(--radius-control)] border border-grid bg-sheet p-1">
+    <div role="radiogroup" aria-label={t.nav.language} className="flex gap-1 self-start rounded-[var(--radius-control)] border border-grid bg-sheet p-1">
       {languages.map((lang) => (
         <button
           key={lang}
@@ -29,7 +29,7 @@ export function LanguageSwitcher({ active, languages }: { active: "ja" | "ko"; l
               router.refresh();
             })
           }
-          className={`min-h-9 rounded-[8px] px-3 ${active === lang ? "bg-ai text-on-ai" : "text-ink-muted hover:text-ink"}`}
+          className={`min-h-11 min-w-20 rounded-[8px] px-4 ${active === lang ? "bg-ai text-on-ai" : "text-ink-muted hover:text-ink"}`}
         >
           {LABEL[lang]}
         </button>

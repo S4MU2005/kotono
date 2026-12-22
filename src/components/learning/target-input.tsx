@@ -14,13 +14,15 @@ type Props = {
   label: string;
   /** "katakana": o romaji vira katakana (e - vira ー). */
   script?: "katakana";
+  /** Põe o cursor no campo ao abrir, só em aparelhos com mouse (no celular abriria o teclado). */
+  autoFocus?: boolean;
 };
 
 /**
  * Campo de resposta na língua-alvo. Japonês: romaji vira kana enquanto digita (wanakana).
  * Coreano: aceita o teclado coreano do sistema ou o teclado na tela.
  */
-export function TargetInput({ lang, value, onChange, onSubmit, disabled, label, script }: Props) {
+export function TargetInput({ lang, value, onChange, onSubmit, disabled, label, script, autoFocus = false }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const [showKeyboard, setShowKeyboard] = useState(lang === "ko");
   const { t } = useI18n();
@@ -37,6 +39,10 @@ export function TargetInput({ lang, value, onChange, onSubmit, disabled, label, 
     };
   }, [lang, onChange, script]);
 
+  useEffect(() => {
+    if (autoFocus && window.matchMedia("(hover: hover) and (pointer: fine)").matches) ref.current?.focus({ preventScroll: true });
+  }, [autoFocus]);
+
   return (
     <div className="flex flex-col gap-3">
       <label className="sr-only" htmlFor="target-answer">
@@ -52,7 +58,7 @@ export function TargetInput({ lang, value, onChange, onSubmit, disabled, label, 
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.nativeEvent.isComposing) {
             e.preventDefault();
-            onSubmit();
+            if (!e.repeat) onSubmit();
           }
         }}
         disabled={disabled}
@@ -65,7 +71,7 @@ export function TargetInput({ lang, value, onChange, onSubmit, disabled, label, 
         <p className="text-small text-ink-muted">{script === "katakana" ? t.exercise.katakanaHelp : t.exercise.romajiHelp}</p>
       ) : (
         <>
-          <button type="button" onClick={() => setShowKeyboard((s) => !s)} className="self-start text-small text-ai underline-offset-4 hover:underline">
+          <button type="button" onClick={() => setShowKeyboard((s) => !s)} className="min-h-11 self-start text-small text-ai underline-offset-4 hover:underline">
             {showKeyboard ? t.exercise.hideKeyboard : t.exercise.showKeyboard}
           </button>
           {showKeyboard ? <HangulKeyboard value={value} onChange={onChange} disabled={disabled} /> : null}

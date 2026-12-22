@@ -1,31 +1,36 @@
-import { LocalLink as Link } from "@/components/nav/local-link";
-import { AppNav } from "@/components/nav/app-nav";
+import { cache, Suspense } from "react";
+import { AppShell, StudyLanguage } from "@/components/nav/app-shell";
 import { signOut } from "@/server/actions/auth";
+import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
 import { getMessages } from "@/server/i18n/messages";
+import { getActiveLearning } from "@/server/learning/dashboard";
+
+/** Uma leitura só: o idioma aparece no menu do desktop e no topo do celular. */
+const activeLanguage = cache(async () => {
+  const db = (await getCurrentUserId()) ? await createSupabaseServerClient() : null;
+  return db ? ((await getActiveLearning(db))?.active.language ?? null) : null;
+});
+
+/** Depende da sessão: fica no próprio Suspense para o menu não esperar. Sem sessão, a página redireciona. */
+async function ActiveLanguage() {
+  const t = await getMessages();
+  const language = await activeLanguage();
+  return language ? <StudyLanguage language={language} t={t} /> : null;
+}
 
 export default async function AppLayout({ children }: LayoutProps<"/[locale]">) {
   const t = await getMessages();
   return (
-    <div className="flex min-h-full flex-1">
-      <AppNav />
-      <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
-        <header className="flex items-center justify-between gap-4 px-5 pt-4 lg:justify-end">
-          <Link href="/dashboard" className="text-lg font-bold lg:hidden">
-            kotono<span className="text-stamp">.</span>
-          </Link>
-          <div className="flex items-center gap-4 text-small">
-            <Link href="/account" className="text-ink-muted hover:text-ink lg:hidden">
-              {t.common.account}
-            </Link>
-            <form action={signOut}>
-              <button type="submit" className="min-h-11 text-ink-muted hover:text-ink">
-                {t.common.signOut}
-              </button>
-            </form>
-          </div>
-        </header>
-        {children}
-      </div>
-    </div>
+    <AppShell
+      t={t}
+      signOut={signOut}
+      language={
+        <Suspense fallback={null}>
+          <ActiveLanguage />
+        </Suspense>
+      }
+    >
+      {children}
+    </AppShell>
   );
 }

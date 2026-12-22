@@ -14,12 +14,14 @@ import { evaluateExercise, type Evaluation } from "@/modules/exercises/evaluate"
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
+const attemptNumber = z.number().int().min(1).max(20);
+
 const attemptInput = z.object({
   exerciseId: z.string().max(120),
   answer: z.unknown(),
   timeMs: z.number().int().min(0).max(3_600_000),
   hintsUsed: z.number().int().min(0).max(10),
-  attemptNumber: z.number().int().min(1).max(20),
+  attemptNumber,
   confidence: z.enum(["sure", "guess"]).optional(),
 });
 
@@ -59,14 +61,14 @@ export async function submitAttempt(raw: unknown): Promise<Result<Evaluation>> {
 }
 
 export async function submitSelfCheck(raw: unknown): Promise<Result<null>> {
-  const parsed = z.object({ exerciseId: z.string().max(120), matches: z.boolean() }).safeParse(raw);
+  const parsed = z.object({ exerciseId: z.string().max(120), matches: z.boolean(), attemptNumber }).safeParse(raw);
   if (!parsed.success) return { ok: false, error: (await getActionMessages()).errors.invalidData };
   const entry = catalog.exercise(parsed.data.exerciseId);
   if (!entry) return { ok: false, error: (await getActionMessages()).errors.exerciseNotFound };
   const ctx = await context();
   if (!ctx) return { ok: false, error: (await getActionMessages()).common.sessionExpired };
   try {
-    await processSelfCheck(ctx.repo, entry.exercise, parsed.data.matches, new Date());
+    await processSelfCheck(ctx.repo, entry.exercise, parsed.data.matches, new Date(), parsed.data.attemptNumber);
     return { ok: true, data: null };
   } catch (error) {
     return { ok: false, error: await friendly(error) };

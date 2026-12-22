@@ -7,21 +7,21 @@ Plataforma web para aprender japonês e coreano. A interface começa em portugu�
 - Produto: `docs/PRD.md`, `docs/PRODUCT_STRATEGY.md`, `docs/MARKET_RESEARCH.md`
 - Ensino: `docs/PEDAGOGY.md`, `docs/JAPANESE_CURRICULUM.md`, `docs/KOREAN_CURRICULUM.md`
 - Motor: `docs/LEARNING_ENGINE.md`
-- Técnica: `docs/ARCHITECTURE.md`, `docs/TESTING_STRATEGY.md`
+- Técnica: `docs/ARCHITECTURE.md`, `docs/TESTING_STRATEGY.md`, `docs/DEPLOY.md`
 - Visual: `docs/DESIGN_SYSTEM.md` (intenção) e `docs/DESIGN_SYSTEM_RULES.md` (como está implementado; regras para implementar designs do Figma)
 - Plano: `docs/ROADMAP.md`
 
 ## Estado atual
 
-Fases 1 a 5 na branch `fase-1-fundacao` (também no GitHub privado `S4MU2005/kotono`, branch padrão): fundação; motores; conteúdo das unidades 1 e 2 de japonês e coreano, cada uma com a Missão; identidade "papel, tinta e carimbo"; onboarding, painel, revisões, vocabulário, escrita, trilha e aula; interface em português e inglês (`/pt`, `/en`) com idioma das explicações separado; trilhas por objetivo (viagem, cultura, estudos). Estratégia aprovada: `docs/STRATEGY_REVISION.md`. Fase 4 (fala e áudio) entregue: passo Speak, exercício "Qual forma usar?" e o pipeline de áudio pré-gerado. O dono adiou o Azure em 2026-12-15: até lá toca a voz do navegador (o Opera pode não ter voz japonesa ou coreana; lá os exercícios de escuta podem ser pulados). Quando houver conta: `npm run audio:generate` e `AUDIO_STRICT=1`. Fase 5 entregue em 2026-12-15: unidade 2, Missões, treino de erros recorrentes (`content/drills.ts`) e a tela "Você" (`/account`). Próxima: fase 6, o Alpha pessoal. Aulas novas usam `content/authoring.ts` (pt e en juntos); cenas por trilha ficam em `content/<idioma>/scenes.ts`, e o inglês da unidade 1 em `content/en/unit-01.ts`.
+Fases 1 a 5 na branch `fase-1-fundacao` (também no GitHub privado `S4MU2005/kotono`, branch padrão): fundação; motores; conteúdo das unidades 1 e 2 de japonês e coreano, cada uma com a Missão; identidade "papel, tinta e carimbo"; onboarding, painel, revisões, vocabulário, escrita, trilha e aula; interface em português e inglês (`/pt`, `/en`) com idioma das explicações separado; trilhas por objetivo (viagem, cultura, estudos). Estratégia aprovada: `docs/STRATEGY_REVISION.md`. Fase 4 (fala e áudio) entregue: passo Speak, exercício "Qual forma usar?" e o pipeline de áudio pré-gerado. O dono adiou o Azure em 2026-12-15: até lá toca a voz do navegador (o Opera pode não ter voz japonesa ou coreana; lá os exercícios de escuta podem ser pulados). Quando houver conta: `npm run audio:generate` e `AUDIO_STRICT=1`. Fase 5 entregue em 2026-12-15: unidade 2, Missões, treino de erros recorrentes (`content/drills.ts`) e a tela "Você" (`/account`). Fase 6 (Alpha pessoal) em andamento desde 2026-12-22: início com exercício real, Hoje, Trilha, Caderno (`/learn/notes`), correção comparada, Vocabulário e Escrita com prática. Hospedagem: Netlify, ver `docs/DEPLOY.md`. Aulas novas usam `content/authoring.ts` (pt e en juntos); cenas por trilha ficam em `content/<idioma>/scenes.ts`, e o inglês da unidade 1 em `content/en/unit-01.ts`.
 
 Supabase: o código lê `.env.local` (modelo em `.env.example`). As migrações estão aplicadas no projeto `kotono`. O conteúdo vive em `/content` (fonte da verdade, lido pelo servidor) e é copiado para o banco, necessário para gravar tentativas. Hoje o banco tem a cópia enxuta (só ids e tipos, gerada por `npm run content:lean` e aplicada pelo conector do Supabase em 2026-12-12). Ao mudar ids de conteúdo, reaplique a cópia (enxuta pelo conector, ou completa com `npm run db:seed`, que precisa de `SUPABASE_SECRET_KEY`). Os testes de RLS rodam localmente com PGlite, sem Docker.
 
-Pré-visualizações sem login (só em desenvolvimento): `/design` (tokens), `/design/lesson/<id-da-aula>` (corrige no servidor sem salvar) e `/design/onboarding`.
+Pré-visualizações sem login (só em desenvolvimento): `/design` (tokens), `/design/lesson/<id-da-aula>` (corrige no servidor sem salvar), `/design/onboarding`, `/design/landing`, `/design/today?view=today|path|notes`, `/design/study` e `/design/library?screen=writing|vocab&lang=ja|ko&progress=empty|start|half|full`.
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 · shadcn/ui · Supabase (Postgres, Auth, RLS) · Zod 4 · ts-fsrs 6 · wanakana · es-hangul · Vitest · Playwright · Vercel.
+Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 · shadcn/ui · Supabase (Postgres, Auth, RLS) · Zod 4 · ts-fsrs 6 · wanakana · es-hangul · lucide-react · Vitest · Playwright · Netlify.
 
 O Next.js 16 traz a documentação da versão em `node_modules/next/dist/docs/`: ler antes de escrever código de Next.js. Para as outras bibliotecas, consultar a documentação oficial da versão instalada.
 
@@ -41,7 +41,7 @@ O Next.js 16 traz a documentação da versão em `node_modules/next/dist/docs/`:
 - Evitar dependências desnecessárias. Justificar cada dependência nova.
 - Registrar decisões técnicas em `docs/` (ou em `docs/decisions/` quando crescer).
 - Texto na língua-alvo sempre com `lang="ja"` ou `lang="ko"`.
-- Nenhum texto de interface fixo no código: use `pt.ts` e `en.ts` (`src/modules/i18n/messages`). Links internos com `LocalLink` e redirecionamentos com `localeRedirect`/`actionRedirect`.
+- Nenhum texto de interface fixo no código: use `pt.ts` e `en.ts` (`src/modules/i18n/messages`; telas novas em `areas/*.ts`, com os dois idiomas juntos). Links internos com `LocalLink` e redirecionamentos com `localeRedirect`/`actionRedirect`.
 - XP nunca entra no cálculo de domínio.
 
 ## Conteúdo e ensino

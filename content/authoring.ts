@@ -35,8 +35,10 @@ type Known = Record<string, readonly [tag: string, feedback: Txt]>;
 type KeyOpts = { script?: "katakana"; known?: Known; unnatural?: Record<string, Txt> };
 
 /** Quem usa o teclado japonês do sistema pode responder com kanji; na produção, isso também está certo. */
-const KANJI: [kana: string, kanji: string][] = [["おちゃ", "お茶"], ["ぎゅうにゅう", "牛乳"], ["ひとつ", "一つ|1つ"], ["ふたつ", "二つ|2つ"], ["みず", "水"], ["なんですか", "何ですか"], ["おねがいします", "お願いします"]];
-const withKanji = (accepted: string[]) => accepted.map((pattern) => KANJI.reduce((s, [kana, kanji]) => s.replaceAll(kana, `{${kana}|${kanji}}`), pattern));
+const KANJI: [kana: string, kanji: string][] = [["おちゃ", "お茶"], ["ぎゅうにゅう", "牛乳"], ["ひとつ", "一つ|1つ"], ["ふたつ", "二つ|2つ"], ["みず", "水"], ["なんですか", "何ですか"], ["おねがいします", "お願いします"], ["ください", "下さい"], ["おいしい", "美味しい"], ["なんでしょうか", "何でしょうか"], ["たなか", "田中"], ["せんせい", "先生"], ["にほんじん", "日本人"]];
+/** `{a|{b|c}}` vira `{a|b|c}`: aninhado, cada resposta seria testada várias vezes. */
+const flat = (pattern: string) => pattern.replace(/([{|])\{([^{}]*)\}(?=[|}])/g, "$1$2");
+const withKanji = (accepted: string[]) => accepted.map((pattern) => flat(KANJI.reduce((s, [kana, kanji]) => s.replaceAll(kana, `{${kana}|${kanji}}`), pattern)));
 
 const letters = "abcdefghijklmnopqrstuvwxyz";
 

@@ -11,7 +11,7 @@
     },
     "engine": {
       "exerciseId": "ja.l1.u1.a.e6",
-      "today": "marks_wrong"
+      "today": "accepts"
     },
     "reviewedBy": null
   },
@@ -27,7 +27,7 @@
     },
     "engine": {
       "exerciseId": "ja.l1.u1.6.e5",
-      "today": "asks_self_check"
+      "today": "accepts"
     },
     "reviewedBy": null
   },
@@ -44,7 +44,7 @@
     },
     "engine": {
       "exerciseId": "ja.l1.u1.6.e5",
-      "today": "asks_self_check"
+      "today": "accepts"
     },
     "reviewedBy": null
   },
@@ -61,7 +61,7 @@
     },
     "engine": {
       "exerciseId": "ja.l1.u1.4.e7",
-      "today": "asks_self_check"
+      "today": "accepts"
     },
     "reviewedBy": null
   },
@@ -78,7 +78,7 @@
     },
     "engine": {
       "exerciseId": "ko.l1.u1.7.e2",
-      "today": "asks_self_check"
+      "today": "accepts"
     },
     "reviewedBy": null
   },
@@ -94,7 +94,7 @@
     },
     "engine": {
       "exerciseId": "ko.l1.u1.7.e2",
-      "today": "asks_self_check"
+      "today": "accepts"
     },
     "reviewedBy": null
   },
@@ -111,7 +111,7 @@
     },
     "engine": {
       "exerciseId": "ko.l1.u1.6.e6",
-      "today": "asks_self_check"
+      "today": "accepts"
     },
     "reviewedBy": null
   },
@@ -128,7 +128,7 @@
     },
     "engine": {
       "exerciseId": "ko.l1.u1.7.e5",
-      "today": "asks_self_check"
+      "today": "accepts"
     },
     "reviewedBy": null
   },
@@ -168,6 +168,405 @@
     "engine": {
       "exerciseId": "ko.l1.u1.7.e5",
       "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.alt.kanji-gakusei",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Negativa educada de がくせいです.",
+    "input": "学生じゃありません",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.6.e3",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.alt.kanji-tanaka",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Você é Tanaka e se apresenta.",
+    "input": "初めまして。田中です。よろしくお願いします。",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.4.e7",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.alt.vocativo",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Você quer saber se Tanaka é japonês.",
+    "input": "たなかさん、にほんじんですか。",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.a.e8",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.alt.nihon-no-kata",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Você quer saber se Tanaka é japonês.",
+    "input": "たなかさんはにほんのかたですか。",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Mais respeitoso que にほんじん: aceitar com observação."
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.a.e8",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.alt.nandeshouka",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Numa casa, um prato que você não conhece está na sua frente. Pergunte o que é.",
+    "input": "これはなんでしょうか。",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u2.5.e8",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.alt.kore-nani",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Na casa de um amigo, pergunte o que é o prato à sua frente.",
+    "input": "これ、なに？",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Casual, natural entre amigos: aceitar com observação de registro."
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u2.5.e8",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.alt.oikura",
+    "language": "ja",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Numa loja, com um livro na mão, pergunte quanto custa.",
+    "input": "これはおいくらですか。",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u2.7.e7",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.near.sensei-nai",
+    "language": "ja",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Perguntam se você é professor(a). Você não é.",
+    "input": "いいえ、せんせいないです。",
+    "expected": {
+      "verdict": "incorrect",
+      "tag": "negation.janai"
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.6.e5",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.near.iie-desu",
+    "language": "ja",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Perguntam se você é professor(a). Você não é.",
+    "input": "いいえ、せんせいです。",
+    "expected": {
+      "verdict": "incorrect",
+      "humanCheck": "Diz o contrário do que a cena pede."
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.6.e5",
+      "today": "asks_self_check"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.near.gakusei-janai-casual",
+    "language": "ja",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Negativa educada de がくせいです.",
+    "input": "がくせいじゃない",
+    "expected": {
+      "verdict": "incorrect",
+      "humanCheck": "Forma existente, mas casual: o exercício pede a educada."
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.6.e3",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.near.watashiwa",
+    "language": "ja",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Você é Tanaka e se apresenta.",
+    "input": "わたしわ田中です。",
+    "expected": {
+      "verdict": "incorrect",
+      "tag": "particle.wa_ha"
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u1.4.e7",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ja.near.sem-hitotsu",
+    "language": "ja",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Você e uma amiga vão dividir um bolo. Peça um.",
+    "input": "ケーキをください。",
+    "expected": {
+      "verdict": "incorrect",
+      "humanCheck": "O pedido é natural, mas não diz a quantidade, que é o treino."
+    },
+    "engine": {
+      "exerciseId": "ja.l1.u2.6.e7",
+      "today": "asks_self_check"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.alt.jeon",
+    "language": "ko",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Você diz que é estudante.",
+    "input": "전 학생이에요.",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.6.e6",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.alt.animnida",
+    "language": "ko",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Perguntam se você é estudante. Você não é.",
+    "input": "아니요, 학생이 아닙니다.",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Mais formal: aceitar com observação."
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.7.e2",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.alt.brasil-imnida",
+    "language": "ko",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Alguém quer saber de onde você é.",
+    "input": "저는 브라질 사람입니다.",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.a.e8",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.alt.haendeupon",
+    "language": "ko",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Diga que o celular está dentro da bolsa.",
+    "input": "핸드폰은 가방 안에 있어요.",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u2.5.e9",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.alt.5cheung",
+    "language": "ko",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Alguém pergunta o andar da sala de aula. É o 5º.",
+    "input": "5층이에요.",
+    "expected": {
+      "verdict": "correct",
+      "humanCheck": "Junto também é norma (한글 맞춤법, art. 43, exceção para ordem e algarismos): não corrigir o espaço."
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u2.7.e8",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.alt.jeogiyo-hwajangsil",
+    "language": "ko",
+    "dimension": "valid_alternatives",
+    "level": 1,
+    "context": "Você está num prédio que não conhece e fala com alguém.",
+    "input": "저기요, 화장실이 어디 있습니까?",
+    "expected": {
+      "verdict": "correct"
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u2.4.e6",
+      "today": "accepts"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.near.aniyeyo",
+    "language": "ko",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Perguntam se você é estudante. Você não é.",
+    "input": "아니요, 학생이 아니예요.",
+    "expected": {
+      "verdict": "incorrect",
+      "tag": "copula.ieyo_yeyo"
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.7.e2",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.near.haksaeng-ga",
+    "language": "ko",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Perguntam se você é estudante. Você não é.",
+    "input": "아뇨, 학생가 아니에요.",
+    "expected": {
+      "verdict": "incorrect",
+      "tag": "particle.i_ga"
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.7.e2",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.near.haksaeng-iyeyo",
+    "language": "ko",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Você diz que é estudante.",
+    "input": "저는 학생이예요.",
+    "expected": {
+      "verdict": "incorrect",
+      "tag": "copula.ieyo_yeyo"
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u1.6.e6",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.near.mwoeyo",
+    "language": "ko",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Você mostra um objeto na sua mão e pergunta o que é.",
+    "input": "이거 뭐에요?",
+    "expected": {
+      "verdict": "incorrect",
+      "tag": "copula.ieyo_yeyo"
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u2.2.e6",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.near.yeok-i",
+    "language": "ko",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Perguntam onde você está. Você está na estação.",
+    "input": "저는 역이 있어요.",
+    "expected": {
+      "verdict": "incorrect",
+      "tag": "particle.e"
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u2.4.e9",
+      "today": "marks_wrong"
+    },
+    "reviewedBy": null
+  },
+  {
+    "id": "ko.near.hwajangsil-gyeseyo",
+    "language": "ko",
+    "dimension": "correction_precision",
+    "level": 1,
+    "context": "Você pergunta onde fica o banheiro.",
+    "input": "화장실이 어디 계세요?",
+    "expected": {
+      "verdict": "incorrect",
+      "humanCheck": "계시다 honra pessoas, não lugares."
+    },
+    "engine": {
+      "exerciseId": "ko.l1.u2.4.e6",
+      "today": "asks_self_check"
     },
     "reviewedBy": null
   },

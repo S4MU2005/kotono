@@ -98,8 +98,8 @@ export const koreanMission1 = lesson("ko", {
           ["감사합니다.", "고마워."],
           ["Com um professor, 감사합니다.", "With a teacher, 감사합니다."],
           [["고마워 é 반말: só entre amigos próximos ou com alguém mais novo.", "고마워 is 반말: only between close friends or to someone younger."]]),
-        x.translate(8, "w.brazil-saram:c g.eun-neun:u", ["Alguém quer saber de onde você é.", "Someone wants to know where you're from."], ["Eu sou brasileiro(a).", "I'm Brazilian."], "저는 브라질 사람이에요.", ["(저는) 브라질 사람이에요"],
-          ["저는 + 브라질 사람 + 이에요.", "저는 + 브라질 사람 + 이에요."], { unnatural: { "나는 브라질 사람이에요": ["나는 é casual; com desconhecidos use 저는.", "나는 is casual; with strangers use 저는."] } }),
+        x.translate(8, "w.brazil-saram:c g.eun-neun:u", ["Alguém quer saber de onde você é.", "Someone wants to know where you're from."], ["Eu sou brasileiro(a).", "I'm Brazilian."], "저는 브라질 사람이에요.", ["({저는|전}) 브라질 사람{이에요|입니다}"],
+          ["저는 + 브라질 사람 + 이에요.", "저는 + 브라질 사람 + 이에요."], { unnatural: { "저{ |}브라질{ |}사람{이에요|입니다}": ["Certo na fala, em que o 는 pode cair. O treino aqui é 저는.", "Fine in speech, where 는 can be dropped. The practice here is 저는."], "{나는|난}{ |}브라질{ |}사람이에요": ["나는 é casual; com desconhecidos use 저는.", "나는 is casual; with strangers use 저는."] } }),
       ],
     },
     {
