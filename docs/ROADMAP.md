@@ -99,7 +99,7 @@ Próxima: fase 6, Alpha pessoal.
 Entregue antes de começar o Alpha, para o site ajudar a estudar e não só mostrar status:
 
 - **Início:** exercício real corrigido sem conta (`src/server/actions/demo.ts`, lista fechada de exercícios) e trechos reais das aulas.
-- **Hoje:** próxima ação com o que ela ensina, previsão de revisões de 7 dias, "Você já consegue" e retenção medida (só revisões com 20 h ou mais de intervalo; escondida abaixo de 10).
+- **Hoje:** próxima ação com o que ela ensina, previsão de revisões de 7 dias, "Você já praticou" e retenção medida (só revisões com 20 h ou mais de intervalo; escondida abaixo de 10).
 - **Trilha e Caderno:** um idioma por vez, carimbos, e consulta de gramática, diálogos e palavras das aulas abertas (`/learn/notes`).
 - **Aula e revisão:** correção ao lado da resposta, comparação com a resposta aceita mais próxima, diálogo para ouvir primeiro e "Refazer os que errei" (sem contar duas vezes na memória).
 - **Vocabulário e Escrita:** frases das aulas em cada palavra, tabela gojuon, montador de sílabas do Hangul e quadro de traçado, sem nota.

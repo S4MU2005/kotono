@@ -33,6 +33,8 @@ export function LessonComplete({ lesson, completedLessonIds, correct, answered, 
   const learned = lesson.learnedItemIds.map((id) => lesson.items[id]).filter(Boolean).slice(0, 12);
   const stamped = lesson.passport.filter((p) => done.has(p.lessonId)).length;
   const mission = stats.mission;
+  // "Agora você consegue" pede evidência: a Missão aprovada ou, na aula, a mesma nota mínima.
+  const proven = mission ? mission.passed : answered > 0 && correct / answered >= MISSION_PASS;
   const base = mode === "preview" ? "/design/lesson" : "/learn";
 
   return (
@@ -41,7 +43,7 @@ export function LessonComplete({ lesson, completedLessonIds, correct, answered, 
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 px-5 py-8">
           <h1 className="text-h1 font-bold">{mission ? (mission.passed ? t.lesson.mission.passed : mission.stamped ? t.lesson.completeTitle : t.lesson.mission.notYet) : t.lesson.completeTitle}</h1>
           <p className="max-w-prose">
-            <MixedText text={format(t.study.youCanNow, { canDo: lesson.canDo })} lang={lesson.language} />
+            <MixedText text={format(proven ? t.study.youCanNow : t.study.youPracticed, { canDo: lesson.canDo })} lang={lesson.language} />
           </p>
         </div>
       </header>

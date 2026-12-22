@@ -41,6 +41,7 @@ export const studyPt = {
   contrast: "Compare",
   // Fim da aula e da revisão
   youCanNow: "Agora você consegue: {canDo}",
+  youPracticed: "Você praticou: {canDo}",
   missedTitle: "O que você errou",
   missedSolved: "Tudo certo agora",
   nowRight: "Acertou agora",
@@ -98,6 +99,7 @@ export const studyEn: SameShape<typeof studyPt> = {
   structure: "Structure",
   contrast: "Compare",
   youCanNow: "You can now: {canDo}",
+  youPracticed: "You practiced: {canDo}",
   missedTitle: "What you missed",
   missedSolved: "All correct now",
   nowRight: "Right this time",
