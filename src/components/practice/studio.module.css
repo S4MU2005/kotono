@@ -1,0 +1,231 @@
+.studio {
+  width: min(100% - 32px, 980px);
+  margin: 24px auto 60px;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.studio h1 {
+  font:
+    normal clamp(32px, 5vw, 56px)/1.1 Georgia,
+    serif;
+  color: var(--ai);
+  margin: 40px 0 12px;
+  letter-spacing: -0.033em;
+}
+.studio h2 {
+  font-size: 1.32rem;
+  margin: 16px 0 8px;
+}
+.studio small,
+.studio footer {
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+.studio footer {
+  border-top: 1px solid var(--grid);
+  margin-top: 26px;
+  padding-top: 16px;
+}
+.studio a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.studio svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.studio header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--grid);
+  padding-bottom: 14px;
+}
+.studio time {
+  font-variant-numeric: tabular-nums;
+  padding: 0 6px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 254px;
+  align-items: start;
+  gap: 36px;
+  margin-top: 28px;
+}
+.paper {
+  background: var(--sheet);
+  border: 1px solid var(--grid);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgb(var(--shadow) / 0.05);
+  padding: clamp(14px, 3vw, 30px);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.paper small {
+  margin-left: auto;
+}
+.studio button,
+.studio select,
+.studio summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 11px;
+  cursor: pointer;
+  border: 1px solid var(--grid);
+  border-radius: 9px;
+  margin: 2px;
+  transition: background-color 0.18s;
+}
+.studio select {
+  background: var(--sheet);
+}
+.studio button:hover,
+.studio summary:hover {
+  border-color: var(--ai);
+}
+.studio button[aria-pressed="true"],
+.studio .primary {
+  background: var(--ai);
+  color: var(--on-ai);
+}
+.studio button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.studio :focus-visible {
+  outline: 3px solid var(--stamp);
+  outline-offset: 3px;
+}
+.prompt {
+  margin: 30px auto 22px;
+  font-size: 1.25rem;
+}
+.glyph,
+.blank {
+  display: block;
+  font-size: clamp(60px, 9vw, 84px);
+  line-height: 1.35;
+  font-weight: 500;
+  margin: 8px auto;
+  font-family: var(--font-klee), serif;
+}
+.glyph:lang(zh) {
+  font-family:
+    "Noto Sans SC Variable", "PingFang SC", "Microsoft Yahei", sans-serif;
+}
+.blank,
+.stroke {
+  width: 156px;
+  height: 156px;
+  line-height: 156px;
+  color: var(--stamp);
+  border: 1px solid var(--grid);
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 0.5px),
+      var(--grid) 50%,
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(
+      transparent calc(50% - 0.5px),
+      var(--grid) 50%,
+      transparent calc(50% + 0.5px)
+    );
+}
+.stroke {
+  background-size: contain;
+  background-color: #fffdf8;
+  margin: 14px auto;
+}
+.studio aside > button:not([lang]) {
+  width: 100%;
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px solid var(--grid);
+  text-align: left;
+}
+.studio aside h2:first-child {
+  margin-top: 0;
+}
+.studio aside > button:lang(ja),
+.studio aside > button:lang(zh) {
+  padding: 6px 9px;
+}
+.example {
+  margin: 22px 0 16px;
+  padding: 16px 0;
+  border-block: 1px solid var(--grid);
+}
+.studio fieldset,
+.studio details {
+  margin: 16px auto 0;
+}
+.studio legend {
+  margin: auto;
+  padding-bottom: 8px;
+  font-weight: 600;
+}
+.studio summary {
+  display: flex;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 100%;
+    gap: 24px;
+  }
+  .studio header {
+    gap: 10px;
+  }
+  .studio h1 {
+    margin-top: 24px;
+  }
+  .paper small {
+    width: 100%;
+  }
+  .studio aside {
+    max-width: 100%;
+  }
+}
+.studio [lang^="zh"] {
+  font-family: "Noto Sans SC Variable", sans-serif;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glyph,
+  .example {
+    animation: revealReading 0.21s ease-out both;
+  }
+}
+@keyframes revealReading {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.studio .blank {
+  background:
+    linear-gradient(
+      transparent 49.5%,
+      var(--grid) 49.5% 50.5%,
+      transparent 50.5%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 49.5%,
+      var(--grid) 49.5% 50.5%,
+      transparent 50.5%
+    );
+}

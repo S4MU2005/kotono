@@ -1,0 +1,12 @@
+{
+ "reviewed_by":null,
+ "cards":[
+ ["水","água","water","みず","mizu","shuǐ","물","水をください。","请给我水。","Água, por favor.","Water, please."],
+ ["茶","chá","tea","おちゃ","ocha","chá","차","お茶を飲みます。","我喝茶。","Eu tomo chá.","I drink tea."],
+ ["本","livro","book","ほん","hon","shū","책","本を読みます。","我看书。","Eu leio um livro.","I read a book."],
+ ["山","montanha","mountain","やま","yama","shān","산","山が見えます。","我看得见山。","Consigo ver a montanha.","I can see the mountain."],
+ ["人","pessoa","person","ひと","hito","rén","사람","あの人は誰ですか。","那个人是谁？","Quem é aquela pessoa?","Who is that person?"],
+ ["月","lua","moon","つき","tsuki","yuèliang","달","月がきれいです。","月亮很美。","A lua está linda.","The moon is beautiful."],
+ ["日","dia","day","ひ","hi","tiān","날","今日はいい日です。","今天是美好的一天。","Hoje é um bom dia.","Today is a good day."]
+ ]
+}

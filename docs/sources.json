@@ -1,0 +1,121 @@
+[
+  {
+    "repository": "DavidHDev/react-bits",
+    "commit": "7b3b7c299dcb84a213443be19245cbdf9df617a4",
+    "url": "https://github.com/DavidHDev/react-bits/tree/7b3b7c299dcb84a213443be19245cbdf9df617a4",
+    "download": "https://codeload.github.com/DavidHDev/react-bits/tar.gz/7b3b7c299dcb84a213443be19245cbdf9df617a4",
+    "branchArchiveSha256": "78515fd44b26aba8aa4b1dd0897d5ddf22e865a89f4c122fb7aef9b5c4d61fa5"
+  },
+  {
+    "repository": "KanjiVG/kanjivg",
+    "commit": "9b39713b8901dbd8ac7fc69d27935168e3e44553",
+    "url": "https://github.com/KanjiVG/kanjivg/tree/9b39713b8901dbd8ac7fc69d27935168e3e44553",
+    "download": "https://codeload.github.com/KanjiVG/kanjivg/tar.gz/9b39713b8901dbd8ac7fc69d27935168e3e44553",
+    "branchArchiveSha256": "1e745a14afa1b9443b7591a1f7062edf2e0d72c3ff394512064b77d5693ad797"
+  },
+  {
+    "repository": "LuteOrg/lute-v3",
+    "commit": "933d0840aede93b3999e6017ba7f5eba5e41206d",
+    "url": "https://github.com/LuteOrg/lute-v3/tree/933d0840aede93b3999e6017ba7f5eba5e41206d",
+    "download": "https://codeload.github.com/LuteOrg/lute-v3/tar.gz/933d0840aede93b3999e6017ba7f5eba5e41206d",
+    "branchArchiveSha256": "0bdf5678473d1feb280151b7b1d7f0aa5783a475eef4ff03503e22c55ce69822"
+  },
+  {
+    "repository": "anthropics/skills",
+    "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070",
+    "download": "https://codeload.github.com/anthropics/skills/tar.gz/719bc4d770751e89b8937629f83a2f87bcdef070",
+    "branchArchiveSha256": "c2aa27d32076ab42c7ab186eb26f16f67b5145a4b92a6be53c87af10094a7835"
+  },
+  {
+    "repository": "chanind/hanzi-writer",
+    "commit": "83a762374e2344f2fb8cceca4a2ac5dfeca386f5",
+    "url": "https://github.com/chanind/hanzi-writer/tree/83a762374e2344f2fb8cceca4a2ac5dfeca386f5",
+    "download": "https://codeload.github.com/chanind/hanzi-writer/tar.gz/83a762374e2344f2fb8cceca4a2ac5dfeca386f5",
+    "branchArchiveSha256": "40f9c8e8fca82c48c0628570771b2b40f95858ed2c80bcdd9ea4c84868c04bda"
+  },
+  {
+    "repository": "chanind/hanzi-writer-data",
+    "commit": "68d10a4b21150cae5e1ebbd223eed289cf32d90c",
+    "url": "https://github.com/chanind/hanzi-writer-data/tree/68d10a4b21150cae5e1ebbd223eed289cf32d90c",
+    "download": "https://codeload.github.com/chanind/hanzi-writer-data/tar.gz/68d10a4b21150cae5e1ebbd223eed289cf32d90c",
+    "branchArchiveSha256": "d85d98fcf8acfcedc61f5f7a8c393922e8b204c463e04a5000765092bf79c52f"
+  },
+  {
+    "repository": "flowith-ai/awesome-gpt-6.3-astra",
+    "commit": "2df2f579d2d09ca7e063d09da9c98c0832cd0832",
+    "url": "https://github.com/flowith-ai/awesome-gpt-6.3-astra/tree/2df2f579d2d09ca7e063d09da9c98c0832cd0832",
+    "download": "https://codeload.github.com/flowith-ai/awesome-gpt-6.3-astra/tar.gz/2df2f579d2d09ca7e063d09da9c98c0832cd0832",
+    "branchArchiveSha256": "ecbf8c9adb87e945c43399b6910424462fd9c08bdf7642d1a794790c0e4a878d"
+  },
+  {
+    "repository": "heydamir/unslop",
+    "commit": "86c7e48a902b3ebab404a79489efdf16ae068773",
+    "url": "https://github.com/heydamir/unslop/tree/86c7e48a902b3ebab404a79489efdf16ae068773",
+    "download": "https://codeload.github.com/heydamir/unslop/tar.gz/86c7e48a902b3ebab404a79489efdf16ae068773",
+    "branchArchiveSha256": "b133a9537e830e851c79c2b12274d920ac169bcfccf6681872b93395bc47bea2"
+  },
+  {
+    "repository": "microsoft/fluentui-emoji",
+    "commit": "1ffb34c752ecf5d402f04cfb4b392c77f57c54bc",
+    "url": "https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc",
+    "download": "https://codeload.github.com/microsoft/fluentui-emoji/tar.gz/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc",
+    "branchArchiveSha256": "6ca9bac074fe65996cbbbbd7e3fe8e7b31ec983d2eb7c1fbdbaf801444f8eec8"
+  },
+  {
+    "repository": "microsoft/playwright",
+    "commit": "854ed017757ddb4c8f064fbc8360e1f6e2c8921e",
+    "url": "https://github.com/microsoft/playwright/tree/854ed017757ddb4c8f064fbc8360e1f6e2c8921e",
+    "download": "https://codeload.github.com/microsoft/playwright/tar.gz/854ed017757ddb4c8f064fbc8360e1f6e2c8921e",
+    "branchArchiveSha256": "8bf46c2c797f6871a5570c4a9388ca8f095264ebe297712703956e0483ea42ca"
+  },
+  {
+    "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "commit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/336a501bafa5d34c3d91f39b45d35636d410252b",
+    "download": "https://codeload.github.com/nextlevelbuilder/ui-ux-pro-max-skill/tar.gz/336a501bafa5d34c3d91f39b45d35636d410252b",
+    "branchArchiveSha256": "124a0d5c2b121aac3b18e29be651336ceafa618108af6cf2620d4fe19ff06ff0"
+  },
+  {
+    "repository": "notofonts/noto-cjk",
+    "commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "url": "https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "download": "https://codeload.github.com/notofonts/noto-cjk/tar.gz/f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+    "branchArchiveSha256": "0d2f11155ce0a31b288d50a30ad13b3803ade7a40fcde070337cabdf9627edd5"
+  },
+  {
+    "repository": "open-spaced-repetition/ts-fsrs",
+    "commit": "9f1fdf4675a2413c17c9a573d7d64ba6e08f2c21",
+    "url": "https://github.com/open-spaced-repetition/ts-fsrs/tree/9f1fdf4675a2413c17c9a573d7d64ba6e08f2c21",
+    "download": "https://codeload.github.com/open-spaced-repetition/ts-fsrs/tar.gz/9f1fdf4675a2413c17c9a573d7d64ba6e08f2c21",
+    "branchArchiveSha256": "af78ff66ad621d0b736dc5fa9f65949d56a63734666140ba142ebe9685567fd6"
+  },
+  {
+    "repository": "parsimonhi/animCJK",
+    "commit": "5bcfadee2ecdea8f87bea22fef6985017b116191",
+    "url": "https://github.com/parsimonhi/animCJK/tree/5bcfadee2ecdea8f87bea22fef6985017b116191",
+    "download": "https://codeload.github.com/parsimonhi/animCJK/tar.gz/5bcfadee2ecdea8f87bea22fef6985017b116191",
+    "branchArchiveSha256": "ccc271cbbff7ba7cc534e8ba792da1ad9f4f1cc4a41385d0e3ecec60b3c7d578"
+  },
+  {
+    "repository": "pbakaus/impeccable",
+    "commit": "4216d6b1d942f86182a098b63badabaff4019138",
+    "url": "https://github.com/pbakaus/impeccable/tree/4216d6b1d942f86182a098b63badabaff4019138",
+    "download": "https://codeload.github.com/pbakaus/impeccable/tar.gz/4216d6b1d942f86182a098b63badabaff4019138",
+    "branchArchiveSha256": "9b3865d2be2874b8522ecbdfd2ea6b3abc51576aa8efd574999b1287eeacb40c"
+  },
+  {
+    "repository": "shadcn-ui/ui",
+    "commit": "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
+    "url": "https://github.com/shadcn-ui/ui/tree/7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
+    "download": "https://codeload.github.com/shadcn-ui/ui/tar.gz/7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
+    "branchArchiveSha256": "021ce23c420c686b3b81cb9f9abb93d67308ba03528b084b8b58a171d10605a7"
+  },
+  {
+    "repository": "vercel-labs/agent-skills",
+    "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "url": "https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "download": "https://codeload.github.com/vercel-labs/agent-skills/tar.gz/18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "branchArchiveSha256": "c4d49efb8d4fc2a30a6dc631eb1566bd896088a74a9464f5b1f57d48d5a019f0"
+  }
+]

@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { LocalLink } from "@/components/nav/local-link";
+import { practice } from "@/modules/i18n/messages/areas/practice";
 import { TodaySkeleton, TodayView } from "@/components/dashboard/today-view";
 import { LanguageSwitcher } from "@/components/nav/language-switcher";
 import { createSupabaseServerClient, getCurrentUserId } from "@/server/db/supabase-server";
@@ -26,6 +28,7 @@ async function Dashboard() {
     <div className="flex flex-col gap-5">
       <LanguageSwitcher active={language} languages={learning.languages} />
       <TodayView d={d} t={t} locale={await getUiLocale()} instruction={instruction} />
+      <LocalLink className="text-ai underline underline-offset-4 py-3" href="/practice">{practice[await getUiLocale()].today} →</LocalLink>
     </div>
   );
 }

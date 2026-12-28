@@ -79,7 +79,7 @@ export async function proxy(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims && isProtected(route)) {
+  if (!data?.claims && (isProtected(route) || route === "/practice")) {
     return redirectToLogin(request, locale, response);
   }
   return withLocaleCookie(response, locale, request);
