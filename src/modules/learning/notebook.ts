@@ -3,6 +3,7 @@ import { keys, readDeck, latest } from "./practice";
 const key = z.string().refine((k) => keys.includes(k));
 export const snapshot = z.object({
   version: z.literal(2),
+  translations: z.record(key, z.iso.datetime()).optional(),
   cards: z.record(key, z.unknown()).transform((v, ctx) => {
     try {
       return readDeck(JSON.stringify(v));
@@ -20,5 +21,10 @@ export function merge(a: Notebook, b: Notebook): Notebook {
     if (!marks[id] || Date.parse(mark.at) > Date.parse(marks[id].at))
       marks[id] = mark;
   }
-  return { version: 2, cards: latest(a.cards, b.cards), marks };
+  const translations = { ...a.translations };
+  for (const [k, at] of Object.entries(b.translations ?? {})) {
+    if (!translations[k] || Date.parse(at) > Date.parse(translations[k]))
+      translations[k] = at;
+  }
+  return { version: 2, cards: latest(a.cards, b.cards), marks, translations };
 }

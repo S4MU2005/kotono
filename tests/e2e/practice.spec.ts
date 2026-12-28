@@ -73,3 +73,42 @@ test("short session, retries, backup and lesson navigation", async ({
   await b("Traçar").click();
   await expect(page.locator("details div svg path").first()).toBeAttached();
 });
+test("listen before reading, delayed reconstruction, and a real checkpoint", async ({
+  page,
+}) => {
+  await page.goto("/pt/practice");
+  test.skip(page.url().includes("/login"), "Requires a test session");
+  const click = async (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.getByRole("combobox", { name: "Aula" }).selectOption("3");
+  await click("Mandarim");
+  await click("Escuta e fala");
+  await expect(page.getByText("火车站在哪儿？", { exact: true })).toHaveCount(
+    0,
+  );
+  await click("Mostrar frase");
+  await expect(page.getByText("火车站在哪儿？", { exact: true })).toBeVisible();
+  await click("Tradução");
+  await page.locator("textarea").fill("Onde fica a estação?");
+  await click("Comparar com o exemplo");
+  await expect(
+    page.getByText("Sua frase coincide com o exemplo."),
+  ).toBeVisible();
+  await click("Revisar em 24 horas");
+  await expect(page.getByText("Revisão agendada para")).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Mandarim", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await click("Tradução");
+  await expect(page.getByText("Revisão agendada para")).toBeVisible();
+  await click("Treinar agora");
+  await expect(page.getByText("火车站在哪儿？", { exact: true })).toHaveCount(
+    0,
+  );
+  await page.locator("textarea").fill("火车站在哪儿");
+  await click("Comparar com o exemplo");
+  await expect(
+    page.getByText("Sua frase coincide com o exemplo."),
+  ).toBeVisible();
+});

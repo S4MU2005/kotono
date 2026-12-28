@@ -61,3 +61,91 @@ test("merge retains newer reviews and removal of bookmarks, rejects bad backups"
   expect(() => snapshot.parse({ ...a, cards: { unknown: old } })).toThrow();
   expect(() => snapshot.parse({ ...a, cards: { ja水: {} } })).toThrow();
 });
+
+import {
+  resumePractice,
+  resumeClock,
+  nextPracticeLesson,
+} from "@/modules/learning/practice";
+test("resume restores lesson, keeps review scope and discards malformed or stale sessions", async () => {
+  const date = new Date("2026-12-01T12:00:00Z");
+  const card = (await reviewMemory(await createMemory(date), "hard", date))
+    .card;
+  const entry = {
+    id: "ja駅",
+    goal: 2,
+    mode: 3,
+    count: 2,
+    date: date.toDateString(),
+    hard: ["ja駅"],
+    difficult: true,
+    summary: false,
+  };
+  const deck = { ja駅: card };
+  expect(resumePractice(JSON.stringify(entry), +date, deck)).toMatchObject(
+    entry,
+  );
+  expect(
+    resumePractice(JSON.stringify(entry), +date + 86400000, deck),
+  ).toBeNull();
+  expect(
+    resumePractice(JSON.stringify({ ...entry, mode: 0 }), +date, deck),
+  ).toBeNull();
+  expect(resumePractice("{}", +date, deck)).toBeNull();
+  expect(resumePractice("{", +date, deck)).toBeNull();
+  expect(resumePractice(JSON.stringify(entry), +date, {})).toBeNull();
+});
+test("active timer follows wall time, paused and expired timers remain stationary", () => {
+  const time = Date.parse("2026-12-01T12:00:00Z");
+  const entry = {
+    minutes: 5,
+    left: 90,
+    date: new Date(time).toDateString(),
+    end: time + 90000,
+  };
+  expect(resumeClock(JSON.stringify(entry), time + 1000)?.left).toBe(89);
+  expect(resumeClock(JSON.stringify(entry), time + 99000)).toMatchObject({
+    left: 0,
+    end: 0,
+  });
+  expect(
+    resumeClock(JSON.stringify({ ...entry, end: 0 }), time + 99000)?.left,
+  ).toBe(90);
+});
+test("short sessions continue the same lesson before advancing", async () => {
+  const now = new Date("2026-12-01T12:00:00Z");
+  const card = (await reviewMemory(await createMemory(now), "easy", now)).card;
+  const deck = Object.fromEntries(lessons[0].ids.map((k) => [k, card]));
+  expect(nextPracticeLesson({}, +now, 0)).toBeNull();
+  expect(nextPracticeLesson(deck, +now, 0)).toBe(1);
+  expect(nextPracticeLesson(deck, +now, null)).toBeNull();
+});
+
+import {
+  dueTranslations,
+  waitMs,
+  comparable,
+} from "@/modules/learning/translation";
+test("translation prompts unlock exactly 24 hours later, oldest first", () => {
+  const time = Date.parse("2026-12-29T12:00:00Z");
+  const notes = {
+    zh水: new Date(time + 1000).toISOString(),
+    ja水: new Date(time).toISOString(),
+  };
+  expect(dueTranslations(notes, time + waitMs - 1)).toEqual([]);
+  expect(dueTranslations(notes, time + waitMs)).toEqual(["ja水"]);
+  expect(dueTranslations(notes, time + waitMs + 1000)).toEqual([
+    "ja水",
+    "zh水",
+  ]);
+  expect(comparable("  水をください。")).toBe(comparable("水をください"));
+  expect(comparable("shū")).not.toBe(comparable("shù"));
+});
+test("old backups and new prompts can be combined", () => {
+  const old = snapshot.parse({ version: 2, cards: {}, marks: {} });
+  const next = snapshot.parse({
+    ...old,
+    translations: { zh水: "2026-12-28T21:00:00.000Z" },
+  });
+  expect(merge(next, old).translations).toEqual(next.translations);
+});

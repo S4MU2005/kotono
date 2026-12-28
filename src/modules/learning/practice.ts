@@ -115,3 +115,85 @@ export function latest(local: Deck, remote: Deck): Deck {
   }
   return merged;
 }
+
+// A session is transient and per tab. Never include answers or the user's draft.
+const sessionKey = z.string().refine((k) => keys.includes(k));
+const checkpoint = z.object({
+  date: z.string(),
+  mode: z
+    .number()
+    .int()
+    .min(0)
+    .max(lessons.length - 1)
+    .nullable(),
+  id: sessionKey,
+  goal: z.union([z.literal(2), z.literal(6), z.literal(18)]),
+  count: z.number().int().min(0).max(18),
+  hard: z.array(sessionKey).max(18),
+  summary: z.boolean(),
+  difficult: z.boolean(),
+});
+export function resumePractice(raw: string | null, time: number, deck: Deck) {
+  if (!raw) return null;
+  try {
+    const s = checkpoint.parse(JSON.parse(raw));
+    if (s.date !== new Date(time).toDateString() || s.count > s.goal)
+      return null;
+    const scope = s.mode === null ? keys : lessons[s.mode].ids;
+    if (
+      !scope.includes(s.id) ||
+      s.hard.some((k) => !deck[k] || !scope.includes(k))
+    )
+      return null;
+    if (s.difficult && !s.hard.includes(s.id)) return null;
+    if (!s.difficult && !s.summary) {
+      const next = plan(deck, time, s.mode, 1)[0];
+      if (
+        next &&
+        ((!deck[s.id] && deck[next]) ||
+          (deck[s.id] && Date.parse(deck[s.id].dueAt) > time))
+      )
+        s.id = next;
+    }
+    return s;
+  } catch {
+    return null;
+  }
+}
+export function resumeClock(raw: string | null, time: number) {
+  if (!raw) return null;
+  try {
+    const state = z
+      .object({
+        date: z.string(),
+        minutes: z.union([z.literal(5), z.literal(25), z.literal(60)]),
+        left: z.number().int().nonnegative(),
+        end: z.number().int().nonnegative(),
+      })
+      .parse(JSON.parse(raw));
+    if (
+      state.date !== new Date(time).toDateString() ||
+      state.left > state.minutes * 60
+    )
+      return null;
+    if (state.end) {
+      state.left = Math.max(0, Math.ceil((state.end - time) / 1000));
+      if (state.left > state.minutes * 60) return null;
+      if (!state.left) state.end = 0;
+    }
+    return state;
+  } catch {
+    return null;
+  }
+}
+export function nextPracticeLesson(
+  deck: Deck,
+  time: number,
+  mode: number | null,
+) {
+  if (mode === null || plan(deck, time, mode, 1).length > 0) return null;
+  const index = lessons.findIndex(
+    (_, i) => i > mode && plan(deck, time, i, 1).length > 0,
+  );
+  return index < 0 ? null : index;
+}

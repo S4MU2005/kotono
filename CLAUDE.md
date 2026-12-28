@@ -70,3 +70,7 @@ Operações irreversíveis, contratar ou ativar serviços pagos, publicar em pro
 - `npm run content:lean`: regera `supabase/seed/lean.sql` (cópia enxuta). O teste `lean-sync` falha quando o conteúdo muda e a cópia não foi regerada; depois de regerar, aplique o arquivo no Supabase
 
 @AGENTS.md
+
+## Prática de japonês e mandarim
+
+A área /practice complementa as trilhas existentes. Leia docs/PRACTICE.md e docs/skills/README.md. As adaptações em .claude/skills/ usam as mesmas referências do Codex. Para decisões visuais, combine kotono-design, frontend-design e impeccable. Revise escritas asiáticas com unslop. Consulte o índice de ui-ux-pro-max com node scripts/design-search.mjs focus. Verifique acessibilidade e React com web-design-guidelines e vercel-react-best-practices. Inspecione as telas com conteúdo real nos tamanhos de uso.

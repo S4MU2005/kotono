@@ -25,3 +25,15 @@ O guia kotono-design reúne critérios de Impeccable, Unslop, UI UX Pro Max, Ant
 ## Verificação
 
 Use npm ci --ignore-scripts, npm run typecheck, npm test e npm run build. Exercite tests/e2e/practice.spec.ts em uma instância local sem credenciais reais. Os testes PGlite simulam papéis e identidades para verificar as políticas. Antes de publicar valide a troca de aparelho com duas contas de teste em um ambiente de homologação.
+
+## Como usar as três práticas
+
+1. Em Palavras, diga a resposta de memória e só depois revele o exemplo. Ao se avaliar, considere o que conseguiu recuperar antes de ler a resposta. Um acerto depois de uma pista ainda exige prática. A sessão do dia e o cronômetro podem ser retomados na mesma aba. Refazer dificuldades pelo resumo não repete a nota no FSRS.
+2. Em Escuta e fala, ouça sem texto e tente identificar a situação. Mostre a frase para conferir. Repita em velocidade reduzida, depois acompanhe a fala com um pequeno atraso. Este treino de shadowing adapta a técnica usada por Alexander Argüelles. Use fones ao gravar. O limite é de 30 segundos. A voz do aluno não é enviada ao servidor. A gravação é descartada ao trocar de frase ou de aba de exercício. A voz de referência vem do sistema do aparelho e pode usar um serviço externo.
+3. Em Tradução, escreva o sentido da frase no caderno. Compare, agende e, após 24 horas, use Revisar tradução para reconstruir o original. A tradução de referência aparece como pista na volta. Use seu caderno se preferir a própria versão. A adaptação da tradução bidirecional de Luca Lampariello também permite antecipar o treino. A agenda usa o relógio local e aparece dentro do Kotono. Não envia alertas externos.
+
+Não se atribui nota automática pela gravação ou pela equivalência textual. O comparador normaliza pontuação, largura e espaços. Ele preserva diferenças de tons. A cópia versionada guarda os horários da tradução, sem rascunhos nem gravações. Sincronização e importação conservam o horário mais recente por cartão.
+
+## Interface
+
+O topo usa uma paisagem original com título em texto separado. A ordem de cada exercício preserva a tentativa antes das pistas. O painel lateral organiza as sete aulas, contagens, palavras e favoritos. Em telas estreitas ele passa para baixo do exercício. As referências de design estão em docs/skills/README.md. A busca local inclui critérios de toque, foco, tipografia e movimento reduzido.

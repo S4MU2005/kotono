@@ -1,6 +1,20 @@
 "use client";
 import { useState, useEffect, lazy, Suspense, useRef } from "react";
-import { Volume2, Bookmark, ArrowLeft, PenLine } from "lucide-react";
+import { workshop } from "@/modules/i18n/messages/areas/workshop";
+import { dueTranslations } from "@/modules/learning/translation";
+import { Lab } from "./lab";
+import {
+  BookOpen,
+  Headphones,
+  Languages,
+  ChevronRight,
+  ArrowRight,
+  Clock3,
+  Volume2,
+  Bookmark,
+  ArrowLeft,
+  PenLine,
+} from "lucide-react";
 import { LocalLink } from "@/components/nav/local-link";
 import { practice } from "@/modules/i18n/messages/areas/practice";
 import {
@@ -9,6 +23,9 @@ import {
   plan,
   queue,
   readDeck,
+  resumePractice,
+  resumeClock,
+  nextPracticeLesson,
   keys,
   type Target,
   type Deck,
@@ -36,10 +53,51 @@ function readBook(storage: string): Notebook {
 }
 const grades = ["again", "hard", "good", "easy"] as const;
 type Labels = typeof practice.pt;
-function Timer({ t, onSize }: { t: Labels; onSize: (n: number) => void }) {
+function Timer({
+  t,
+  onSize,
+  sessionKey,
+}: {
+  t: Labels;
+  onSize: (n: number) => void;
+  sessionKey?: string;
+}) {
   const [minutes, setMinutes] = useState(60),
     [left, setLeft] = useState(3600),
     [end, setEnd] = useState(0);
+  const [ready, readyToSave] = useState(false);
+  useEffect(() => {
+    const handle = setTimeout(() => {
+      if (sessionKey) {
+        try {
+          const state = resumeClock(
+            sessionStorage.getItem(sessionKey + ":clock"),
+            Date.now(),
+          );
+          if (state) {
+            setMinutes(state.minutes);
+            setEnd(state.end);
+            setLeft(state.left);
+          }
+        } catch {
+          /* Private browsing can disable session storage. */
+        }
+      }
+      readyToSave(true);
+    }, 0);
+    return () => clearTimeout(handle);
+  }, [sessionKey]);
+  useEffect(() => {
+    if (!ready || !sessionKey) return;
+    try {
+      sessionStorage.setItem(
+        sessionKey + ":clock",
+        JSON.stringify({ date: new Date().toDateString(), minutes, left, end }),
+      );
+    } catch {
+      /* The timer also works without storage. */
+    }
+  }, [minutes, left, end, ready, sessionKey]);
   useEffect(() => {
     if (!end) return;
     const id = setInterval(() => {
@@ -53,6 +111,7 @@ function Timer({ t, onSize }: { t: Labels; onSize: (n: number) => void }) {
     <div className={css.bar}>
       <select
         aria-label={t.session}
+        disabled={!ready}
         value={minutes}
         onChange={(e) => {
           const m = Number(e.target.value);
@@ -69,6 +128,7 @@ function Timer({ t, onSize }: { t: Labels; onSize: (n: number) => void }) {
         ))}
       </select>
       <time>
+        <Clock3 size={16} />
         {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
       </time>
       <button
@@ -104,7 +164,24 @@ export function Studio({
   const [syncing, syncState] = useState(false);
   const [difficult, difficulty] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
+  const w = workshop[locale];
+  const [tab, choose] = useState(0);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+
+  function schedule() {
+    try {
+      const book = readBook(storage);
+      book.translations = {
+        ...book.translations,
+        [id]: new Date().toISOString(),
+      };
+      store(book);
+    } catch {
+      notify(t.error);
+    }
+  }
   function refresh(book: Notebook) {
+    setNotes(book.translations ?? {});
     setDeck(book.cards);
     save(keys.filter((k) => book.marks[k]?.on));
   }
@@ -127,6 +204,39 @@ export function Studio({
     [repeat, replay] = useState(0);
   const [blocked, block] = useState(false);
   const lock = useRef(false);
+  const checkpointKey = storage + ":session";
+  const [loaded, setLoaded] = useState("");
+  useEffect(() => {
+    if (loaded !== checkpointKey || blocked) return;
+    try {
+      sessionStorage.setItem(
+        checkpointKey,
+        JSON.stringify({
+          date: new Date().toDateString(),
+          mode,
+          id,
+          goal,
+          count,
+          hard,
+          summary,
+          difficult,
+        }),
+      );
+    } catch {
+      /* Keep studying even if the checkpoint does not fit. */
+    }
+  }, [
+    loaded,
+    checkpointKey,
+    blocked,
+    mode,
+    id,
+    goal,
+    count,
+    hard,
+    summary,
+    difficult,
+  ]);
   useEffect(() => {
     function load() {
       try {
@@ -135,7 +245,28 @@ export function Studio({
         const cards = book.cards;
         const time = Date.now();
         clock(time);
-        setId(plan(cards, time, null, 1)[0] ?? keys[0]);
+        let state = null;
+        try {
+          state = resumePractice(
+            sessionStorage.getItem(checkpointKey),
+            time,
+            cards,
+          );
+        } catch {
+          /* Optional checkpoint. */
+        }
+        setLoaded(checkpointKey);
+        block(false);
+        modeTo(state?.mode ?? null);
+        countTo(state?.count ?? 0);
+        setGoal(state?.goal ?? 18);
+        setHard(state?.hard ?? []);
+        difficulty(state?.difficult ?? false);
+        closeSession(state?.summary ?? false);
+        setId(state?.id ?? plan(cards, time, null, 1)[0] ?? keys[0]);
+        typeAnswer("");
+        reveal(false);
+        translate(false);
       } catch {
         block(true);
         notify(t.bad);
@@ -148,12 +279,13 @@ export function Studio({
       clearInterval(timer);
       window.speechSynthesis?.cancel();
     };
-  }, [t, storage]);
+  }, [t, storage, checkpointKey]);
   const lang = id.slice(0, 2) as Target;
   const topic = topics.find((v) => v.glyph === id.slice(2))!;
   const item = topic[lang],
     pending = queue(deck, now),
     due = deck[id]?.dueAt;
+  const available = dueTranslations(notes, now);
   const part = lessons.findIndex((x) => x.ids.includes(id));
   const unit = lessons[part];
   const dueCount = pending.filter((k) => deck[k]).length;
@@ -166,6 +298,7 @@ export function Studio({
     .sort((a, b) => a - b)[0];
   function select(n: number | null, focus = false) {
     if (lock.current) return;
+    choose(0);
     modeTo(n);
     countTo(0);
     setHard([]);
@@ -176,9 +309,28 @@ export function Studio({
     );
     if (focus) cardRef.current?.scrollIntoView({ block: "start" });
   }
-  function change(k: string) {
+  const nextLesson = nextPracticeLesson(deck, now, mode);
+  function advanceLesson() {
+    select(nextLesson ?? (scoped.length ? mode : null), true);
+  }
+  function startDifficult() {
+    if (hard.length) change(hard[0], true);
+  }
+  function nextDifficult() {
+    if (!difficult) return;
+    const index = hard.indexOf(id);
+    if (index >= 0 && index + 1 < hard.length) change(hard[index + 1], true);
+    else {
+      difficulty(false);
+      closeSession(true);
+      window.speechSynthesis?.cancel();
+    }
+    cardRef.current?.scrollIntoView({ block: "start" });
+  }
+  function change(k: string, review = false) {
     if (lock.current) return;
     window.speechSynthesis?.cancel();
+    difficulty(review);
     setId(k);
     typeAnswer("");
     closeSession(false);
@@ -203,7 +355,7 @@ export function Studio({
     synth.speak(speech);
   }
   async function rate(index: number) {
-    if (blocked || lock.current) return;
+    if (blocked || lock.current || difficult) return;
     wait(true);
     lock.current = true;
     try {
@@ -220,8 +372,19 @@ export function Studio({
         grades[index],
         time,
       );
-      const next = { ...current, [id]: card };
-      store({ ...book, cards: next });
+      // Re-read after the asynchronous FSRS calculation: another tab may
+      // have changed bookmarks, merged a backup, or rated this same item.
+      const updated = readBook(storage);
+      if (
+        updated.cards[id]?.reps !== current[id]?.reps ||
+        updated.cards[id]?.lastReviewAt !== current[id]?.lastReviewAt
+      ) {
+        refresh(updated);
+        clock(+time);
+        return;
+      }
+      const next = { ...updated.cards, [id]: card };
+      store({ ...updated, cards: next });
       clock(+time);
       const misses =
         index < 2
@@ -254,7 +417,7 @@ export function Studio({
     }
   }
   async function sync() {
-    if (!owner || syncing || blocked) return;
+    if (!owner || syncing || blocked || lock.current) return;
     syncState(true);
     try {
       const book = await syncPractice({ owner, book: readBook(storage) });
@@ -283,7 +446,7 @@ export function Studio({
     }
   }
   async function restore(file?: File) {
-    if (!file || blocked) return;
+    if (!file || blocked || lock.current) return;
     try {
       if (file.size > 100000) throw Error();
       const book = snapshot.parse(JSON.parse(await file.text()));
@@ -293,6 +456,12 @@ export function Studio({
       setStatus(t.invalid);
     }
   }
+  if (loaded !== checkpointKey && !blocked)
+    return (
+      <main className={css.studio} aria-busy="true">
+        {t.loading}
+      </main>
+    );
   const same = [item.word, ...item.reading.split(" · ")].some(
     (x) =>
       x.normalize("NFKC").toLowerCase() ===
@@ -301,10 +470,15 @@ export function Studio({
   return (
     <main className={css.studio}>
       <header className={css.bar}>
+        <div className={css.brand}>
+          <div className={css.bird} /> <strong>Kotono</strong>
+        </div>
         <LocalLink href="/dashboard">
           <ArrowLeft size={16} /> {t.back}
         </LocalLink>
         <Timer
+          sessionKey={storage}
+          key={storage}
           t={t}
           onSize={(m) => {
             setGoal(m === 5 ? 2 : m === 25 ? 6 : 18);
@@ -314,14 +488,19 @@ export function Studio({
       </header>
       <div className={css.hero}>
         <div>
-          <small> KOTONO　/　日本語　+　中文</small>
-          <h1>{t.title}</h1>
-          <p>
-            {total} / {keys.length} {t.progress} · {dueCount} {t.remain}
-          </p>
-          <progress value={total} max={keys.length} />
+          <small>
+            {t.unit} {String(part + 1).padStart(2, "0")} / 07　·　{w.join}
+          </small>
+          <h1>{unit[locale]}</h1>
+          <div className={css.steps}>
+            {unit.ids.map((k) => (
+              <i key={k} data-done={!!deck[k]} />
+            ))}
+            <span>
+              {unit.ids.filter((k) => deck[k]).length} / 6 {w.cards}
+            </span>
+          </div>
         </div>
-        <div className={css.bird} aria-hidden="true" />
       </div>
       <div className={css.plan}>
         <select
@@ -339,8 +518,22 @@ export function Studio({
           ))}
         </select>
         <span>
-          {t.target} · {count}/{goal}
+          {w.target}{" "}
+          <b>
+            {count}/{goal}
+          </b>
         </span>
+        {available.length > 0 && (
+          <button
+            onClick={() => {
+              modeTo(null);
+              change(available[0]);
+              choose(2);
+            }}
+          >
+            {w.ready} ({available.length})
+          </button>
+        )}
         {owner && (
           <button disabled={syncing || blocked} onClick={sync}>
             {syncing ? t.loading : t.sync}
@@ -367,212 +560,279 @@ export function Studio({
                 </p>
               ) : null}
               {hard.length > 0 && (
-                <button
-                  onClick={() => {
-                    difficulty(true);
-                    change(hard[0]);
-                  }}
-                >
-                  {t.recover}
-                </button>
+                <button onClick={startDifficult}>{t.recover}</button>
               )}
-              <button
-                className={css.primary}
-                onClick={() =>
-                  select(mode !== null && mode < 6 ? mode + 1 : null)
-                }
-              >
-                {mode !== null && mode < 6 ? t.nextStep : t.continueLabel}
+              <button className={css.primary} onClick={advanceLesson}>
+                {nextLesson !== null ? t.nextStep : t.continueLabel}
               </button>
             </div>
           ) : (
             <>
-              <div className={css.mission}>
-                <small>
-                  {t.unit} {part + 1} / 7
-                </small>
-                <h2>{unit[locale]}</h2>
-                <p>{locale === "pt" ? unit.ptTask : unit.enTask}</p>
-                {show && lang === "zh" && (
-                  <p>
-                    <b lang="zh-Latn">{unit.sounds}</b> ·{" "}
-                    {locale === "pt" ? unit.ptHint : unit.enHint}
-                  </p>
-                )}
-              </div>
+              <nav aria-label={w.mode} className={css.modes}>
+                {[w.words, w.shadow, w.translate].map((title, i) => {
+                  const Icon = [BookOpen, Headphones, Languages][i];
+                  return (
+                    <button
+                      key={i}
+                      aria-pressed={tab === i}
+                      onClick={() => {
+                        window.speechSynthesis?.cancel();
+                        choose(i);
+                      }}
+                    >
+                      <Icon size={17} />
+                      {title}
+                    </button>
+                  );
+                })}
+              </nav>
               {difficult && <p>{t.focus}</p>}
-              <div className={css.bar}>
+              <div className={css.langs}>
                 {(["ja", "zh"] as const).map((l) => (
                   <button
                     key={l}
                     aria-pressed={lang === l}
-                    onClick={() => change(l + topic.glyph)}
+                    onClick={() => {
+                      if (l !== lang) change(l + topic.glyph);
+                    }}
                   >
                     {t[l]}
                   </button>
                 ))}
-                <small>
-                  {scoped.length} {t.ready}
-                </small>
               </div>
-              <div aria-live="polite" className={css.prompt}>
-                <p>
-                  {t.hint} <strong>“{topic[locale]}”</strong>?
-                </p>
-                {show ? (
-                  <>
-                    <strong className={css.glyph} lang={lang}>
-                      {item.word}
-                    </strong>
-                    <p>{item.reading}</p>
-                    {typed.trim() && (
-                      <small>
-                        {typed} · {same ? t.match : t.diff}
-                      </small>
-                    )}
-                  </>
-                ) : (
-                  <input
-                    aria-label={t.ask}
-                    placeholder={t.ask}
-                    className={css.input}
-                    value={typed}
-                    onChange={(e) => typeAnswer(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.nativeEvent.isComposing)
-                        reveal(true);
-                    }}
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                  />
-                )}
-              </div>
-              <button className={css.primary} onClick={() => reveal(!show)}>
-                {show ? t.hide : t.show}
-              </button>
-              <button onClick={() => say(item.word)}>
-                <Volume2 size={18} />
-                {show ? t.sound : t.listen}
-              </button>
-              {show && (
+              {tab !== 0 ? (
+                <Lab
+                  key={id + tab}
+                  locale={locale}
+                  shadow={tab === 1}
+                  lang={lang}
+                  line={item.line}
+                  reading={
+                    lang === "ja"
+                      ? topic.lines.slice(0, 2).join(" · ")
+                      : topic.lines[2]
+                  }
+                  meaning={locale === "pt" ? topic.ptLine : topic.enLine}
+                  say={(speed) => say(item.line, lang, speed)}
+                  at={notes[id]}
+                  now={now}
+                  schedule={schedule}
+                  next={() => {
+                    const list = unit.ids.filter((k) => k.startsWith(lang));
+                    change(
+                      list[(list.indexOf(id) + 1) % list.length],
+                      difficult,
+                    );
+                  }}
+                />
+              ) : (
                 <>
-                  <div className={css.example}>
-                    <small>{t.phrase}</small>
-                    <h2 lang={lang}>{item.line}</h2>
-                    {lang === "ja" ? (
-                      <>
-                        <p lang="ja">{topic.lines[0]}</p>
-                        <p lang="ja-Latn">{topic.lines[1]}</p>
-                      </>
-                    ) : (
-                      <p lang="zh-Latn">{topic.lines[2]}</p>
-                    )}
-                    <button onClick={() => say(item.line)}>
-                      <Volume2 size={16} />
-                      {t.sound}
-                    </button>
-                    <button onClick={() => say(item.line, lang, 0.65)}>
-                      {t.slow}
-                    </button>
-                    <button
-                      onClick={bookmark}
-                      aria-pressed={saved.includes(id)}
-                    >
-                      <Bookmark size={15} />
-                      {saved.includes(id) ? t.saved : t.save}
-                    </button>
-                    <div>
-                      {translation ? (
-                        <p>{locale === "pt" ? topic.ptLine : topic.enLine}</p>
-                      ) : (
-                        <button onClick={() => translate(true)}>
-                          {t.reveal}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <p>
-                    {t.compare} · <span lang="ja">{topic.ja.word}</span> /{" "}
-                    <span lang="zh-Hans">{topic.zh.word}</span> /{" "}
-                    <span lang="ko">{topic.ko}</span>
-                  </p>
-                  {pending.includes(id) ? (
-                    <fieldset disabled={busy || blocked || !now}>
-                      <legend>{t.rate}</legend>
-                      {t.grades.map((g, i) => (
-                        <button key={g} onClick={() => rate(i)}>
-                          {g}
-                        </button>
-                      ))}
-                    </fieldset>
-                  ) : (
+                  <div aria-live="polite" className={css.prompt}>
                     <p>
-                      {t.next} ·{" "}
-                      {new Date(due).toLocaleString(
-                        locale === "pt" ? "pt-BR" : "en",
-                      )}
+                      {t.hint} <strong>“{topic[locale]}”</strong>?
                     </p>
-                  )}
-                  <details>
-                    <summary>
-                      <PenLine size={18} /> {t.write}
-                    </summary>
-                    {lang === "zh" ? (
-                      <Suspense fallback={t.loading}>
-                        <Writer key={id} word={item.word} t={t} />
-                      </Suspense>
-                    ) : (
+                    {show ? (
                       <>
-                        <div
-                          role="img"
-                          aria-label={topic.glyph}
-                          className={css.stroke}
-                          style={{
-                            backgroundImage:
-                              "url(/practice/" +
-                              topic.glyph.codePointAt(0) +
-                              ".svg)",
-                          }}
-                        />
-                        {topic.glyph === "友" && (
-                          <div
-                            role="img"
-                            aria-label="達"
-                            className={css.stroke}
-                            style={{
-                              backgroundImage: "url(/practice/36948.svg)",
-                            }}
-                          />
+                        <strong className={css.glyph} lang={lang}>
+                          {item.word}
+                        </strong>
+                        <p>{item.reading}</p>
+                        {typed.trim() && (
+                          <small>
+                            {typed} · {same ? t.match : t.diff}
+                          </small>
                         )}
-                        <p>{t.copy}</p>
                       </>
+                    ) : (
+                      <label className={css.answer}>
+                        {w.label}
+                        <input
+                          aria-label={t.ask}
+                          placeholder={t.ask}
+                          className={css.input}
+                          value={typed}
+                          onChange={(e) => typeAnswer(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && !e.nativeEvent.isComposing)
+                              reveal(true);
+                          }}
+                          autoComplete="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                        />
+                      </label>
                     )}
-                  </details>
+                  </div>
+                  <div className={css.actions}>
+                    <button
+                      className={css.primary}
+                      onClick={() => {
+                        reveal(!show);
+                        typeAnswer(show ? "" : typed);
+                      }}
+                    >
+                      {show ? t.hide : t.show}
+                      <ArrowRight size={17} />
+                    </button>
+                    <button onClick={() => say(item.word)}>
+                      <Volume2 size={18} />
+                      {show ? w.sound : t.listen}
+                    </button>
+                  </div>
+                  {show && (
+                    <>
+                      <div className={css.example}>
+                        <small>{t.phrase}</small>
+                        <h2 lang={lang}>{item.line}</h2>
+                        {lang === "ja" ? (
+                          <>
+                            <p lang="ja">{topic.lines[0]}</p>
+                            <p lang="ja-Latn">{topic.lines[1]}</p>
+                          </>
+                        ) : (
+                          <p lang="zh-Latn">{topic.lines[2]}</p>
+                        )}
+                        <button onClick={() => say(item.line)}>
+                          <Volume2 size={16} />
+                          {t.sound}
+                        </button>
+                        <button onClick={() => say(item.line, lang, 0.65)}>
+                          {t.slow}
+                        </button>
+                        <button
+                          onClick={bookmark}
+                          aria-pressed={saved.includes(id)}
+                        >
+                          <Bookmark size={15} />
+                          {saved.includes(id) ? t.saved : t.save}
+                        </button>
+                        <div>
+                          {translation ? (
+                            <p>
+                              {locale === "pt" ? topic.ptLine : topic.enLine}
+                            </p>
+                          ) : (
+                            <button onClick={() => translate(true)}>
+                              {t.reveal}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <p>
+                        {t.compare} · <span lang="ja">{topic.ja.word}</span> /{" "}
+                        <span lang="zh-Hans">{topic.zh.word}</span> /{" "}
+                        <span lang="ko">{topic.ko}</span>
+                      </p>
+                      {!difficult &&
+                        (pending.includes(id) ? (
+                          <fieldset disabled={busy || blocked || !now}>
+                            <legend>{t.rate}</legend>
+                            {t.grades.map((g, i) => (
+                              <button key={g} onClick={() => rate(i)}>
+                                {g}
+                              </button>
+                            ))}
+                          </fieldset>
+                        ) : (
+                          <p>
+                            {t.next} ·{" "}
+                            {new Date(due).toLocaleString(
+                              locale === "pt" ? "pt-BR" : "en",
+                            )}
+                          </p>
+                        ))}
+                      <details>
+                        <summary>
+                          <PenLine size={18} /> {t.write}
+                        </summary>
+                        {lang === "zh" ? (
+                          <Suspense fallback={t.loading}>
+                            <Writer key={id} word={item.word} t={t} />
+                          </Suspense>
+                        ) : (
+                          <>
+                            <div
+                              role="img"
+                              aria-label={topic.glyph}
+                              className={css.stroke}
+                              style={{
+                                backgroundImage:
+                                  "url(/practice/" +
+                                  topic.glyph.codePointAt(0) +
+                                  ".svg)",
+                              }}
+                            />
+                            {topic.glyph === "友" && (
+                              <div
+                                role="img"
+                                aria-label="達"
+                                className={css.stroke}
+                                style={{
+                                  backgroundImage: "url(/practice/36948.svg)",
+                                }}
+                              />
+                            )}
+                            <p>{t.copy}</p>
+                          </>
+                        )}
+                      </details>
+                    </>
+                  )}
                 </>
               )}
               <p role="status">{blocked ? t.bad : msg}</p>
               {now > 0 && !scoped.length && (
                 <p>{mode === null ? t.finish : t.lessonDone}</p>
               )}
-              {scoped.length > 0 && !scoped.includes(id) && (
-                <button onClick={() => change(scoped[0])}>{t.review}</button>
-              )}
+              {tab === 0 &&
+                !difficult &&
+                scoped.length > 0 &&
+                !scoped.includes(id) && (
+                  <button onClick={() => change(scoped[0])}>{t.review}</button>
+                )}
               {difficult && (
-                <button
-                  onClick={() => {
-                    const k = hard[hard.indexOf(id) + 1];
-                    if (k) change(k);
-                    else select(mode);
-                  }}
-                >
-                  {t.continueLabel}
-                </button>
+                <button onClick={nextDifficult}>{t.continueLabel}</button>
               )}
             </>
           )}
+          {!summary && tab === 0 && (
+            <div className={css.mission}>
+              <strong>{w.lesson}</strong>
+              <p>
+                {!show ? t.intro : locale === "pt" ? unit.ptTask : unit.enTask}
+              </p>
+              {show && tab === 0 && lang === "zh" && (
+                <p>
+                  <b lang="zh-Latn">{unit.sounds}</b> ·{" "}
+                  {locale === "pt" ? unit.ptHint : unit.enHint}
+                </p>
+              )}
+            </div>
+          )}
         </section>
         <aside>
+          <div className={css.path}>
+            <h2>{w.course}</h2>
+            <p>
+              {total} / {keys.length} {t.progress}
+            </p>
+            <progress aria-label={w.progress} value={total} max={keys.length} />
+            {lessons.map((l, i) => (
+              <button
+                key={i}
+                aria-pressed={i === part}
+                onClick={() => select(i, true)}
+              >
+                <span>{String(i + 1).padStart(2, "0")}</span>
+                {l[locale]}
+                <small>{l.ids.filter((k) => deck[k]).length}/6</small>
+                <ChevronRight size={15} />
+              </button>
+            ))}
+            <p>
+              {dueCount} {t.remain}
+            </p>
+          </div>
           <h2>{t.list}</h2>
           {topics
             .filter((row) => unit.glyphs.includes(row.glyph))
@@ -588,17 +848,6 @@ export function Studio({
                 </span>
               </button>
             ))}
-          <h2>{t.unit}</h2>
-          {lessons.map((l, i) => (
-            <button
-              key={i}
-              aria-pressed={i === part}
-              onClick={() => select(i, true)}
-            >
-              {i + 1}. {l[locale]}
-              <span>{l.ids.filter((k) => deck[k]).length}/6</span>
-            </button>
-          ))}
           {saved.length > 0 && (
             <>
               <h2>{t.phrases}</h2>
@@ -607,6 +856,7 @@ export function Studio({
                   key={k}
                   lang={k.slice(0, 2)}
                   onClick={() => {
+                    choose(0);
                     modeTo(null);
                     change(k);
                     reveal(true);
@@ -654,7 +904,9 @@ export function Studio({
       </div>
       <footer>
         <h2>{t.backup}</h2>
-        <p>{t.explain}</p>
+        <p>
+          {t.explain} {w.privacy}
+        </p>
         <button onClick={download}>{t.dump}</button>
         <label className={css.upload}>
           {t.restore}

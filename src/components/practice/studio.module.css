@@ -1,19 +1,13 @@
 .studio {
-  width: min(100% - 32px, 980px);
-  margin: 24px auto 60px;
+  width: min(1120px, 100% - 56px);
+  margin: 0 auto 60px;
   color: var(--ink);
   line-height: 1.55;
-}
-.studio h1 {
-  font:
-    normal clamp(32px, 5vw, 56px)/1.1 Georgia,
-    serif;
-  color: var(--ai);
-  margin: 40px 0 12px;
-  letter-spacing: -0.033em;
+  --soft: color-mix(in srgb, var(--ai) 8%, var(--sheet));
+  --serif: Georgia, "Times New Roman", serif;
 }
 .studio h2 {
-  font-size: 1.32rem;
+  font-size: 1.24rem;
   margin: 16px 0 8px;
 }
 .studio small,
@@ -23,148 +17,449 @@
 }
 .studio footer {
   border-top: 1px solid var(--grid);
-  margin-top: 26px;
+  margin-top: 30px;
   padding-top: 16px;
 }
 .studio a {
-  text-decoration: underline;
+  color: var(--ai);
   text-underline-offset: 4px;
 }
 .studio svg {
   display: inline-block;
   vertical-align: middle;
+  flex-shrink: 0;
 }
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-.studio header {
-  justify-content: space-between;
-  border-bottom: 1px solid var(--grid);
-  padding-bottom: 14px;
-}
-.studio time {
-  font-variant-numeric: tabular-nums;
-  padding: 0 6px;
-}
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 254px;
-  align-items: start;
-  gap: 36px;
-  margin-top: 28px;
-}
-.paper {
-  background: var(--sheet);
-  border: 1px solid var(--grid);
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgb(var(--shadow) / 0.05);
-  padding: clamp(14px, 3vw, 30px);
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.paper small {
-  margin-left: auto;
-}
-.studio button,
-.studio select,
-.studio summary {
+.studio :is(button, select, summary),
+.upload {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 44px;
-  padding: 7px 11px;
+  padding: 8px 14px;
   cursor: pointer;
   border: 1px solid var(--grid);
-  border-radius: 9px;
-  margin: 2px;
-  transition: background-color 0.18s;
+  border-radius: 10px;
+  margin: 3px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  transition:
+    background-color 0.16s,
+    border-color 0.16s;
 }
 .studio select {
-  background: var(--sheet);
+  background-color: var(--sheet);
 }
 .studio button:hover,
 .studio summary:hover {
   border-color: var(--ai);
+  background-color: var(--soft);
 }
 .studio button[aria-pressed="true"],
-.studio .primary {
+.studio button.primary {
   background: var(--ai);
   color: var(--on-ai);
+  border-color: var(--ai);
+}
+.studio button.primary:hover {
+  background: color-mix(in srgb, var(--ai) 85%, var(--ink));
 }
 .studio button:disabled {
   opacity: 0.6;
   cursor: wait;
 }
-.studio :focus-visible {
+.studio :focus-visible,
+.upload:focus-within {
   outline: 3px solid var(--stamp);
   outline-offset: 3px;
 }
-.prompt {
-  margin: 30px auto 22px;
-  font-size: 1.25rem;
+.studio :is([lang="ja"], [lang="ko"], [lang^="zh"]) {
+  line-height: 1.6;
+  letter-spacing: normal;
+  font-style: normal;
 }
-.glyph,
-.blank {
-  display: block;
-  font-size: clamp(60px, 9vw, 84px);
-  line-height: 1.35;
+.studio [lang^="zh"] {
+  font-family: "Noto Sans SC Variable", "PingFang SC", sans-serif;
+}
+.bar,
+.brand,
+.langs,
+.plan,
+.steps,
+.actions,
+.modes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.studio header {
+  min-height: 84px;
+  gap: 26px;
+}
+.brand {
+  font: normal 29px var(--serif);
+  letter-spacing: -1px;
+  color: var(--ai);
+  gap: 6px;
+}
+.brand strong {
+  font-weight: 600;
+}
+.bird {
+  width: 46px;
+  aspect-ratio: 1;
+  background: url("/practice/koto.webp") no-repeat center/contain;
+}
+.bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.93rem;
+  text-decoration: none;
+  min-height: 44px;
+}
+.bar a:hover {
+  text-decoration: underline;
+}
+.bar .bar {
+  margin-left: auto;
+  gap: 10px;
+}
+.bar time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.bar select {
+  border: 0;
+  background: transparent;
+  padding: 6px;
+}
+.bar option {
+  background: var(--sheet);
+}
+.bar button {
+  border-radius: 24px;
+  background: var(--sheet);
+  min-height: 40px;
+  padding: 5px 18px;
+  color: var(--ai);
+  font-weight: 600;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 21px;
+  background: var(--sheet);
+  display: flex;
+  align-items: center;
+  min-height: 204px;
+  padding: 30px 4%;
+  box-shadow: 0 0 0 1px var(--grid);
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 20%;
+  background: url("/practice/market.webp") right 46% / cover;
+  mask-image: linear-gradient(90deg, transparent 0%, #0002 16%, #000 42%);
+  z-index: -1;
+}
+.hero h1 {
+  font: normal clamp(38px, 4.2vw, 62px)/1.03 var(--serif);
+  margin: 12px 0 19px;
+  letter-spacing: -0.045em;
+  color: var(--ai);
+  max-width: 14ch;
+  text-wrap: balance;
+}
+.hero > div {
+  max-width: 46%;
+}
+.hero small,
+.mission strong {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--stamp);
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+}
+.steps {
+  gap: 4px;
+}
+.steps i {
+  width: 23px;
+  height: 6px;
+  background: color-mix(in srgb, var(--ink-muted) 23%, var(--sheet));
+  border-radius: 8px;
+}
+.steps i[data-done="true"] {
+  background: var(--success);
+}
+.steps span {
+  font-size: 0.88rem;
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.plan {
+  justify-content: flex-start;
+  margin: 14px 0;
+  gap: 16px;
+}
+.plan select {
+  margin-left: 0;
+  max-width: 100%;
+}
+.plan span {
+  font-size: 0.93rem;
+  color: var(--ink-muted);
+}
+.plan b {
+  margin-left: 6px;
+  color: var(--ink);
+}
+.plan button:last-child {
+  margin-left: auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 308px;
+  align-items: start;
+  gap: 32px;
+}
+.paper {
+  min-width: 0;
+  background: var(--sheet);
+  border: 1px solid var(--grid);
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgb(var(--shadow) / 0.04);
+  padding: 0 32px 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 16px;
+}
+.modes {
+  justify-content: center;
+  border-bottom: 1px solid var(--grid);
+  gap: 20px;
+  flex-wrap: nowrap;
+}
+.studio .modes button {
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 17px 10px;
   font-weight: 500;
-  margin: 8px auto;
+  position: relative;
+}
+.studio .modes button[aria-pressed="true"] {
+  color: var(--ai);
+  font-weight: 700;
+}
+.studio .modes button[aria-pressed="true"]:after {
+  position: absolute;
+  content: "";
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--stamp);
+  border-radius: 3px;
+}
+.langs {
+  margin: 26px auto 0;
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 30px;
+  width: fit-content;
+  gap: 0;
+}
+.studio .langs button {
+  border: 0;
+  font-size: 0.94rem;
+  min-height: 39px;
+  margin: 0;
+  padding: 6px 20px;
+  border-radius: 22px;
+}
+.studio .langs button[aria-pressed="true"] {
+  background: var(--sheet);
+  color: var(--ai);
+  box-shadow: 0 2px 5px rgb(var(--shadow) / 0.12);
+  font-weight: 700;
+}
+.prompt {
+  margin: 22px auto 12px;
+}
+.prompt > p:first-child,
+.lab h2 {
+  font: normal clamp(28px, 3.2vw, 45px)/1.25 var(--serif);
+  letter-spacing: -0.028em;
+}
+.prompt strong {
+  color: var(--ai);
+}
+.answer,
+.lab label {
+  display: block;
+  margin-top: 18px;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+.input {
+  display: block;
+  margin: 8px auto 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, var(--grid));
+  background: transparent;
+  padding: 14px;
+  text-align: center;
+  border-radius: 12px;
+  width: min(420px, 100%);
+  font-size: 1.08rem;
+  color: var(--ink);
+  resize: vertical;
+}
+.input::placeholder {
+  color: var(--ink-muted);
+}
+.actions {
+  justify-content: center;
+  margin: 14px auto 24px;
+  max-width: 420px;
+}
+.actions button {
+  margin: 0;
+  min-height: 49px;
+  font-weight: 600;
+}
+.actions .primary {
+  flex: 1.3;
+}
+.actions button + button {
+  flex: 1;
+}
+.glyph {
+  display: block;
+  font-size: clamp(55px, 7vw, 84px);
+  font-weight: 500;
+  margin: auto;
   font-family: var(--font-klee), serif;
 }
-.glyph:lang(zh) {
-  font-family:
-    "Noto Sans SC Variable", "PingFang SC", "Microsoft Yahei", sans-serif;
-}
-.blank,
 .stroke {
   width: 156px;
   height: 156px;
-  line-height: 156px;
-  color: var(--stamp);
   border: 1px solid var(--grid);
-  background:
-    linear-gradient(
-      90deg,
-      transparent calc(50% - 0.5px),
-      var(--grid) 50%,
-      transparent calc(50% + 0.5px)
-    ),
-    linear-gradient(
-      transparent calc(50% - 0.5px),
-      var(--grid) 50%,
-      transparent calc(50% + 0.5px)
-    );
-}
-.stroke {
   background-size: contain;
   background-color: #fffdf8;
   margin: 14px auto;
 }
+.studio aside h2,
+.studio footer h2 {
+  font: normal 1.6rem var(--serif);
+  letter-spacing: -0.02em;
+  color: var(--ai);
+  margin: 24px 0 8px;
+}
+.path {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--grid);
+}
+.path h2 {
+  margin-top: 6px !important;
+}
+.path p {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  margin: 6px 0;
+}
+.path progress {
+  width: 100%;
+  display: block;
+  height: 6px;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  accent-color: var(--success);
+  background: var(--grid);
+  margin: 10px 0 16px;
+}
+.path progress::-webkit-progress-bar {
+  background: var(--grid);
+}
+.path progress::-webkit-progress-value {
+  background: var(--success);
+}
+.studio .path button {
+  width: 100%;
+  margin: 1px 0;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 10px 7px;
+  border-color: transparent;
+  font-size: 0.94rem;
+  gap: 9px;
+  line-height: 1.35;
+}
+.studio .path button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--ai);
+  font-weight: 600;
+  border-color: color-mix(in srgb, var(--ai) 18%, var(--grid));
+}
+.path button span {
+  font: normal 15px var(--serif);
+  color: var(--stamp);
+}
+.path button small {
+  margin-left: auto;
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+}
+.path button svg {
+  opacity: 0.56;
+}
 .studio aside > button:not([lang]) {
+  display: flex;
   width: 100%;
   justify-content: space-between;
+  margin: 4px 0;
   border: 0;
-  border-bottom: 1px solid var(--grid);
+}
+.studio aside > button:lang(ja) {
+  padding: 5px 10px;
+  min-width: 40px;
+}
+.studio aside > button[lang]:not(:lang(ja)) {
   text-align: left;
 }
-.studio aside h2:first-child {
-  margin-top: 0;
+.mission {
+  border-top: 1px solid var(--grid);
+  padding: 18px 0 0;
+  text-align: left;
+  margin-top: 20px;
 }
-.studio aside > button:lang(ja),
-.studio aside > button:lang(zh) {
-  padding: 6px 9px;
+.mission p {
+  margin-top: 5px;
+}
+.mission p + p {
+  color: var(--ink-muted);
 }
 .example {
-  overflow-wrap: anywhere;
-  margin: 22px 0 16px;
-  padding: 16px 0;
-  border-block: 1px solid var(--grid);
+  margin: 20px 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.example h2 {
+  margin: 6px 0;
+  font-size: 1.6rem;
+}
+.example p {
+  margin: 4px 0 8px;
 }
 .studio fieldset,
 .studio details {
@@ -178,138 +473,53 @@
 .studio summary {
   display: flex;
 }
-@media (max-width: 760px) {
-  .grid {
-    grid-template-columns: 100%;
-    gap: 24px;
-  }
-  .studio header {
-    gap: 10px;
-  }
-  .studio h1 {
-    margin-top: 24px;
-  }
-  .paper small {
-    width: 100%;
-  }
-  .studio aside {
-    max-width: 100%;
-  }
+.studio fieldset button {
+  min-width: 19%;
+  font-weight: 600;
 }
-.studio [lang^="zh"] {
-  font-family: "Noto Sans SC Variable", sans-serif;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .glyph,
-  .example {
-    animation: revealReading 0.21s ease-out both;
-  }
-}
-@keyframes revealReading {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.studio .blank {
-  background:
-    linear-gradient(
-      transparent 49.5%,
-      var(--grid) 49.5% 50.5%,
-      transparent 50.5%
-    ),
-    linear-gradient(
-      90deg,
-      transparent 49.5%,
-      var(--grid) 49.5% 50.5%,
-      transparent 50.5%
-    );
-}
-.hero,
-.plan {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.hero {
-  padding: 24px 0 18px;
-}
-.hero h1 {
-  margin: 6px 0 12px;
-}
-.hero small,
-.mission small {
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
+.studio fieldset button:first-of-type {
   color: var(--stamp);
-  font-weight: 700;
 }
-.hero progress {
-  width: min(100%, 360px);
-  accent-color: var(--success);
-  height: 10px;
+.studio fieldset button:nth-of-type(3) {
+  background: var(--ai);
+  color: var(--on-ai);
 }
-.bird {
-  background: url("/practice/koto.webp") no-repeat center/contain;
-  width: 150px;
-  flex: none;
-  aspect-ratio: 1;
+.finish {
+  padding: 30px 0;
 }
 .finish .bird {
+  width: 120px;
   margin: auto;
 }
-.finish p {
-  margin: 16px 0;
+.finish p,
+.lab p {
+  margin: 14px auto;
+  max-width: 52ch;
 }
-.mission {
-  text-align: left;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--grid);
-  margin-bottom: 14px;
+.lab {
+  padding: 8px 0;
 }
-.mission h2 {
-  margin: 2px 0 6px;
-  font:
-    normal 1.85rem Georgia,
-    serif;
-  color: var(--ai);
+.lab label {
+  margin-bottom: 12px;
 }
-.mission p + p {
-  margin-top: 10px;
+.lab h2[lang] {
+  font-size: 1.8rem;
+}
+.rec {
+  margin: 20px auto 10px;
+  border-top: 1px solid var(--grid);
+  padding-top: 12px;
+}
+.rec p {
+  font-size: 0.9rem;
   color: var(--ink-muted);
 }
-.plan {
-  justify-content: start;
-  flex-wrap: wrap;
-}
-.input {
-  display: block;
-  margin: 20px auto 0;
-  border: 1px solid var(--grid);
-  background: var(--paper);
-  padding: 14px;
-  text-align: center;
-  border-radius: 10px;
+.rec audio {
   max-width: 100%;
-  width: 350px;
-}
-.input::placeholder {
-  color: var(--ink-muted);
+  margin: auto;
 }
 .upload {
-  cursor: pointer;
-  display: inline-block;
   position: relative;
-  border: 1px solid var(--grid);
-  border-radius: 9px;
-  padding: 9px;
-  margin: 10px;
 }
 .upload input {
   position: absolute;
@@ -318,49 +528,235 @@
   width: 100%;
   cursor: pointer;
 }
-.upload:focus-within {
-  outline: 2px solid var(--ai);
+.studio footer p {
+  max-width: 70ch;
 }
-@media (max-width: 600px) {
-  .bird {
-    width: 86px;
+.studio footer label {
+  margin: 12px 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glyph,
+  .example,
+  .lab {
+    animation: appear 0.18s ease-out both;
   }
-  .hero h1 {
-    font-size: 1.9rem;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
-  .hero p,
-  .plan span {
-    font-size: 0.88rem;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
-  .hero small {
-    letter-spacing: 0;
-  }
-  .mission h2 {
-    font-size: 1.5rem;
-  }
+}
+@media (max-width: 930px) {
   .grid {
-    margin-top: 14px;
+    grid-template-columns: minmax(0, 1fr) 235px;
+    gap: 20px;
   }
-  .hero {
+  .paper {
+    padding: 0 16px 22px;
+  }
+  .modes {
     gap: 4px;
   }
-  .studio .glyph {
-    font-size: 3.2rem;
+  .studio .modes button {
+    padding-inline: 6px;
+  }
+  .hero:before {
+    left: 28%;
+  }
+  .hero small {
+    font-size: 0.7rem;
   }
 }
-.hero h1 {
-  text-wrap: balance;
+@media (max-width: 790px) {
+  .grid {
+    grid-template-columns: 100%;
+    gap: 22px;
+  }
+  .studio {
+    width: calc(100% - 28px);
+  }
+  .studio header {
+    gap: 10px;
+    min-height: 66px;
+  }
+  .hero {
+    min-height: 155px;
+    border-radius: 15px;
+  }
+  .hero:before {
+    left: 35%;
+    background-position: 62% center;
+  }
+  .hero > div {
+    max-width: 56%;
+  }
+  .hero h1 {
+    font-size: clamp(30px, 6vw, 42px);
+  }
+  .steps i {
+    width: 15px;
+  }
+  .steps span {
+    margin: 0;
+  }
+  .plan {
+    gap: 6px;
+    margin: 11px 0;
+  }
+  .plan select {
+    font-size: 0.89rem;
+  }
+  .plan span {
+    font-size: 0.8rem;
+  }
+  .bar .bar {
+    gap: 4px;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .brand .bird {
+    width: 34px;
+  }
+  .bar button,
+  .bar select {
+    margin: 0;
+    padding: 4px 8px;
+    font-size: 0.85rem;
+  }
+  .bar time {
+    font-size: 0.85rem;
+  }
+  .path h2 {
+    margin-top: 0 !important;
+  }
 }
-.example h2 {
-  margin: 8px 0 0;
+@media (max-width: 550px) {
+  .bar a {
+    font-size: 0;
+    gap: 0;
+    min-width: 30px;
+    justify-content: center;
+  }
+  .bar time svg {
+    display: none;
+  }
+  .hero {
+    padding: 14px 16px;
+  }
+  .hero small {
+    display: block;
+    max-width: 20ch;
+    font-size: 0.66rem;
+  }
+  .hero h1 {
+    margin: 8px 0 12px;
+  }
+  .hero:before {
+    left: 38%;
+    background-position: 55% center;
+  }
+  .steps span {
+    font-size: 0.78rem;
+    width: 100%;
+    margin-top: 3px;
+  }
+  .modes {
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  .studio .modes button {
+    font-size: 0.8rem;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 2px;
+    flex: 1;
+  }
+  .paper {
+    padding: 0 12px 16px;
+  }
+  .langs {
+    margin-top: 18px;
+  }
+  .prompt {
+    margin: 16px auto 10px;
+  }
+  .answer {
+    margin-top: 12px;
+  }
+  .actions button {
+    font-size: 0.9rem;
+    padding: 9px 6px;
+  }
+  .actions {
+    margin: 10px auto 18px;
+  }
+  .mission {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .plan {
+    justify-content: space-between;
+  }
+  .plan span {
+    font-size: 0.78rem;
+  }
+  .plan select {
+    padding: 6px;
+    max-width: 53%;
+  }
+  .plan b {
+    margin-left: 2px;
+  }
+  .lab h2[lang] {
+    font-size: 1.4rem;
+  }
+  .studio fieldset button {
+    padding: 8px 7px;
+    margin: 2px;
+    font-size: 0.84rem;
+  }
 }
-.example p {
-  margin: 3px 0 6px;
+@media (max-width: 380px) {
+  .bar .bar {
+    gap: 1px;
+  }
+  .brand strong {
+    font-size: 20px;
+  }
+  .brand .bird {
+    width: 26px;
+  }
+  .studio header {
+    gap: 2px;
+  }
+  .brand {
+    gap: 2px;
+  }
+  .studio .modes button {
+    font-size: 0.73rem;
+  }
+  .plan span {
+    font-size: 0.73rem;
+  }
 }
-.hero progress {
-  display: block;
-  margin-top: 8px;
-}
-.hero p {
-  font-variant-numeric: tabular-nums;
+@media (max-width: 550px) {
+  .hero small {
+    max-width: unset;
+    line-height: 1.5;
+  }
+  .hero > div {
+    max-width: 52%;
+  }
+  .hero h1 {
+    font-size: clamp(25px, 7vw, 32px);
+  }
+  .hero:before {
+    mask-image: linear-gradient(90deg, transparent, #0002 14%, #000 43%);
+  }
 }
