@@ -161,6 +161,7 @@
   padding: 6px 9px;
 }
 .example {
+  overflow-wrap: anywhere;
   margin: 22px 0 16px;
   padding: 16px 0;
   border-block: 1px solid var(--grid);
@@ -228,4 +229,138 @@
       var(--grid) 49.5% 50.5%,
       transparent 50.5%
     );
+}
+.hero,
+.plan {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.hero {
+  padding: 24px 0 18px;
+}
+.hero h1 {
+  margin: 6px 0 12px;
+}
+.hero small,
+.mission small {
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: var(--stamp);
+  font-weight: 700;
+}
+.hero progress {
+  width: min(100%, 360px);
+  accent-color: var(--success);
+  height: 10px;
+}
+.bird {
+  background: url("/practice/koto.webp") no-repeat center/contain;
+  width: 150px;
+  flex: none;
+  aspect-ratio: 1;
+}
+.finish .bird {
+  margin: auto;
+}
+.finish p {
+  margin: 16px 0;
+}
+.mission {
+  text-align: left;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--grid);
+  margin-bottom: 14px;
+}
+.mission h2 {
+  margin: 2px 0 6px;
+  font:
+    normal 1.85rem Georgia,
+    serif;
+  color: var(--ai);
+}
+.mission p + p {
+  margin-top: 10px;
+  color: var(--ink-muted);
+}
+.plan {
+  justify-content: start;
+  flex-wrap: wrap;
+}
+.input {
+  display: block;
+  margin: 20px auto 0;
+  border: 1px solid var(--grid);
+  background: var(--paper);
+  padding: 14px;
+  text-align: center;
+  border-radius: 10px;
+  max-width: 100%;
+  width: 350px;
+}
+.input::placeholder {
+  color: var(--ink-muted);
+}
+.upload {
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  border: 1px solid var(--grid);
+  border-radius: 9px;
+  padding: 9px;
+  margin: 10px;
+}
+.upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.upload:focus-within {
+  outline: 2px solid var(--ai);
+}
+@media (max-width: 600px) {
+  .bird {
+    width: 86px;
+  }
+  .hero h1 {
+    font-size: 1.9rem;
+  }
+  .hero p,
+  .plan span {
+    font-size: 0.88rem;
+  }
+  .hero small {
+    letter-spacing: 0;
+  }
+  .mission h2 {
+    font-size: 1.5rem;
+  }
+  .grid {
+    margin-top: 14px;
+  }
+  .hero {
+    gap: 4px;
+  }
+  .studio .glyph {
+    font-size: 3.2rem;
+  }
+}
+.hero h1 {
+  text-wrap: balance;
+}
+.example h2 {
+  margin: 8px 0 0;
+}
+.example p {
+  margin: 3px 0 6px;
+}
+.hero progress {
+  display: block;
+  margin-top: 8px;
+}
+.hero p {
+  font-variant-numeric: tabular-nums;
 }

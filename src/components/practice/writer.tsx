@@ -10,7 +10,43 @@ import light from "hanzi-writer-data/亮.json";
 import sky from "hanzi-writer-data/天.json";
 import { practice } from "@/modules/i18n/messages/areas/practice";
 
+import shape31859 from "hanzi-writer-data/米.json";
+import shape40060 from "hanzi-writer-data/鱼.json";
+import shape32905 from "hanzi-writer-data/肉.json";
+import shape32440 from "hanzi-writer-data/纸.json";
+import shape23383 from "hanzi-writer-data/字.json";
+import shape28779 from "hanzi-writer-data/火.json";
+import shape36710 from "hanzi-writer-data/车.json";
+import shape31449 from "hanzi-writer-data/站.json";
+import shape27773 from "hanzi-writer-data/汽.json";
+import shape36335 from "hanzi-writer-data/路.json";
+import shape26379 from "hanzi-writer-data/朋.json";
+import shape21451 from "hanzi-writer-data/友.json";
+import shape22920 from "hanzi-writer-data/妈.json";
+import shape27827 from "hanzi-writer-data/河.json";
+import shape33457 from "hanzi-writer-data/花.json";
+import shape26143 from "hanzi-writer-data/星.json";
+import shape26089 from "hanzi-writer-data/早.json";
+import shape19978 from "hanzi-writer-data/上.json";
 const shapes: Record<string, CharacterJson> = {
+  米: shape31859,
+  鱼: shape40060,
+  肉: shape32905,
+  纸: shape32440,
+  字: shape23383,
+  火: shape28779,
+  车: shape36710,
+  站: shape31449,
+  汽: shape27773,
+  路: shape36335,
+  朋: shape26379,
+  友: shape21451,
+  妈: shape22920,
+  河: shape27827,
+  花: shape33457,
+  星: shape26143,
+  早: shape26089,
+  上: shape19978,
   水: water,
   茶: tea,
   书: book,
@@ -68,7 +104,7 @@ export default function Writer({
   return (
     <div>
       {word.length > 1 &&
-        [...word].map((c) => (
+        Array.from(new Set(word)).map((c) => (
           <button
             key={c}
             lang="zh-Hans"
